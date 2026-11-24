@@ -1,0 +1,21 @@
+# Java & Maven
+backend/target/
+*.jar
+*.war
+*.class
+*.log
+
+# Node & React (Vite)
+frontend/node_modules/
+frontend/dist/
+.env
+.env.local
+
+# IDE (IntelliJ IDEA & VS Code)
+.idea/
+*.iml
+.vscode/
+
+# İşletim Sistemi
+.DS_Store
+Thumbs.db
