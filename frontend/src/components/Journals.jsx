@@ -1,5 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { Country, State, City } from 'country-state-city';
 import api from '../api';
+import LocationModal from './LocationModal';
+
+const getTurkishCountryName = (isoCode, fallback) => {
+  try {
+    const displayNames = new Intl.DisplayNames(['tr'], { type: 'region' });
+    return displayNames.of(isoCode) || fallback;
+  } catch {
+    return fallback;
+  }
+};
 
 export default function Journals({ user }) {
   const [journals, setJournals] = useState([]);
@@ -10,6 +21,7 @@ export default function Journals({ user }) {
 
   const [title, setTitle] = useState('');
   const [countryName, setCountryName] = useState('');
+  const [countryCode, setCountryCode] = useState('');
   const [city, setCity] = useState('');
   const [visitDate, setVisitDate] = useState('');
   const [photoUrl, setPhotoUrl] = useState('');
@@ -17,9 +29,38 @@ export default function Journals({ user }) {
   const [isPublic, setIsPublic] = useState(true);
   const [editingId, setEditingId] = useState(null);
 
+  const [modalType, setModalType] = useState(null);
+
   const [openComments, setOpenComments] = useState({});
   const [commentsByJournal, setCommentsByJournal] = useState({});
   const [commentInputs, setCommentInputs] = useState({});
+
+  const countryItems = useMemo(() => {
+    return Country.getAllCountries()
+      .map((c) => ({
+        id: c.isoCode,
+        label: getTurkishCountryName(c.isoCode, c.name),
+        altLabel: c.name,
+        code: c.isoCode,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'tr-TR'));
+  }, []);
+
+  const cityItems = useMemo(() => {
+    if (!countryCode) return [];
+    const uniqueNames = new Set();
+
+    State.getStatesOfCountry(countryCode).forEach((s) => {
+      if (s.name) uniqueNames.add(s.name);
+    });
+    City.getCitiesOfCountry(countryCode).forEach((c) => {
+      if (c.name) uniqueNames.add(c.name);
+    });
+
+    return Array.from(uniqueNames)
+      .sort((a, b) => a.localeCompare(b, 'tr-TR'))
+      .map((name) => ({ id: `${countryCode}-${name}`, label: name }));
+  }, [countryCode]);
 
   const fetchJournals = async (mode = viewMode) => {
     setLoading(true);
@@ -49,6 +90,7 @@ export default function Journals({ user }) {
   const resetForm = () => {
     setTitle('');
     setCountryName('');
+    setCountryCode('');
     setCity('');
     setVisitDate('');
     setPhotoUrl('');
@@ -57,9 +99,27 @@ export default function Journals({ user }) {
     setEditingId(null);
   };
 
+  const handleSelectCountry = (item) => {
+    if (item.label !== countryName) {
+      setCountryName(item.label);
+      setCountryCode(item.code || '');
+      setCity('');
+    }
+    setModalType(null);
+  };
+
+  const handleSelectCity = (item) => {
+    setCity(item.label);
+    setModalType(null);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!user) return;
+    if (!countryName || !city) {
+      setError('Lütfen ülke ve şehir seçin.');
+      return;
+    }
     setError('');
 
     const payload = {
@@ -89,7 +149,14 @@ export default function Journals({ user }) {
   const handleEdit = (journal) => {
     setEditingId(journal.id);
     setTitle(journal.title || '');
-    setCountryName(journal.countryName || '');
+    const cName = journal.countryName || '';
+    setCountryName(cName);
+    const matched = countryItems.find(
+      (c) =>
+        c.label.toLocaleLowerCase('tr-TR') === cName.toLocaleLowerCase('tr-TR') ||
+        c.altLabel.toLocaleLowerCase('en-US') === cName.toLocaleLowerCase('en-US')
+    );
+    setCountryCode(matched?.code || '');
     setCity(journal.city || '');
     setVisitDate(journal.visitDate ? String(journal.visitDate).slice(0, 10) : '');
     setPhotoUrl(journal.photoUrl || '');
@@ -154,12 +221,12 @@ export default function Journals({ user }) {
   };
 
   const filteredJournals = journals.filter((j) => {
-    const q = search.toLowerCase();
+    const q = search.toLocaleLowerCase('tr-TR');
     return (
-      (j.title || '').toLowerCase().includes(q) ||
-      (j.countryName || '').toLowerCase().includes(q) ||
-      (j.city || '').toLowerCase().includes(q) ||
-      (j.notes || '').toLowerCase().includes(q)
+      (j.title || '').toLocaleLowerCase('tr-TR').includes(q) ||
+      (j.countryName || '').toLocaleLowerCase('tr-TR').includes(q) ||
+      (j.city || '').toLocaleLowerCase('tr-TR').includes(q) ||
+      (j.notes || '').toLocaleLowerCase('tr-TR').includes(q)
     );
   });
 
@@ -181,17 +248,19 @@ export default function Journals({ user }) {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.75rem' }}>
               <input
                 type="text"
-                placeholder="Ülke (ör: İtalya)"
+                placeholder="Ülke seçin..."
                 value={countryName}
-                onChange={(e) => setCountryName(e.target.value)}
-                required
+                readOnly
+                onClick={() => setModalType('country')}
+                style={{ cursor: 'pointer' }}
               />
               <input
                 type="text"
-                placeholder="Şehir (ör: Roma)"
+                placeholder={countryName ? `${countryName} şehri seçin...` : 'Önce ülke seçin'}
                 value={city}
-                onChange={(e) => setCity(e.target.value)}
-                required
+                readOnly
+                onClick={() => setModalType(countryName ? 'city' : 'country')}
+                style={{ cursor: 'pointer', opacity: countryName ? 1 : 0.6 }}
               />
               <input
                 type="date"
@@ -403,6 +472,22 @@ export default function Journals({ user }) {
           );
         })
       )}
+
+      <LocationModal
+        isOpen={modalType === 'country'}
+        title="Ülke Seç"
+        items={countryItems}
+        onSelect={handleSelectCountry}
+        onClose={() => setModalType(null)}
+      />
+
+      <LocationModal
+        isOpen={modalType === 'city'}
+        title={`${countryName} - Şehir Seç`}
+        items={cityItems}
+        onSelect={handleSelectCity}
+        onClose={() => setModalType(null)}
+      />
     </div>
   );
 }
