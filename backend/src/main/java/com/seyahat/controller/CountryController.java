@@ -22,7 +22,10 @@ public class CountryController {
             Object countryData = countryService.getCountryByName(name);
             return ResponseEntity.ok(countryData);
         } catch (Exception e) {
-            return ResponseEntity.status(404).body(Map.of("error", "Ülke bulunamadı: " + name));
+            e.printStackTrace();
+            return ResponseEntity.status(500).body(Map.of(
+                "error", e.getClass().getSimpleName() + ": " + e.getMessage()
+            ));
         }
     }
 }
