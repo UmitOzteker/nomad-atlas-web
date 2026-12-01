@@ -2,10 +2,43 @@
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${baslik}">Seyahat Günlüğü</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 2rem; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .hero { background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid #334155; padding: 2rem; border-radius: 16px; margin-bottom: 2rem; }
+        .stats { display: flex; gap: 1rem; margin: 1.5rem 0; }
+        .stat-box { background: #1e293b; padding: 1rem 1.5rem; border-radius: 12px; border: 1px solid #334155; }
+        .btn { display: inline-block; background: #38bdf8; color: #0f172a; padding: 0.7rem 1.4rem; border-radius: 8px; text-decoration: none; font-weight: 600; }
+        .card { background: #1e293b; border: 1px solid #334155; padding: 1.2rem; border-radius: 12px; margin-bottom: 1rem; }
+        .meta { color: #94a3b8; font-size: 0.9rem; }
+    </style>
 </head>
 <body>
-    <h1 th:text="${baslik}"></h1>
-    <p>Backend ve Thymeleaf kurulumu tamamlandı.</p>
+<div class="container">
+    <div class="hero">
+        <h1 th:text="${baslik}">Seyahat Günlüğü</h1>
+        <p>Bu sayfa Spring Boot + Thymeleaf ile sunucu tarafında (SSR) oluşturulmuştur.</p>
+        <div class="stats">
+            <div class="stat-box"><strong>Kayıtlı Gezgin:</strong> <span th:text="${totalUsers}">0</span></div>
+            <div class="stat-box"><strong>Paylaşılan Günlük:</strong> <span th:text="${totalJournals}">0</span></div>
+        </div>
+        <a href="http://localhost:5173" class="btn">React Uygulamasına Git →</a>
+    </div>
+
+    <h2>Son Paylaşılan Seyahat Günlükleri</h2>
+    <div th:if="${#lists.isEmpty(journals)}" class="card">
+        Henüz paylaşılan bir günlük yok. React arayüzünden ilk günlüğünü ekleyebilirsin!
+    </div>
+    <div th:each="j : ${journals}" class="card">
+        <h3 th:text="${j.title}">Başlık</h3>
+        <p class="meta">
+            <span th:text="${j.countryName}">Ülke</span> / <span th:text="${j.city}">Şehir</span> —
+            <span th:text="${j.visitDate}">Tarih</span>
+        </p>
+        <p th:text="${j.notes}">Notlar</p>
+    </div>
+</div>
 </body>
 </html>
