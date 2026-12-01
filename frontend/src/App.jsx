@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Auth from './components/Auth';
 import CountryGuide from './components/CountryGuide';
+import Journals from './components/Journals';
 
 export default function App() {
   const [user, setUser] = useState(() => {
@@ -12,7 +13,7 @@ export default function App() {
   const handleLoginSuccess = (userData) => {
     setUser(userData);
     localStorage.setItem('user', JSON.stringify(userData));
-    setActiveTab('countries');
+    setActiveTab('journals');
   };
 
   const handleLogout = () => {
@@ -72,9 +73,7 @@ export default function App() {
       <main className="container">
         {activeTab === 'countries' && <CountryGuide />}
         {activeTab === 'auth' && <Auth onLoginSuccess={handleLoginSuccess} />}
-        {activeTab === 'journals' && (
-          <div className="card">Seyahat Günlükleri ve Yorumlar bir sonraki aşamada eklenecek.</div>
-        )}
+        {activeTab === 'journals' && <Journals user={user} />}
         {activeTab === 'plans' && (
           <div className="card">Seyahat Planları ve Yapılacaklar Listesi sonraki aşamada eklenecek.</div>
         )}
