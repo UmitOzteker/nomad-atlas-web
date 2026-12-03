@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Country, State, City } from 'country-state-city';
-import api from '../api';
 import LocationModal from './LocationModal';
+import DestinationDetail from './DestinationDetail';
 
 const getTurkishCountryName = (isoCode, fallback) => {
   try {
@@ -12,15 +12,61 @@ const getTurkishCountryName = (isoCode, fallback) => {
   }
 };
 
-export default function CountryGuide() {
+const FEATURED_CITIES = [
+  {
+    cityName: 'İstanbul',
+    countryName: 'Türkiye',
+    countryAltName: 'Turkey',
+    countryCode: 'TR',
+    image: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    cityName: 'Roma',
+    countryName: 'İtalya',
+    countryAltName: 'Italy',
+    countryCode: 'IT',
+    image: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    cityName: 'Tokyo',
+    countryName: 'Japonya',
+    countryAltName: 'Japan',
+    countryCode: 'JP',
+    image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    cityName: 'Paris',
+    countryName: 'Fransa',
+    countryAltName: 'France',
+    countryCode: 'FR',
+    image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    cityName: 'Barselona',
+    countryName: 'İspanya',
+    countryAltName: 'Spain',
+    countryCode: 'ES',
+    image: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    cityName: 'Zürih',
+    countryName: 'İsviçre',
+    countryAltName: 'Switzerland',
+    countryCode: 'CH',
+    image: 'https://images.unsplash.com/photo-1515488764276-beab7607c1e6?auto=format&fit=crop&w=800&q=80',
+  },
+];
+
+export default function CountryGuide({
+  selectedDestination,
+  onSelectDestination,
+  onNavigate,
+}) {
   const [countryName, setCountryName] = useState('');
+  const [countryAltName, setCountryAltName] = useState('');
   const [countryCode, setCountryCode] = useState('');
   const [city, setCity] = useState('');
   const [modalType, setModalType] = useState(null);
-
-  const [places, setPlaces] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
 
   const countryItems = useMemo(() => {
     return Country.getAllCountries()
@@ -49,63 +95,73 @@ export default function CountryGuide() {
       .map((name) => ({ id: `${countryCode}-${name}`, label: name }));
   }, [countryCode]);
 
-  const fetchPlaceInfo = async (primaryQuery, fallbackQuery = '') => {
-    if (!primaryQuery.trim()) return;
-    setLoading(true);
-    setError('');
-    try {
-      let res = await api.get(`/countries/${encodeURIComponent(primaryQuery.trim())}`);
-      let results = res.data?.results || [];
-
-      if (results.length === 0 && fallbackQuery && fallbackQuery !== primaryQuery) {
-        res = await api.get(`/countries/${encodeURIComponent(fallbackQuery.trim())}`);
-        results = res.data?.results || [];
-      }
-
-      if (results.length === 0) {
-        setPlaces([]);
-        setError('Bu konum için detay bilgisi bulunamadı.');
-      } else {
-        setPlaces(results);
-      }
-    } catch {
-      setPlaces([]);
-      setError('Arama sırasında sunucu hatası oluştu.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleSelectCountry = (item) => {
     setCountryName(item.label);
+    setCountryAltName(item.altLabel || item.label);
     setCountryCode(item.code || '');
     setCity('');
     setModalType(null);
-    fetchPlaceInfo(item.label, item.altLabel || '');
+    onSelectDestination({
+      type: 'country',
+      countryName: item.label,
+      countryAltName: item.altLabel || item.label,
+      countryCode: item.code || '',
+      cityName: '',
+    });
   };
 
   const handleSelectCity = (item) => {
     setCity(item.label);
     setModalType(null);
-    fetchPlaceInfo(item.label);
+    onSelectDestination({
+      type: 'city',
+      countryName,
+      countryAltName,
+      countryCode,
+      cityName: item.label,
+    });
   };
 
-  const handleReset = () => {
-    setCountryName('');
-    setCountryCode('');
-    setCity('');
-    setPlaces([]);
-    setError('');
-  };
+  // Ülke veya şehir seçildiyse detay sayfasını göster
+  if (selectedDestination) {
+    return (
+      <DestinationDetail
+        destination={selectedDestination}
+        onBack={() => onSelectDestination(null)}
+        onSelectCity={(chosenCity) =>
+          onSelectDestination({
+            ...selectedDestination,
+            type: 'city',
+            cityName: chosenCity,
+          })
+        }
+        onSelectCountry={(countryInfo) =>
+          onSelectDestination({
+            type: 'country',
+            countryName: countryInfo.countryName,
+            countryAltName: countryInfo.countryAltName,
+            countryCode: countryInfo.countryCode,
+            cityName: '',
+          })
+        }
+        onNavigate={onNavigate}
+      />
+    );
+  }
 
   return (
     <div>
       <div className="card">
-        <h2 style={{ marginBottom: '0.75rem' }}>Ülke ve Şehir Rehberi</h2>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '0.75rem' }}>
+        <h2 style={{ marginBottom: '0.35rem' }}>Ülke ve Şehir Rehberi</h2>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '1rem' }}>
+          Bir ülke veya şehir seçerek detaylı rehber sayfasını, canlı hava durumunu ve fotoğraflı
+          gezilecek yerleri açabilirsin.
+        </p>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
           <input
             type="text"
-            placeholder="Ülke seçin..."
+            placeholder="Ülke seçin (250+ ülke)..."
             value={countryName}
             readOnly
             onClick={() => setModalType('country')}
@@ -113,42 +169,52 @@ export default function CountryGuide() {
           />
           <input
             type="text"
-            placeholder={countryName ? `${countryName} şehri seçin (opsiyonel)...` : 'Önce ülke seçin'}
+            placeholder={countryName ? `${countryName} şehri seçin...` : 'Önce ülke seçin'}
             value={city}
             readOnly
             onClick={() => setModalType(countryName ? 'city' : 'country')}
-            style={{ marginBottom: 0, cursor: 'pointer', opacity: countryName ? 1 : 0.6 }}
+            style={{ marginBottom: 0, cursor: 'pointer', opacity: countryName ? 1 : 0.65 }}
           />
-          {countryName && (
-            <button type="button" className="btn btn-outline" onClick={handleReset}>
-              Temizle
-            </button>
-          )}
         </div>
-        {loading && <p style={{ color: '#38bdf8', marginTop: '0.75rem' }}>Konum bilgileri getiriliyor...</p>}
-        {error && <p style={{ color: '#f87171', marginTop: '0.75rem' }}>{error}</p>}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
-        {places.map((p) => (
-          <div key={p.id} className="card" style={{ marginBottom: 0 }}>
-            {p.country_code && (
-              <img
-                src={`https://flagcdn.com/w320/${p.country_code.toLowerCase()}.png`}
-                alt={p.country || p.name}
-                style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '8px', marginBottom: '0.75rem' }}
-              />
-            )}
-            <h3>{p.name}</h3>
-            <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginBottom: '0.5rem' }}>
-              {p.country || '-'} {p.admin1 ? `• ${p.admin1}` : ''}
-            </p>
-            <p><strong>Ülke Kodu:</strong> {p.country_code || '-'}</p>
-            <p><strong>Nüfus:</strong> {p.population ? p.population.toLocaleString('tr-TR') : '-'}</p>
-            <p><strong>Saat Dilimi:</strong> {p.timezone || '-'}</p>
-            <p><strong>Koordinat:</strong> {p.latitude?.toFixed(2)}, {p.longitude?.toFixed(2)}</p>
-          </div>
-        ))}
+      {/* Fotoğraflı Popüler Şehirler Vitrini */}
+      <div style={{ marginTop: '1.5rem' }}>
+        <h3 style={{ marginBottom: '0.9rem', fontSize: '1.2rem' }}>
+          Hemen Keşfet — Popüler Şehirler
+        </h3>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
+            gap: '1rem',
+          }}
+        >
+          {FEATURED_CITIES.map((item) => (
+            <div
+              key={item.cityName}
+              className="popular-route-card"
+              style={{ backgroundImage: `url("${item.image}")` }}
+              onClick={() =>
+                onSelectDestination({
+                  type: 'city',
+                  countryName: item.countryName,
+                  countryAltName: item.countryAltName,
+                  countryCode: item.countryCode,
+                  cityName: item.cityName,
+                })
+              }
+            >
+              <span style={{ fontSize: '0.78rem', color: '#fed7aa', fontWeight: 600 }}>
+                {item.countryName}
+              </span>
+              <h3 style={{ fontSize: '1.25rem' }}>{item.cityName}</h3>
+              <span style={{ fontSize: '0.82rem', color: '#e2e8f0' }}>
+                Gezilecek yerleri gör →
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
 
       <LocationModal

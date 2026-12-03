@@ -13,8 +13,8 @@ export default function App() {
     return saved ? JSON.parse(saved) : null;
   });
   const [activeTab, setActiveTab] = useState('countries');
+  const [selectedDestination, setSelectedDestination] = useState(null);
 
-  // Scrolltide.co tarzı sayfa kaydırma (IntersectionObserver) animasyonu
   useEffect(() => {
     const elements = document.querySelectorAll('.reveal-block, .card');
     const observer = new IntersectionObserver(
@@ -25,7 +25,7 @@ export default function App() {
           }
         });
       },
-      { threshold: 0.08 }
+      { threshold: 0.06 }
     );
 
     elements.forEach((el) => {
@@ -34,7 +34,7 @@ export default function App() {
     });
 
     return () => observer.disconnect();
-  }, [activeTab]);
+  }, [activeTab, selectedDestination]);
 
   const handleLoginSuccess = (userData) => {
     setUser(userData);
@@ -50,12 +50,14 @@ export default function App() {
 
   const navigateTo = (tab) => {
     setActiveTab(tab);
+    if (tab === 'countries') {
+      setSelectedDestination(null);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* navbar.gallery/navbar/thatch Stili Üst Menü */}
       <header className="thatch-header">
         <nav className="thatch-nav">
           <div className="thatch-left">
@@ -124,10 +126,22 @@ export default function App() {
       </header>
 
       <main className="container" style={{ flex: 1 }}>
-        {activeTab === 'countries' && <Hero user={user} onNavigate={navigateTo} />}
+        {activeTab === 'countries' && !selectedDestination && (
+          <Hero
+            user={user}
+            onNavigate={navigateTo}
+            onQuickCountry={(dest) => setSelectedDestination(dest)}
+          />
+        )}
 
         <div>
-          {activeTab === 'countries' && <CountryGuide />}
+          {activeTab === 'countries' && (
+            <CountryGuide
+              selectedDestination={selectedDestination}
+              onSelectDestination={setSelectedDestination}
+              onNavigate={navigateTo}
+            />
+          )}
           {activeTab === 'auth' && <Auth onLoginSuccess={handleLoginSuccess} />}
           {activeTab === 'journals' && <Journals user={user} />}
           {activeTab === 'plans' && <Plans user={user} />}

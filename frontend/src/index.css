@@ -1,19 +1,20 @@
 :root {
-  --bg-canvas: #080b12;
-  --bg-surface: #0f1420;
-  --bg-surface-glass: rgba(15, 20, 32, 0.78);
-  --bg-elevated: #161d2e;
-  --border-hairline: rgba(255, 255, 255, 0.09);
-  --border-hover: rgba(255, 255, 255, 0.2);
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --border-hairline: #e2e8f0;
+  --border-hover: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
   --text-muted: #64748b;
-  --accent-primary: #ff6b2c;   /* Klook & Thatch sıcak seyahat vurgusu */
-  --accent-secondary: #38bdf8; /* Lugano & gökyüzü teknik vurgusu */
-  --accent-mint: #34d399;
+  --accent-primary: #ff5b24;
+  --accent-secondary: #0284c7;
+  --accent-mint: #059669;
   --radius-xl: 22px;
   --radius-lg: 16px;
   --radius-md: 12px;
+  --shadow-soft: 0 10px 30px -14px rgba(15, 23, 42, 0.08);
+  --shadow-hover: 0 18px 38px -16px rgba(15, 23, 42, 0.14);
 }
 
 * {
@@ -30,22 +31,22 @@ body {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(ellipse 75% 45% at 15% -5%, rgba(255, 107, 44, 0.13), transparent),
-    radial-gradient(ellipse 65% 45% at 88% 5%, rgba(56, 189, 248, 0.12), transparent);
+    radial-gradient(ellipse 75% 40% at 10% -5%, rgba(255, 91, 36, 0.08), transparent),
+    radial-gradient(ellipse 65% 40% at 90% 0%, rgba(14, 165, 233, 0.09), transparent);
   color: var(--text-primary);
   line-height: 1.6;
   min-height: 100vh;
 }
 
 /* =========================================================
-   1. NAVBAR — navbar.gallery/navbar/thatch Stili
+   1. NAVBAR — Thatch Açık Tema Stili
    ========================================================= */
 .thatch-header {
   position: sticky;
   top: 0;
   z-index: 100;
   width: 100%;
-  background: rgba(8, 11, 18, 0.82);
+  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--border-hairline);
@@ -55,7 +56,7 @@ body {
 .thatch-nav {
   max-width: 1160px;
   margin: 0 auto;
-  padding: 0.9rem 1.5rem;
+  padding: 0.85rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -75,7 +76,6 @@ body {
   align-items: center;
   gap: 0.65rem;
   cursor: pointer;
-  text-decoration: none;
 }
 
 .thatch-brand-mark {
@@ -83,13 +83,13 @@ body {
   height: 34px;
   border-radius: 10px;
   background: linear-gradient(135deg, var(--accent-primary), #fb923c);
-  color: #fff;
+  color: #ffffff;
   font-weight: 800;
   font-size: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 18px rgba(255, 107, 44, 0.35);
+  box-shadow: 0 6px 16px rgba(255, 91, 36, 0.28);
 }
 
 .thatch-brand-title {
@@ -122,13 +122,13 @@ body {
 
 .thatch-link:hover {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--bg-elevated);
 }
 
 .thatch-link.active {
   color: var(--text-primary);
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.07);
+  background: #fff7ed;
 }
 
 .thatch-link.active::after {
@@ -171,23 +171,23 @@ body {
 
 .thatch-cta-btn {
   background: var(--text-primary);
-  color: var(--bg-canvas);
+  color: #ffffff;
   border: none;
   border-radius: 999px;
   padding: 0.52rem 1.15rem;
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.18s ease, opacity 0.18s ease;
+  transition: transform 0.18s ease, background 0.18s ease;
 }
 
 .thatch-cta-btn:hover {
   transform: translateY(-1px);
-  opacity: 0.92;
+  background: #1e293b;
 }
 
 /* =========================================================
-   2. HERO — supahero.io/hero/klook + luganolivinglab.ch/en
+   2. HERO — Klook + Lugano Living Lab Açık Tema
    ========================================================= */
 .hybrid-hero {
   display: grid;
@@ -197,7 +197,6 @@ body {
   align-items: stretch;
 }
 
-/* Sol Panel: Lugano Living Lab Editoryal Tipografi + Klook Hızlı Arama Barı */
 .hero-editorial {
   background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
@@ -206,8 +205,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  position: relative;
-  overflow: hidden;
+  box-shadow: var(--shadow-soft);
 }
 
 .lugano-tags {
@@ -215,25 +213,25 @@ body {
   align-items: center;
   gap: 0.5rem;
   flex-wrap: wrap;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.2rem;
 }
 
 .lugano-tag {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   padding: 0.3rem 0.75rem;
   border-radius: 999px;
   border: 1px solid var(--border-hairline);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-elevated);
   color: var(--text-secondary);
 }
 
 .lugano-tag.accent {
-  border-color: rgba(255, 107, 44, 0.4);
-  background: rgba(255, 107, 44, 0.12);
-  color: #fdba74;
+  border-color: #fed7aa;
+  background: #fff7ed;
+  color: #c2410c;
 }
 
 .hero-editorial h1 {
@@ -246,7 +244,7 @@ body {
 }
 
 .hero-editorial h1 span {
-  background: linear-gradient(135deg, #ff6b2c, #fbbf24);
+  background: linear-gradient(135deg, var(--accent-primary), #f59e0b);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -258,13 +256,11 @@ body {
   margin-bottom: 1.75rem;
 }
 
-/* Klook Tarzı Hızlı Aksiyon & Popüler Rotalar Barı */
 .klook-bar {
   background: var(--bg-canvas);
-  border: 1px solid var(--border-hover);
+  border: 1px solid var(--border-hairline);
   border-radius: 16px;
-  padding: 0.9rem;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  padding: 0.95rem;
 }
 
 .klook-bar-top {
@@ -284,23 +280,23 @@ body {
 }
 
 .klook-chip {
-  background: var(--bg-elevated);
+  background: #ffffff;
   border: 1px solid var(--border-hairline);
   color: var(--text-secondary);
-  padding: 0.32rem 0.7rem;
+  padding: 0.32rem 0.75rem;
   border-radius: 999px;
   font-size: 0.8rem;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.18s ease;
 }
 
 .klook-chip:hover {
   border-color: var(--accent-primary);
-  color: var(--text-primary);
-  background: rgba(255, 107, 44, 0.12);
+  color: var(--accent-primary);
+  background: #fff7ed;
 }
 
-/* Sağ Panel: Klook Görsel Vitrini + Lugano Bento Kartları */
 .hero-bento {
   display: grid;
   grid-template-rows: 1.15fr 0.85fr;
@@ -312,16 +308,18 @@ body {
   border-radius: var(--radius-xl);
   overflow: hidden;
   border: 1px solid var(--border-hairline);
-  min-height: 210px;
+  min-height: 215px;
   background-image:
-    linear-gradient(to top, rgba(8, 11, 18, 0.92) 12%, rgba(8, 11, 18, 0.25) 65%),
+    linear-gradient(to top, rgba(15, 23, 42, 0.86) 12%, rgba(15, 23, 42, 0.15) 65%),
     url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1000&q=80');
   background-size: cover;
   background-position: center;
   padding: 1.35rem;
+  color: #ffffff;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  box-shadow: var(--shadow-soft);
 }
 
 .hero-bento-grid {
@@ -340,27 +338,29 @@ body {
   justify-content: space-between;
   gap: 0.65rem;
   cursor: pointer;
-  transition: transform 0.22s ease, border-color 0.22s ease;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .bento-tile:hover {
   transform: translateY(-3px);
   border-color: var(--border-hover);
+  box-shadow: var(--shadow-hover);
 }
 
 /* =========================================================
-   3. 3D ICONS & GENEL BİLEŞENLER (Refero Stil Sistemi)
+   3. 3D ICONS & GENEL BİLEŞENLER
    ========================================================= */
 .icon-3d-box {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 14px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(145deg, #ffffff, #f1f5f9);
+  border: 1px solid var(--border-hairline);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.25),
-    0 10px 24px -8px rgba(0, 0, 0, 0.65);
+    inset 0 2px 2px #ffffff,
+    0 8px 18px -8px rgba(15, 23, 42, 0.16);
   transition: transform 0.25s ease;
   flex-shrink: 0;
 }
@@ -381,8 +381,8 @@ body {
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   margin-bottom: 1.25rem;
-  box-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.85);
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  box-shadow: var(--shadow-soft);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card:hover {
@@ -395,21 +395,22 @@ select {
   width: 100%;
   background: var(--bg-canvas);
   color: var(--text-primary);
-  border: 1px solid var(--border-hairline);
+  border: 1px solid var(--border-hover);
   border-radius: var(--radius-md);
   padding: 0.72rem 0.95rem;
   font-size: 0.94rem;
   font-family: inherit;
   margin-bottom: 0.85rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 input:focus,
 textarea:focus,
 select:focus {
   outline: none;
+  background: #ffffff;
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(255, 107, 44, 0.16);
+  box-shadow: 0 0 0 3px rgba(255, 91, 36, 0.14);
 }
 
 .btn {
@@ -430,7 +431,7 @@ select:focus {
 
 .btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(255, 107, 44, 0.35);
+  box-shadow: 0 8px 20px rgba(255, 91, 36, 0.28);
 }
 
 .btn:disabled {
@@ -440,54 +441,191 @@ select:focus {
 }
 
 .btn-outline {
-  background: var(--bg-elevated);
+  background: #ffffff;
   color: var(--text-primary);
-  border: 1px solid var(--border-hairline);
+  border: 1px solid var(--border-hover);
 }
 
 .btn-outline:hover {
-  border-color: var(--border-hover);
-  background: rgba(255, 255, 255, 0.09);
+  border-color: #94a3b8;
+  background: var(--bg-elevated);
   box-shadow: none;
 }
 
 .btn-danger {
-  background: rgba(239, 68, 68, 0.14);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.32);
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
 }
 
 .btn-danger:hover {
-  background: #ef4444;
-  color: #fff;
-  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+  background: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(220, 38, 38, 0.25);
 }
 
 /* =========================================================
-   4. CTA BANNER — cta.gallery Stili
+   4. ÜLKE & ŞEHİR DETAY SAYFASI + GEZİLECEK YERLER
+   ========================================================= */
+.detail-hero {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  min-height: 290px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+  background-color: #1e293b;
+  background-size: cover;
+  background-position: center;
+  color: #ffffff;
+  box-shadow: var(--shadow-hover);
+}
+
+.detail-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(15, 23, 42, 0.9) 15%,
+    rgba(15, 23, 42, 0.42) 55%,
+    rgba(15, 23, 42, 0.2) 100%
+  );
+}
+
+.detail-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.stat-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.2rem;
+}
+
+.stat-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.attraction-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.15rem;
+}
+
+.attraction-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.attraction-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--border-hover);
+}
+
+.attraction-img {
+  width: 100%;
+  height: 185px;
+  object-fit: cover;
+  background: var(--bg-elevated);
+}
+
+.attraction-body {
+  padding: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.45rem;
+}
+
+.popular-route-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  height: 190px;
+  cursor: pointer;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1rem;
+  color: #ffffff;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.popular-route-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.85) 12%, rgba(15, 23, 42, 0.12) 70%);
+}
+
+.popular-route-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+.popular-route-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================================================
+   5. CTA BANNER & UNIFY FOOTER (AÇIK TEMA)
    ========================================================= */
 .cta-section {
   margin-top: 2.25rem;
   padding: 2rem 2.25rem;
   border-radius: var(--radius-xl);
   background:
-    radial-gradient(circle at 90% 20%, rgba(255, 107, 44, 0.2), transparent 50%),
-    var(--bg-surface);
-  border: 1px solid var(--border-hover);
+    radial-gradient(circle at 90% 20%, rgba(255, 91, 36, 0.12), transparent 50%),
+    linear-gradient(135deg, #ffffff, #fff7ed);
+  border: 1px solid #fed7aa;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
   flex-wrap: wrap;
+  box-shadow: var(--shadow-soft);
 }
 
-/* =========================================================
-   5. FOOTER — footer.design/sites/unify Stili
-   ========================================================= */
 .unify-footer {
   margin-top: 4rem;
   border-top: 1px solid var(--border-hairline);
-  background: #05070c;
+  background: #f1f5f9;
   padding: 3rem 1.5rem 2rem;
 }
 
@@ -500,7 +638,7 @@ select:focus {
 }
 
 .unify-col h4 {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-muted);
@@ -523,7 +661,7 @@ select:focus {
 
 .unify-col button:hover,
 .unify-col a:hover {
-  color: var(--text-primary);
+  color: var(--accent-primary);
 }
 
 .unify-wordmark {
@@ -535,7 +673,7 @@ select:focus {
   line-height: 0.95;
   text-align: center;
   user-select: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 100%);
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0.03) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -544,7 +682,7 @@ select:focus {
   max-width: 1160px;
   margin: 0 auto;
   padding-top: 1.25rem;
-  border-top: 1px solid var(--border-hairline);
+  border-top: 1px solid var(--border-hover);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -555,19 +693,19 @@ select:focus {
 }
 
 /* =========================================================
-   6. SCROLL REVEAL — scrolltide.co Stili Kaydırma Animasyonu
+   6. SCROLL REVEAL
    ========================================================= */
 .reveal-block {
   opacity: 0;
-  transform: translateY(22px) scale(0.99);
+  transform: translateY(18px);
   transition:
-    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-block.is-visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
 }
 
 @media (max-width: 900px) {
