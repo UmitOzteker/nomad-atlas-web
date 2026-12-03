@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Auth from './components/Auth';
 import CountryGuide from './components/CountryGuide';
 import Journals from './components/Journals';
@@ -14,27 +14,6 @@ export default function App() {
   });
   const [activeTab, setActiveTab] = useState('countries');
   const [selectedDestination, setSelectedDestination] = useState(null);
-
-  useEffect(() => {
-    const elements = document.querySelectorAll('.reveal-block, .card');
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-          }
-        });
-      },
-      { threshold: 0.06 }
-    );
-
-    elements.forEach((el) => {
-      el.classList.add('reveal-block');
-      observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, [activeTab, selectedDestination]);
 
   const handleLoginSuccess = (userData) => {
     setUser(userData);

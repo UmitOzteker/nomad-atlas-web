@@ -15,44 +15,62 @@ const getTurkishCountryName = (isoCode, fallback) => {
 const FEATURED_CITIES = [
   {
     cityName: 'İstanbul',
+    englishName: 'Istanbul',
     countryName: 'Türkiye',
     countryAltName: 'Turkey',
     countryCode: 'TR',
+    lat: 41.0082,
+    lon: 28.9784,
     image: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=800&q=80',
   },
   {
     cityName: 'Roma',
+    englishName: 'Rome',
     countryName: 'İtalya',
     countryAltName: 'Italy',
     countryCode: 'IT',
+    lat: 41.9028,
+    lon: 12.4964,
     image: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=800&q=80',
   },
   {
     cityName: 'Tokyo',
+    englishName: 'Tokyo',
     countryName: 'Japonya',
     countryAltName: 'Japan',
     countryCode: 'JP',
+    lat: 35.6762,
+    lon: 139.6503,
     image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=80',
   },
   {
     cityName: 'Paris',
+    englishName: 'Paris',
     countryName: 'Fransa',
     countryAltName: 'France',
     countryCode: 'FR',
+    lat: 48.8566,
+    lon: 2.3522,
     image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80',
   },
   {
     cityName: 'Barselona',
+    englishName: 'Barcelona',
     countryName: 'İspanya',
     countryAltName: 'Spain',
     countryCode: 'ES',
+    lat: 41.3874,
+    lon: 2.1686,
     image: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=800&q=80',
   },
   {
     cityName: 'Zürih',
+    englishName: 'Zurich',
     countryName: 'İsviçre',
     countryAltName: 'Switzerland',
     countryCode: 'CH',
+    lat: 47.3769,
+    lon: 8.5417,
     image: 'https://images.unsplash.com/photo-1515488764276-beab7607c1e6?auto=format&fit=crop&w=800&q=80',
   },
 ];
@@ -81,18 +99,30 @@ export default function CountryGuide({
 
   const cityItems = useMemo(() => {
     if (!countryCode) return [];
-    const uniqueNames = new Set();
+    const map = new Map();
 
     State.getStatesOfCountry(countryCode).forEach((s) => {
-      if (s.name) uniqueNames.add(s.name);
+      if (s.name && !map.has(s.name)) {
+        map.set(s.name, {
+          id: `${countryCode}-s-${s.name}`,
+          label: s.name,
+          lat: s.latitude ? Number(s.latitude) : null,
+          lon: s.longitude ? Number(s.longitude) : null,
+        });
+      }
     });
     City.getCitiesOfCountry(countryCode).forEach((c) => {
-      if (c.name) uniqueNames.add(c.name);
+      if (c.name && !map.has(c.name)) {
+        map.set(c.name, {
+          id: `${countryCode}-c-${c.name}`,
+          label: c.name,
+          lat: c.latitude ? Number(c.latitude) : null,
+          lon: c.longitude ? Number(c.longitude) : null,
+        });
+      }
     });
 
-    return Array.from(uniqueNames)
-      .sort((a, b) => a.localeCompare(b, 'tr-TR'))
-      .map((name) => ({ id: `${countryCode}-${name}`, label: name }));
+    return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, 'tr-TR'));
   }, [countryCode]);
 
   const handleSelectCountry = (item) => {
@@ -119,22 +149,29 @@ export default function CountryGuide({
       countryAltName,
       countryCode,
       cityName: item.label,
+      englishName: item.label,
+      lat: item.lat ?? null,
+      lon: item.lon ?? null,
     });
   };
 
-  // Ülke veya şehir seçildiyse detay sayfasını göster
   if (selectedDestination) {
     return (
       <DestinationDetail
         destination={selectedDestination}
         onBack={() => onSelectDestination(null)}
-        onSelectCity={(chosenCity) =>
+        onSelectCity={(chosen) => {
+          const isObj = typeof chosen === 'object' && chosen !== null;
+          const label = isObj ? chosen.label : chosen;
           onSelectDestination({
             ...selectedDestination,
             type: 'city',
-            cityName: chosenCity,
-          })
-        }
+            cityName: label,
+            englishName: label,
+            lat: isObj ? chosen.lat ?? null : null,
+            lon: isObj ? chosen.lon ?? null : null,
+          });
+        }}
         onSelectCountry={(countryInfo) =>
           onSelectDestination({
             type: 'country',
@@ -154,8 +191,8 @@ export default function CountryGuide({
       <div className="card">
         <h2 style={{ marginBottom: '0.35rem' }}>Ülke ve Şehir Rehberi</h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '1rem' }}>
-          Bir ülke veya şehir seçerek detaylı rehber sayfasını, canlı hava durumunu ve fotoğraflı
-          gezilecek yerleri açabilirsin.
+          Bir ülke veya şehir seçerek canlı hava durumunu, fotoğraflı gezilecek yerleri, yöresel
+          lezzetleri ve uçak bileti fiyatlarını keşfet.
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
@@ -178,7 +215,6 @@ export default function CountryGuide({
         </div>
       </div>
 
-      {/* Fotoğraflı Popüler Şehirler Vitrini */}
       <div style={{ marginTop: '1.5rem' }}>
         <h3 style={{ marginBottom: '0.9rem', fontSize: '1.2rem' }}>
           Hemen Keşfet — Popüler Şehirler
@@ -202,6 +238,9 @@ export default function CountryGuide({
                   countryAltName: item.countryAltName,
                   countryCode: item.countryCode,
                   cityName: item.cityName,
+                  englishName: item.englishName,
+                  lat: item.lat,
+                  lon: item.lon,
                 })
               }
             >
@@ -210,7 +249,7 @@ export default function CountryGuide({
               </span>
               <h3 style={{ fontSize: '1.25rem' }}>{item.cityName}</h3>
               <span style={{ fontSize: '0.82rem', color: '#e2e8f0' }}>
-                Gezilecek yerleri gör →
+                Gezilecek yerler, yemekler & uçuşlar →
               </span>
             </div>
           ))}

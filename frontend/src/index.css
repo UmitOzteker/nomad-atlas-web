@@ -465,42 +465,8 @@ select:focus {
 }
 
 /* =========================================================
-   4. ÜLKE & ŞEHİR DETAY SAYFASI + GEZİLECEK YERLER
+   4. İSTATİSTİKLER & POPÜLER ŞEHİR KARTLARI
    ========================================================= */
-.detail-hero {
-  position: relative;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  min-height: 290px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 2rem;
-  margin-bottom: 1.5rem;
-  background-color: #1e293b;
-  background-size: cover;
-  background-position: center;
-  color: #ffffff;
-  box-shadow: var(--shadow-hover);
-}
-
-.detail-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(15, 23, 42, 0.9) 15%,
-    rgba(15, 23, 42, 0.42) 55%,
-    rgba(15, 23, 42, 0.2) 100%
-  );
-}
-
-.detail-hero-content {
-  position: relative;
-  z-index: 1;
-}
-
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -529,44 +495,6 @@ select:focus {
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--text-primary);
-}
-
-.attraction-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1.15rem;
-}
-
-.attraction-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  box-shadow: var(--shadow-soft);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-}
-
-.attraction-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-hover);
-  border-color: var(--border-hover);
-}
-
-.attraction-img {
-  width: 100%;
-  height: 185px;
-  object-fit: cover;
-  background: var(--bg-elevated);
-}
-
-.attraction-body {
-  padding: 1.1rem;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  gap: 0.45rem;
 }
 
 .popular-route-card {
@@ -604,7 +532,7 @@ select:focus {
 }
 
 /* =========================================================
-   5. CTA BANNER & UNIFY FOOTER (AÇIK TEMA)
+   5. CTA BANNER & UNIFY FOOTER
    ========================================================= */
 .cta-section {
   margin-top: 2.25rem;
@@ -693,27 +621,799 @@ select:focus {
 }
 
 /* =========================================================
-   6. SCROLL REVEAL
+   6. GENEL GİRİŞ ANİMASYONU
    ========================================================= */
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .reveal-block {
+  animation: fadeUpIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* =========================================================
+   7. ROTA HAZIRLAMA (BEKLEME) EKRANI
+   ========================================================= */
+@keyframes destSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes destProgress {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(40%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.dest-loader-screen {
+  min-height: 62vh;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 91, 36, 0.1), transparent 45%),
+    radial-gradient(circle at 75% 80%, rgba(2, 132, 199, 0.1), transparent 45%),
+    #ffffff;
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  gap: 1.25rem;
+  animation: fadeUpIn 0.35s ease both;
+}
+
+.dest-loader-orb {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dest-loader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid #f1f5f9;
+  border-top-color: var(--accent-primary);
+  border-right-color: #f59e0b;
+  animation: destSpin 0.9s linear infinite;
+}
+
+.dest-loader-flag {
+  width: 44px;
+  height: 30px;
+  border-radius: 6px;
+  object-fit: cover;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+}
+
+.dest-loader-title {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.dest-loader-sub {
+  color: var(--text-secondary);
+  font-size: 0.96rem;
+  max-width: 420px;
+}
+
+.dest-loader-bar {
+  width: 220px;
+  height: 5px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.dest-loader-bar-fill {
+  width: 45%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-primary), #f59e0b, var(--accent-secondary));
+  animation: destProgress 1.3s ease-in-out infinite;
+}
+
+/* =========================================================
+   8. APPLE TARZI DETAY SAYFASI, HAVA DURUMU, UÇAK BİLETİ & ROTA
+   ========================================================= */
+.scroll-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3.5px;
+  background: transparent;
+  z-index: 200;
+}
+
+.scroll-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-primary), #f59e0b, var(--accent-secondary));
+  transition: width 0.08s linear;
+}
+
+.apple-subnav {
+  position: sticky;
+  top: 66px;
+  z-index: 80;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-soft);
+}
+
+.apple-subnav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.apple-subnav-links a {
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: color 0.18s ease;
+}
+
+.apple-subnav-links a:hover {
+  color: var(--accent-primary);
+}
+
+.apple-hero-stage {
+  position: relative;
+  min-height: 460px;
+  border-radius: 28px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  padding: 2.75rem;
+  margin-bottom: 3rem;
+  background: #0f172a;
+  color: #ffffff;
+  box-shadow: 0 28px 60px -24px rgba(15, 23, 42, 0.32);
+}
+
+.apple-hero-bg {
+  position: absolute;
+  inset: -40px 0;
+  background-size: cover;
+  background-position: center;
+  will-change: transform;
+}
+
+.apple-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(15, 23, 42, 0.92) 15%,
+    rgba(15, 23, 42, 0.45) 55%,
+    rgba(15, 23, 42, 0.2) 100%
+  );
+}
+
+.apple-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 780px;
+}
+
+.apple-glass-pill {
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.apple-glass-pill.weather {
+  background: rgba(255, 91, 36, 0.92);
+  border-color: transparent;
+}
+
+.apple-display-title {
+  font-size: clamp(2.4rem, 5.2vw, 4.1rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+  margin-bottom: 0.85rem;
+}
+
+.apple-hero-subtitle {
+  color: #e2e8f0;
+  font-size: 1.03rem;
+  line-height: 1.65;
+}
+
+.apple-section {
+  padding: 2.5rem 0;
+  scroll-margin-top: 130px;
+}
+
+.section-eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: var(--accent-primary);
+  margin-bottom: 0.4rem;
+}
+
+.apple-section-title {
+  font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+/* Apple Scroll Reveal Animasyonları */
+.apple-reveal {
   opacity: 0;
-  transform: translateY(18px);
   transition:
-    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 
-.reveal-block.is-visible {
+.apple-reveal-up {
+  transform: translateY(34px);
+}
+
+.apple-reveal-scale {
+  transform: translateY(24px) scale(0.96);
+}
+
+.apple-reveal.is-in {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
 }
 
+/* Canlı Hava Durumu + 5 Günlük Tahmin */
+.weather-panel {
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+  border: 1px solid #bae6fd;
+  border-radius: 22px;
+  padding: 1.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-soft);
+}
+
+.weather-current {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.weather-big-icon {
+  font-size: 3.1rem;
+  line-height: 1;
+}
+
+.weather-big-temp {
+  font-size: 2.3rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.weather-forecast-strip {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.forecast-day {
+  background: #ffffff;
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  padding: 0.65rem 0.9rem;
+  min-width: 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.forecast-date {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.forecast-temps {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+/* Uçak Bileti Paneli */
+.flight-panel {
+  background: linear-gradient(135deg, #ffffff 0%, #fff7ed 100%);
+  border: 1px solid #fed7aa;
+  border-radius: 24px;
+  padding: 1.75rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.flight-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.9rem;
+}
+
+.flight-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.flight-result-bar {
+  margin-top: 1.4rem;
+  padding-top: 1.35rem;
+  border-top: 1px dashed #fdba74;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.flight-price-range {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  margin: 0.2rem 0;
+}
+
+.flight-cta-group {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* 24 Saatlik Rota Kartları */
+.timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  gap: 1rem;
+}
+
+.timeline-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 18px;
+  padding: 1.35rem;
+  height: 100%;
+  box-shadow: var(--shadow-soft);
+}
+
+.timeline-slot {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  margin-bottom: 0.75rem;
+}
+
+.timeline-card h3 {
+  font-size: 1.02rem;
+  margin-bottom: 0.4rem;
+}
+
+.timeline-card p {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+/* =========================================================
+   9. APPLE YATAY GALERİ (GEZİLECEK YERLER) & EDİTORYAL GASTRONOMİ
+   ========================================================= */
+.apple-gallery-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.apple-carousel-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.apple-circle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border-hover);
+  background: #ffffff;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.apple-circle-btn:hover {
+  background: var(--text-primary);
+  color: #ffffff;
+  border-color: var(--text-primary);
+  transform: scale(1.05);
+}
+
+.apple-poster-rail {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0.25rem 0.25rem 1.25rem;
+  scrollbar-width: none;
+}
+
+.apple-poster-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.apple-poster-card {
+  position: relative;
+  flex: 0 0 340px;
+  height: 465px;
+  border-radius: 28px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem;
+  text-decoration: none;
+  color: #ffffff;
+  background: #0f172a;
+  box-shadow: 0 22px 44px -20px rgba(15, 23, 42, 0.35);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.apple-poster-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 30px 55px -20px rgba(15, 23, 42, 0.45);
+}
+
+.apple-poster-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.apple-poster-card:hover .apple-poster-img {
+  transform: scale(1.07);
+}
+
+.apple-poster-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 23, 42, 0.42) 0%,
+    rgba(15, 23, 42, 0.05) 38%,
+    rgba(15, 23, 42, 0.88) 84%,
+    rgba(15, 23, 42, 0.96) 100%
+  );
+}
+
+.apple-poster-top,
+.apple-poster-bottom {
+  position: relative;
+  z-index: 2;
+}
+
+.apple-poster-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.apple-poster-index {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.apple-poster-badge {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 245px;
+}
+
+.apple-poster-bottom h3 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-bottom: 0.45rem;
+}
+
+.apple-poster-bottom p {
+  font-size: 0.88rem;
+  color: #e2e8f0;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 0.85rem;
+}
+
+.apple-poster-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #fdba74;
+}
+
+/* Gastronomi: Apple Spotlight Split + Asimetrik Bento */
+.apple-food-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.apple-food-spotlight {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  border-radius: 30px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--border-hairline);
+  min-height: 380px;
+  box-shadow: 0 24px 50px -24px rgba(15, 23, 42, 0.16);
+}
+
+.apple-food-spotlight-media {
+  position: relative;
+  overflow: hidden;
+  min-height: 300px;
+  background: #0f172a;
+}
+
+.apple-food-spotlight-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.apple-food-spotlight:hover .apple-food-spotlight-media img {
+  transform: scale(1.05);
+}
+
+.apple-food-spotlight-copy {
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.9rem;
+  background: linear-gradient(145deg, #ffffff 0%, #fff7ed 100%);
+}
+
+.apple-food-kicker {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+
+.apple-food-spotlight-copy h3 {
+  font-size: clamp(1.65rem, 2.8vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--text-primary);
+}
+
+.apple-food-spotlight-copy p {
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+.apple-food-bento {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.apple-food-bento .bento-wide {
+  grid-column: span 2;
+}
+
+.apple-food-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 330px;
+  border-radius: 26px;
+  overflow: hidden;
+  padding: 1.6rem;
+  text-decoration: none;
+  color: #ffffff;
+  background: #0f172a;
+  box-shadow: 0 20px 42px -22px rgba(15, 23, 42, 0.32);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.apple-food-tile:hover {
+  transform: translateY(-5px);
+}
+
+.apple-food-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.apple-food-tile:hover img {
+  transform: scale(1.06);
+}
+
+.apple-food-tile-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(15, 23, 42, 0.92) 10%,
+    rgba(15, 23, 42, 0.4) 52%,
+    rgba(15, 23, 42, 0.08) 100%
+  );
+}
+
+.apple-food-tile-content {
+  position: relative;
+  z-index: 2;
+  max-width: 560px;
+}
+
+.apple-food-pill {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-bottom: 0.55rem;
+}
+
+.apple-food-tile-content h4 {
+  font-size: 1.38rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.apple-food-tile-content p {
+  font-size: 0.88rem;
+  color: #e2e8f0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* =========================================================
+   10. RESPONSIVE AYARLAR
+   ========================================================= */
 @media (max-width: 900px) {
   .hybrid-hero {
     grid-template-columns: 1fr;
   }
   .unify-footer-grid {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .apple-food-spotlight {
+    grid-template-columns: 1fr;
+  }
+  .apple-food-bento {
+    grid-template-columns: 1fr;
+  }
+  .apple-food-bento .bento-wide {
+    grid-column: span 1;
+  }
+  .apple-poster-card {
+    flex: 0 0 285px;
+    height: 410px;
+  }
+}
+
+@media (max-width: 768px) {
+  .apple-hero-stage {
+    padding: 1.6rem;
+    min-height: 380px;
+  }
+  .apple-subnav {
+    border-radius: 16px;
+    top: 58px;
   }
 }
 
