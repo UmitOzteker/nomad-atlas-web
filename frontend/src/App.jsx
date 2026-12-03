@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Auth from './components/Auth';
 import CountryGuide from './components/CountryGuide';
 import Journals from './components/Journals';
 import Plans from './components/Plans';
+import Hero from './components/Hero';
+import CtaBanner from './components/CtaBanner';
+import Footer from './components/Footer';
 
 export default function App() {
   const [user, setUser] = useState(() => {
@@ -10,6 +13,28 @@ export default function App() {
     return saved ? JSON.parse(saved) : null;
   });
   const [activeTab, setActiveTab] = useState('countries');
+
+  // Scrolltide.co tarzı sayfa kaydırma (IntersectionObserver) animasyonu
+  useEffect(() => {
+    const elements = document.querySelectorAll('.reveal-block, .card');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+
+    elements.forEach((el) => {
+      el.classList.add('reveal-block');
+      observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [activeTab]);
 
   const handleLoginSuccess = (userData) => {
     setUser(userData);
@@ -23,60 +48,95 @@ export default function App() {
     setActiveTab('auth');
   };
 
-  return (
-    <div>
-      <nav className="navbar">
-        <h2>Seyahat Günlüğü</h2>
-        <div className="nav-links">
-          <button
-            className={`btn ${activeTab === 'countries' ? '' : 'btn-outline'}`}
-            onClick={() => setActiveTab('countries')}
-          >
-            Ülke Rehberi
-          </button>
-          <button
-            className={`btn ${activeTab === 'journals' ? '' : 'btn-outline'}`}
-            onClick={() => setActiveTab('journals')}
-          >
-            Günlükler
-          </button>
-          <button
-            className={`btn ${activeTab === 'plans' ? '' : 'btn-outline'}`}
-            onClick={() => setActiveTab('plans')}
-          >
-            Planlarım
-          </button>
-          <a
-            href="http://localhost:8081"
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-outline"
-            style={{ textDecoration: 'none' }}
-          >
-            Thymeleaf SSR
-          </a>
-          {user ? (
-            <>
-              <span style={{ color: '#38bdf8', fontWeight: 600 }}>{user.username}</span>
-              <button className="btn btn-danger" onClick={handleLogout}>Çıkış</button>
-            </>
-          ) : (
-            <button
-              className={`btn ${activeTab === 'auth' ? '' : 'btn-outline'}`}
-              onClick={() => setActiveTab('auth')}
-            >
-              Giriş / Kayıt
-            </button>
-          )}
-        </div>
-      </nav>
+  const navigateTo = (tab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-      <main className="container">
-        {activeTab === 'countries' && <CountryGuide />}
-        {activeTab === 'auth' && <Auth onLoginSuccess={handleLoginSuccess} />}
-        {activeTab === 'journals' && <Journals user={user} />}
-        {activeTab === 'plans' && <Plans user={user} />}
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      {/* navbar.gallery/navbar/thatch Stili Üst Menü */}
+      <header className="thatch-header">
+        <nav className="thatch-nav">
+          <div className="thatch-left">
+            <div className="thatch-brand" onClick={() => navigateTo('countries')}>
+              <div className="thatch-brand-mark">S</div>
+              <span className="thatch-brand-title">Seyahat Günlüğü</span>
+            </div>
+
+            <div className="thatch-links">
+              <button
+                className={`thatch-link ${activeTab === 'countries' ? 'active' : ''}`}
+                onClick={() => navigateTo('countries')}
+              >
+                Ülke Rehberi
+              </button>
+              <button
+                className={`thatch-link ${activeTab === 'journals' ? 'active' : ''}`}
+                onClick={() => navigateTo('journals')}
+              >
+                Günlükler
+              </button>
+              <button
+                className={`thatch-link ${activeTab === 'plans' ? 'active' : ''}`}
+                onClick={() => navigateTo('plans')}
+              >
+                Planlarım
+              </button>
+              <a
+                href="http://localhost:8081"
+                target="_blank"
+                rel="noreferrer"
+                className="thatch-link"
+              >
+                Thymeleaf SSR ↗
+              </a>
+            </div>
+          </div>
+
+          <div className="thatch-actions">
+            {user ? (
+              <>
+                <span className="thatch-user-chip">
+                  <span className="thatch-user-dot" />
+                  @{user.username}
+                </span>
+                <button
+                  className="btn btn-danger"
+                  style={{ padding: '0.45rem 0.95rem', borderRadius: '999px' }}
+                  onClick={handleLogout}
+                >
+                  Çıkış
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="thatch-link" onClick={() => navigateTo('auth')}>
+                  Giriş Yap
+                </button>
+                <button className="thatch-cta-btn" onClick={() => navigateTo('auth')}>
+                  Başla →
+                </button>
+              </>
+            )}
+          </div>
+        </nav>
+      </header>
+
+      <main className="container" style={{ flex: 1 }}>
+        {activeTab === 'countries' && <Hero user={user} onNavigate={navigateTo} />}
+
+        <div>
+          {activeTab === 'countries' && <CountryGuide />}
+          {activeTab === 'auth' && <Auth onLoginSuccess={handleLoginSuccess} />}
+          {activeTab === 'journals' && <Journals user={user} />}
+          {activeTab === 'plans' && <Plans user={user} />}
+        </div>
+
+        {activeTab !== 'auth' && <CtaBanner user={user} onNavigate={navigateTo} />}
       </main>
+
+      <Footer onNavigate={navigateTo} />
     </div>
   );
 }
