@@ -32,16 +32,27 @@ const DEPARTURE_HUBS = [
 ];
 
 const LANDMARK_POSITIVE =
-  /(müze|saray|cami|kilise|katedral|bazilika|kule|kale|hisar|meydan|anıt|tapınak|park|bahçe|köprü|çeşme|çarşı|tiyatro|opera|amfitiyatro|antik|harabe|manastır|sinagog|gökdelen|kapı|yapı|museum|palace|cathedral|basilica|church|mosque|temple|shrine|monument|tower|castle|fortress|citadel|square|plaza|park|garden|bridge|amphitheatre|ruins|landmark|opera|theatre|arch|fountain|gallery|historic|gate|bazaar|market|attraction|memorial|observatory|skyscraper|island|beach|lake|harbour|harbor|dome|abbey)/i;
+  /(müze|saray|cami|camii|kilise|katedral|bazilika|kule|kulesi|kale|kalesi|hisar|hisarı|meydan|meydanı|anıt|anıtı|tapınak|park|parkı|bahçe|bahçesi|köprü|köprüsü|çeşme|çeşmesi|çarşı|çarşısı|tiyatro|opera|amfitiyatro|antik|harabe|manastır|sinagog|gökdelen|kapı|kapısı|medrese|medresesi|kümbet|kümbetler|türbe|türbesi|bedesten|bedesteni|hanı|hamam|hamamı|şelale|şelalesi|konak|konağı|köşk|köşkü|kongre|tabya|tabyası|kanyon|kanyonu|mağara|mağarası|forum|panteon|kolezyum|şato|şatosu|köyü|ada|adası|kıyı|sahil)/i;
 
 const LANDMARK_NEGATIVE =
-  /(futbol|takım|kulübü|siyasetçi|oyuncu|şarkıcı|albüm|film|dizi|roman|kitap|istasyon|havalimanı|üniversite|belediye|ilçesi|mahalle|köy|şirket|banka|gazete|savaş|antlaşma|seçim|listesi|football|club|politician|actor|singer|album|film|novel|station|airport|university|municipality|commune|district|company|bank|newspaper|battle|treaty|election|list of|disambiguation|category:|highway|metro|line)/i;
+  /(futbol|takım|kulübü|stadyum|siyasetçi|oyuncu|şarkıcı|albüm|film|dizi|roman|kitap|istasyon|garı|havalimanı|üniversite|belediye|ilçesi|mahallesi|şirket|banka|gazete|savaş|antlaşma|seçim|listesi|mezarlığı|hastane|lisesi|okul|otogar|metro|hattı|köprübaşı)/i;
 
 const FOOD_POSITIVE =
-  /(yemek|yemeği|tatlı|tatlısı|çorba|çorbası|ekmek|ekmeği|hamur|börek|böreği|kebap|kebabı|pilav|meze|peynir|makarna|salata|içecek|pasta|kurabiye|helva|pide|lahmacun|mantı|köfte|dolma|sarma|dondurma|sos|kahve|çay|dish|food|dessert|pastry|cake|soup|stew|bread|pasta|noodle|rice|sweet|snack|cheese|sandwich|salad|meat|sausage|dumpling|pie|pizza|kebab|curry|sauce|confection|tart|cookie|biscuit|gelato|ice cream|ramen|sushi|tapas|paella|fondue|croissant|beverage|drink|cocktail|liqueur|wine|beer|coffee|tea|broth|fried|baked|grilled|roast|dough)/i;
+  /(yemek|yemeği|tatlı|tatlısı|çorba|çorbası|ekmek|ekmeği|hamur|börek|böreği|kebap|kebabı|pilav|meze|peynir|peyniri|makarna|salata|pasta|kurabiye|helva|helvası|pide|pidesi|lahmacun|mantı|mantısı|köfte|köftesi|dolma|dolması|sarma|sarması|dondurma|aşı|kavurma|kadayıf|baklava|künefe|simit|sucuk|pastırma|lokum|tantuni|kokoreç|güveç|yahni|tava|sütlaç|keşkek|tarhana|cağ|kete|ketesi|hıngel|pizza|risotto|lazanya|tiramisu|suşi|ramen|kruvasan|paella|fondü|rösti|tapas|churros|gelato)/i;
 
 const FOOD_NEGATIVE =
-  /(mutfağı$|cuisine$|list of|listesi|history of|tarihi|restoran|restaurant|chef|aşçı|şirket|company|brand|marka|festival|kültür|culture|politician|futbol|film|albüm|album|book|kitap|city|şehir|province|ilçe|commune|village|köy|people|halk|language|dil|economy|ekonomi|minister|bakan)/i;
+  /(mutfağı$|cuisine$|listesi|list of|tarihi|history|restoran|lokanta|şef|aşçı|şirket|marka|festival|kültür|gelenek|bölgesi|ilçesi|ili$|şehri|köyü|imparatorluğu|kurumu|derneği|üniversitesi|bakanlığı|sofrası|kültürü|mutfak eşyası|tencere|bıçak|çatal|kaşık|fırın$|ocak$|tarım|hayvancılık|ekonomi|^(su|tuz|un|şeker|yağ|et|süt|yumurta|soğan|sarımsak|domates|biber|patates|pirinç|buğday|tereyağı|zeytinyağı|yoğurt|bal|ekmek|şarap|bira|baharat|peynir)$)/i;
+
+const CUISINE_BLOCKED = /(antik|orta çağ|bizans|osmanlı|tarihi|listesi|fast food|vejetaryen|vegan)/i;
+
+const ENGLISH_BADGE_HINT =
+  /\b(the|and|with|from|in|of|dish|food|cheese|bread|dessert|pastry|cake|soup|meat|museum|palace|church|temple|shrine|monument|tower|castle|square|park|bridge|historic|located|traditional|type of|made with|italian|japanese|turkish|french|spanish|american|swiss|roman|building|landmark)\b/i;
+
+const sanitizeTurkishBadge = (text, fallback) => {
+  if (!text) return fallback;
+  if (ENGLISH_BADGE_HINT.test(text)) return fallback;
+  return text;
+};
 
 const getWeatherMeta = (code) => WEATHER_INFO[code] || { label: 'Parçalı Bulutlu', icon: '🌤️' };
 
@@ -77,7 +88,10 @@ const formatDuration = (hoursFloat) => {
   return `${h} sa ${m < 10 ? '0' : ''}${m} dk`;
 };
 
-const fetchJson = async (url, timeoutMs = 4500) => {
+const getPageViews = (p) =>
+  Object.values(p?.pageviews || {}).reduce((sum, v) => sum + (Number(v) || 0), 0);
+
+const fetchJson = async (url, timeoutMs = 4800) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -120,7 +134,57 @@ const isInvalidImage = (url) => {
   );
 };
 
-// Yerel paketten anlık (senkron) koordinat kontrolü
+const formatTurkishCurrencies = (currenciesObj) => {
+  if (!currenciesObj) return '-';
+  let dn = null;
+  try {
+    dn = new Intl.DisplayNames(['tr'], { type: 'currency' });
+  } catch {
+    dn = null;
+  }
+  return Object.entries(currenciesObj)
+    .map(([code, info]) => {
+      const trName = dn?.of(code) || info?.name || code;
+      return `${trName}${info?.symbol ? ` (${info.symbol})` : ''}`;
+    })
+    .join(', ');
+};
+
+const formatTurkishLanguages = (languagesObj) => {
+  if (!languagesObj) return '-';
+  let dn = null;
+  try {
+    dn = new Intl.DisplayNames(['tr'], { type: 'language' });
+  } catch {
+    dn = null;
+  }
+  return Object.entries(languagesObj)
+    .slice(0, 3)
+    .map(([code, fallback]) => {
+      try {
+        const tr = dn?.of(code);
+        return tr && tr.toLowerCase() !== code.toLowerCase() ? tr : fallback;
+      } catch {
+        return fallback;
+      }
+    })
+    .join(', ');
+};
+
+const fetchTrExtractsByIds = async (pageIds) => {
+  const uniqueIds = Array.from(new Set(pageIds)).slice(0, 18);
+  if (!uniqueIds.length) return {};
+  const url =
+    `https://tr.wikipedia.org/w/api.php?action=query&pageids=${uniqueIds.join('|')}` +
+    `&prop=extracts&exintro=1&explaintext=1&exsentences=2&exlimit=${uniqueIds.length}&format=json&origin=*`;
+  const data = await fetchJson(url, 4200);
+  const map = {};
+  Object.values(data?.query?.pages || {}).forEach((p) => {
+    if (p.extract) map[p.pageid] = p.extract;
+  });
+  return map;
+};
+
 const getLocalCoordsSync = (countryCode, cityName, englishName) => {
   if (!countryCode || !cityName) return { lat: null, lon: null };
   const target = cityName.toLocaleLowerCase('tr-TR');
@@ -139,7 +203,6 @@ const getLocalCoordsSync = (countryCode, cityName, englishName) => {
   return { lat: null, lon: null };
 };
 
-// Tüm adayları paralel sorgulayan hızlı koordinat & nüfus çözümleyici
 const resolveExactCoordinates = async ({
   cityName,
   englishName,
@@ -185,22 +248,42 @@ const resolveExactCoordinates = async ({
   return { lat, lon, population, timezone };
 };
 
-// Özet bilgisini paralel çek, öncelik sırasına göre ilk geçerli olanı döndür
-const fetchWikiSummaryParallel = async (titles) => {
-  const validAttempts = titles.filter((t) => t.title);
-  const results = await Promise.all(
-    validAttempts.map((attempt) =>
-      fetchJson(
-        `https://${attempt.lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(attempt.title)}`,
-        4000
-      )
-    )
-  );
-  return results.find((data) => data?.extract && data.type !== 'disambiguation') || null;
+// Sadece Türkçe özet çek (kapak fotoğrafı için EN sadece görsel yedeği olur, metin daima Türkçe kalır)
+const fetchTurkishSummary = async ({ trTitle, enTitle }) => {
+  const [trData, enData] = await Promise.all([
+    trTitle
+      ? fetchJson(
+          `https://tr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(trTitle)}`,
+          4000
+        )
+      : Promise.resolve(null),
+    enTitle
+      ? fetchJson(
+          `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(enTitle)}`,
+          4000
+        )
+      : Promise.resolve(null),
+  ]);
+
+  const validTr = trData?.extract && trData.type !== 'disambiguation' ? trData : null;
+  const coverImage =
+    validTr?.originalimage?.source ||
+    validTr?.thumbnail?.source ||
+    enData?.originalimage?.source ||
+    enData?.thumbnail?.source ||
+    null;
+
+  return {
+    extract: validTr?.extract || null,
+    coverImage,
+    coordinates: validTr?.coordinates || enData?.coordinates || null,
+    pageUrl: validTr?.content_urls?.desktop?.page || null,
+  };
 };
 
-// Gezilecek yerleri TR + EN + GeoSearch tamamen paralel çek
-const fetchWikiAttractionsParallel = async ({
+// 1) %100 TÜRKÇE VE COĞRAFİ DOĞRULAMALI GEZİLECEK YERLER
+const fetchTrAttractionsAccurate = async ({
+  type,
   lat,
   lon,
   cityName,
@@ -214,161 +297,308 @@ const fetchWikiAttractionsParallel = async ({
       .map((s) => s.toLocaleLowerCase('tr-TR'))
   );
 
-  const targetTr = cityName || countryName;
-  const targetEn = englishName || countryAltName || targetTr;
+  const isCity = type === 'city';
+  const hasCenter = lat != null && lon != null;
+  const targetTr = isCity ? cityName : countryName;
 
-  const requests = [
-    {
-      lang: 'tr',
-      url:
-        `https://tr.wikipedia.org/w/api.php?action=query&generator=search` +
-        `&gsrsearch=${encodeURIComponent(
-          `${targetTr} (müze OR saray OR meydan OR anıt OR kule OR kale OR bazilika OR katedral OR cami OR tapınak)`
-        )}&gsrlimit=18&prop=description|pageimages|extracts|info&inprop=url&piprop=thumbnail&pithumbsize=1000` +
-        `&exintro=1&explaintext=1&exsentences=2&format=json&origin=*`,
-    },
-    {
-      lang: 'en',
-      url:
-        `https://en.wikipedia.org/w/api.php?action=query&generator=search` +
-        `&gsrsearch=${encodeURIComponent(
-          `${targetEn} (landmark OR museum OR palace OR monument OR cathedral OR basilica OR tower OR castle OR shrine OR square)`
-        )}&gsrlimit=18&prop=description|pageimages|extracts|info&inprop=url&piprop=thumbnail&pithumbsize=1000` +
-        `&exintro=1&explaintext=1&exsentences=2&format=json&origin=*`,
-    },
+  // A) TR GeoSearch + B) TR Kategori Arama + C) EN GeoSearch (sadece TR langlinks eşleştirmesi için!)
+  const [trGeoRes, catSearchRes, enGeoRes] = await Promise.all([
+    hasCenter
+      ? fetchJson(
+          `https://tr.wikipedia.org/w/api.php?action=query&generator=geosearch` +
+            `&ggscoord=${lat}|${lon}&ggsradius=10000&ggslimit=50` +
+            `&prop=coordinates|description|pageimages|info|pageviews&pvipdays=7` +
+            `&inprop=url&piprop=thumbnail&pithumbsize=1000&pilimit=50&colimit=50&format=json&origin=*`,
+          4500
+        )
+      : Promise.resolve(null),
+    fetchJson(
+      `https://tr.wikipedia.org/w/api.php?action=query&list=search&srnamespace=14` +
+        `&srsearch=${encodeURIComponent(
+          `"${targetTr}" (yapılar OR camiler OR müzeler OR medreseler OR kiliseler OR kaleler OR anıtlar OR saraylar OR meydanlar)`
+        )}&srlimit=6&format=json&origin=*`,
+      4000
+    ),
+    hasCenter
+      ? fetchJson(
+          `https://en.wikipedia.org/w/api.php?action=query&generator=geosearch` +
+            `&ggscoord=${lat}|${lon}&ggsradius=10000&ggslimit=50` +
+            `&prop=langlinks|pageviews&lllang=tr&lllimit=50&pvipdays=7&format=json&origin=*`,
+          4500
+        )
+      : Promise.resolve(null),
+  ]);
+
+  // EN GeoSearch sonuçlarından Türkçe Wikipedia karşılığı olan en popüler 25 başlığı al
+  const mappedTrTitles = Object.values(enGeoRes?.query?.pages || {})
+    .filter((p) => p.langlinks?.[0]?.['*'])
+    .sort((a, b) => getPageViews(b) - getPageViews(a))
+    .slice(0, 25)
+    .map((p) => p.langlinks[0]['*']);
+
+  // Eşleşen TR kategorilerinden (örn: Kategori:Erzurum'daki yapılar) ilk 3'ünün sayfalarını çek
+  const targetPrefix = targetTr.slice(0, Math.min(4, targetTr.length)).toLocaleLowerCase('tr-TR');
+  const matchedCategories = (catSearchRes?.query?.search || [])
+    .map((h) => h.title)
+    .filter((t) => t && t.toLocaleLowerCase('tr-TR').includes(targetPrefix))
+    .slice(0, 3);
+
+  const followUpTasks = [
+    ...matchedCategories.map((catTitle) =>
+      fetchJson(
+        `https://tr.wikipedia.org/w/api.php?action=query&generator=categorymembers` +
+          `&gcmtitle=${encodeURIComponent(catTitle)}&gcmtype=page&gcmlimit=40` +
+          `&prop=coordinates|description|pageimages|info|pageviews&pvipdays=7` +
+          `&inprop=url&piprop=thumbnail&pithumbsize=1000&pilimit=40&colimit=40&format=json&origin=*`,
+        4500
+      )
+    ),
   ];
 
-  if (lat != null && lon != null) {
-    requests.push({
-      lang: 'tr',
-      url:
-        `https://tr.wikipedia.org/w/api.php?action=query&generator=geosearch` +
-        `&ggscoord=${lat}|${lon}&ggsradius=6000&ggslimit=20` +
-        `&prop=description|pageimages|extracts|info&inprop=url&piprop=thumbnail&pithumbsize=1000` +
-        `&exintro=1&explaintext=1&exsentences=2&format=json&origin=*`,
-    });
-    requests.push({
-      lang: 'en',
-      url:
-        `https://en.wikipedia.org/w/api.php?action=query&generator=geosearch` +
-        `&ggscoord=${lat}|${lon}&ggsradius=6000&ggslimit=20` +
-        `&prop=description|pageimages|extracts|info&inprop=url&piprop=thumbnail&pithumbsize=1000` +
-        `&exintro=1&explaintext=1&exsentences=2&format=json&origin=*`,
-    });
+  if (mappedTrTitles.length > 0) {
+    followUpTasks.push(
+      fetchJson(
+        `https://tr.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(mappedTrTitles.join('|'))}` +
+          `&redirects=1&prop=coordinates|description|pageimages|info|pageviews&pvipdays=7` +
+          `&inprop=url&piprop=thumbnail&pithumbsize=1000&pilimit=30&colimit=30&format=json&origin=*`,
+        4500
+      )
+    );
   }
 
-  const responses = await Promise.all(requests.map((r) => fetchJson(r.url, 4800)));
-
-  const collected = [];
-  const seen = new Set();
-
-  responses.forEach((data, reqIdx) => {
-    const lang = requests[reqIdx].lang;
-    const sorted = Object.values(data?.query?.pages || {}).sort(
-      (a, b) => (a.index ?? 999) - (b.index ?? 999)
-    );
-
-    for (const p of sorted) {
-      if (collected.length >= 8) break;
-      const img = p.thumbnail?.source;
-      if (isInvalidImage(img)) continue;
-
-      const title = (p.title || '').trim();
-      const titleLower = title.toLocaleLowerCase('tr-TR');
-      if (!title || excludeSet.has(titleLower) || seen.has(titleLower)) continue;
-
-      const desc = p.description || '';
-      const snippet = `${title} ${desc} ${(p.extract || '').slice(0, 220)}`;
-      if (LANDMARK_NEGATIVE.test(`${title} ${desc}`)) continue;
-      if (!LANDMARK_POSITIVE.test(snippet)) continue;
-
-      seen.add(titleLower);
-      collected.push({
-        id: `${lang}-${p.pageid}`,
-        title,
-        subtitle: desc || (lang === 'tr' ? 'Simge Yapı & Kültür' : 'Kültür & Gezi Noktası'),
-        description:
-          p.extract || `${cityName || countryName} bölgesinde öne çıkan tarihi ve turistik nokta.`,
-        image: img,
-        url: p.fullurl,
-      });
-    }
-  });
-
-  return collected;
-};
-
-// Yöresel yemekleri TR + EN tamamen paralel çek
-const fetchWikiFoodsParallel = async ({ cityName, englishName, countryName, countryAltName }) => {
-  const excludeSet = new Set(
-    [cityName, englishName, countryName, countryAltName]
-      .filter(Boolean)
-      .map((s) => s.toLocaleLowerCase('tr-TR'))
-  );
-
-  const countryEn = countryAltName || countryName;
-  const cityEn = englishName || cityName;
-
-  const queries = [
-    ...(cityName
-      ? [{ lang: 'tr', q: `${cityName} (yemeği OR tatlısı OR böreği OR çorbası OR kebabı OR makarna)` }]
-      : []),
-    { lang: 'tr', q: `${countryName} (yemeği OR tatlısı OR çorbası OR böreği OR makarna OR hamur işi)` },
-    ...(cityEn
-      ? [{ lang: 'en', q: `${cityEn} (dish OR dessert OR pastry OR pasta OR soup OR street food)` }]
-      : []),
-    { lang: 'en', q: `${countryEn} (traditional dish OR dessert OR pastry OR soup OR bread OR noodle OR pasta)` },
+  const followUpResponses = await Promise.all(followUpTasks);
+  const allBatches = [
+    ...(trGeoRes ? [{ data: trGeoRes, boost: 200 }] : []),
+    ...followUpResponses.map((data) => ({ data, boost: 120 })),
   ];
 
-  const responses = await Promise.all(
-    queries.map((item) =>
-      fetchJson(
-        `https://${item.lang}.wikipedia.org/w/api.php?action=query&generator=search` +
-          `&gsrsearch=${encodeURIComponent(item.q)}&gsrlimit=16` +
-          `&prop=description|pageimages|extracts|info&inprop=url&piprop=thumbnail&pithumbsize=1000` +
-          `&exintro=1&explaintext=1&exsentences=2&format=json&origin=*`,
-        4800
-      )
-    )
-  );
+  const candidates = [];
 
-  const collected = [];
-  const seen = new Set();
-
-  responses.forEach((data, idx) => {
-    const lang = queries[idx].lang;
-    const sorted = Object.values(data?.query?.pages || {}).sort(
-      (a, b) => (a.index ?? 999) - (b.index ?? 999)
-    );
-
-    for (const p of sorted) {
-      if (collected.length >= 5) break;
+  allBatches.forEach(({ data, boost }) => {
+    Object.values(data?.query?.pages || {}).forEach((p) => {
+      if (p.missing !== undefined) return;
       const img = p.thumbnail?.source;
-      if (isInvalidImage(img)) continue;
+      if (isInvalidImage(img)) return;
 
       const title = (p.title || '').trim();
       const titleLower = title.toLocaleLowerCase('tr-TR');
-      if (!title || excludeSet.has(titleLower) || seen.has(titleLower)) continue;
+      if (!title || excludeSet.has(titleLower)) return;
 
-      const desc = p.description || '';
-      if (FOOD_NEGATIVE.test(title) || FOOD_NEGATIVE.test(desc)) continue;
+      const rawDesc = p.description || '';
+      const combined = `${title} ${rawDesc}`;
+      if (LANDMARK_NEGATIVE.test(combined)) return;
+      if (!LANDMARK_POSITIVE.test(combined)) return;
 
-      const snippet = `${desc} ${(p.extract || '').slice(0, 220)}`;
-      if (!FOOD_POSITIVE.test(snippet)) continue;
+      const coord = p.coordinates?.[0];
+      if (isCity && hasCenter && coord) {
+        const distKm = calcDistanceKm(lat, lon, coord.lat, coord.lon);
+        if (distKm > 45) return;
+      }
 
-      seen.add(titleLower);
-      collected.push({
-        id: `food-${lang}-${p.pageid}`,
-        name: title,
-        tag: desc || 'Yöresel Lezzet',
-        description: p.extract || `${cityName || countryName} mutfağına özgü geleneksel tat.`,
+      candidates.push({
+        id: `tr-${p.pageid}`,
+        pageid: p.pageid,
+        title,
+        subtitle: sanitizeTurkishBadge(rawDesc, 'Simge Yapı & Kültür'),
         image: img,
         url: p.fullurl,
+        coordLat: coord?.lat ?? null,
+        coordLon: coord?.lon ?? null,
+        score: getPageViews(p) + boost,
       });
-    }
+    });
   });
 
-  return collected;
+  candidates.sort((a, b) => b.score - a.score);
+
+  const selected = [];
+  const seenIds = new Set();
+  const seenTitles = new Set();
+
+  for (const item of candidates) {
+    if (selected.length >= 8) break;
+    const key = item.title.toLocaleLowerCase('tr-TR');
+    if (seenIds.has(item.pageid) || seenTitles.has(key)) continue;
+
+    if (item.coordLat != null && item.coordLon != null) {
+      const tooClose = selected.some(
+        (existing) =>
+          existing.coordLat != null &&
+          calcDistanceKm(existing.coordLat, existing.coordLon, item.coordLat, item.coordLon) < 0.1
+      );
+      if (tooClose) continue;
+    }
+
+    seenIds.add(item.pageid);
+    seenTitles.add(key);
+    selected.push(item);
+  }
+
+  const extracts = await fetchTrExtractsByIds(selected.map((x) => x.pageid));
+
+  return selected.map((item) => ({
+    ...item,
+    description:
+      extracts[item.pageid] ||
+      `${cityName || countryName} bölgesinde görülmesi gereken tarihi ve kültürel noktalardan biri.`,
+  }));
+};
+
+// 2) %100 TÜRKÇE VE KATEGORİ DOĞRULAMALI YÖRESEL YEMEKLER
+const fetchTrCategoryDishes = async (catTitle, priorityBoost = 0) => {
+  if (!catTitle) return [];
+  const data = await fetchJson(
+    `https://tr.wikipedia.org/w/api.php?action=query&generator=categorymembers` +
+      `&gcmtitle=${encodeURIComponent(catTitle)}&gcmtype=page&gcmlimit=50` +
+      `&prop=description|pageimages|info|pageviews&pvipdays=7` +
+      `&inprop=url&piprop=thumbnail&pithumbsize=1000&pilimit=50&format=json&origin=*`,
+    4500
+  );
+
+  const items = [];
+  Object.values(data?.query?.pages || {}).forEach((p) => {
+    if (p.missing !== undefined) return;
+    const img = p.thumbnail?.source;
+    if (isInvalidImage(img)) return;
+
+    const title = (p.title || '').trim();
+    const rawDesc = p.description || '';
+    if (!title || FOOD_NEGATIVE.test(title) || FOOD_NEGATIVE.test(rawDesc)) return;
+
+    items.push({
+      id: `tr-food-${p.pageid}`,
+      pageid: p.pageid,
+      name: title,
+      tag: sanitizeTurkishBadge(rawDesc, 'Yöresel Lezzet'),
+      image: img,
+      url: p.fullurl,
+      score: getPageViews(p) + priorityBoost,
+    });
+  });
+
+  return items;
+};
+
+const fetchTrFoodsAccurate = async ({ cityName, countryName }) => {
+  const cityLower = (cityName || '').toLocaleLowerCase('tr-TR');
+  const cityPrefix = cityLower.slice(0, Math.min(4, cityLower.length));
+
+  // A) Şehir mutfak kategorisi, B) Şehir odaklı TR yemek araması (özette şehir adı zorunlu!),
+  // C) Ülke mutfak maddesi (örn. İtalya -> İtalyan mutfağı) aynı anda paralel sorgulanır
+  const [cityCatSearch, cityDishSearch, countryCuisineSearch] = await Promise.all([
+    cityName
+      ? fetchJson(
+          `https://tr.wikipedia.org/w/api.php?action=query&list=search&srnamespace=14` +
+            `&srsearch=${encodeURIComponent(`"${cityName}" (mutfağı OR yemekleri OR tatlıları)`)}&srlimit=5&format=json&origin=*`,
+          4000
+        )
+      : Promise.resolve(null),
+    cityName
+      ? fetchJson(
+          `https://tr.wikipedia.org/w/api.php?action=query&generator=search` +
+            `&gsrsearch=${encodeURIComponent(
+              `"${cityName}" (kebabı OR dolması OR böreği OR çorbası OR tatlısı OR peyniri OR yemeği OR aşı OR ketesi OR köftesi OR pidesi OR helvası)`
+            )}&gsrlimit=18&prop=description|pageimages|extracts|info|pageviews&pvipdays=7` +
+            `&inprop=url&piprop=thumbnail&pithumbsize=1000&pilimit=18&exintro=1&explaintext=1&exsentences=2&exlimit=18&format=json&origin=*`,
+          4500
+        )
+      : Promise.resolve(null),
+    fetchJson(
+      `https://tr.wikipedia.org/w/api.php?action=query&list=search&srnamespace=0` +
+        `&srsearch=${encodeURIComponent(`${countryName} mutfağı`)}&srlimit=6&format=json&origin=*`,
+      4000
+    ),
+  ]);
+
+  // Şehir mutfağı kategorilerini ayıkla (örn: Kategori:Erzurum mutfağı)
+  const cityCategories = (cityCatSearch?.query?.search || [])
+    .map((h) => h.title)
+    .filter((t) => t && !CUISINE_BLOCKED.test(t) && t.toLocaleLowerCase('tr-TR').includes(cityPrefix))
+    .slice(0, 2);
+
+  // Ülke mutfak adını ve kökünü bul (örn: "İtalyan mutfağı" -> "İtalyan", "Türk mutfağı" -> "Türk")
+  const countryCuisineTitle = (countryCuisineSearch?.query?.search || [])
+    .map((h) => h.title)
+    .find((t) => t && /mutfağı$/i.test(t) && !CUISINE_BLOCKED.test(t));
+
+  const demonymStem = countryCuisineTitle
+    ? countryCuisineTitle.replace(/\s+mutfağı$/i, '').trim()
+    : countryName;
+
+  // Şehir ve ülke yemek/tatlı kategorilerini paralel çek
+  const countryCatTitles = Array.from(
+    new Set([
+      ...(countryCuisineTitle ? [`Kategori:${countryCuisineTitle}`] : []),
+      `Kategori:${demonymStem} yemekleri`,
+      `Kategori:${demonymStem} tatlıları`,
+    ])
+  );
+
+  const [cityCatLists, countryCatLists] = await Promise.all([
+    Promise.all(cityCategories.map((cat) => fetchTrCategoryDishes(cat, 1000000))),
+    Promise.all(countryCatTitles.map((cat) => fetchTrCategoryDishes(cat, 0))),
+  ]);
+
+  const allCandidates = [...cityCatLists.flat(), ...countryCatLists.flat()];
+
+  // Şehir odaklı aramada başlığında veya özetinde gerçekten şehir adı geçen yemekleri en üste al
+  const preloadedExtracts = {};
+  Object.values(cityDishSearch?.query?.pages || {}).forEach((p) => {
+    if (p.missing !== undefined) return;
+    const img = p.thumbnail?.source;
+    if (isInvalidImage(img)) return;
+
+    const title = (p.title || '').trim();
+    const rawDesc = p.description || '';
+    const extract = p.extract || '';
+    if (!title || FOOD_NEGATIVE.test(title) || FOOD_NEGATIVE.test(rawDesc)) return;
+    if (!FOOD_POSITIVE.test(`${title} ${rawDesc} ${extract}`)) return;
+
+    // Özette veya başlıkta mutlaka o şehrin adı geçmeli (böylece başka şehir yemekleri elenir)
+    const haystack = `${title} ${rawDesc} ${extract}`.toLocaleLowerCase('tr-TR');
+    if (cityLower && !haystack.includes(cityLower)) return;
+
+    if (extract) preloadedExtracts[p.pageid] = extract;
+    allCandidates.push({
+      id: `tr-food-${p.pageid}`,
+      pageid: p.pageid,
+      name: title,
+      tag: sanitizeTurkishBadge(rawDesc, `${cityName} Mutfağı`),
+      image: img,
+      url: p.fullurl,
+      score: getPageViews(p) + 1200000,
+    });
+  });
+
+  // En alakalı ve en popüler yemekleri sırala, kopyaları temizle
+  allCandidates.sort((a, b) => b.score - a.score);
+
+  const selected = [];
+  const seenIds = new Set();
+  const seenNames = new Set();
+
+  for (const dish of allCandidates) {
+    if (selected.length >= 5) break;
+    const key = dish.name.toLocaleLowerCase('tr-TR');
+    if (seenIds.has(dish.pageid) || seenNames.has(key)) continue;
+    seenIds.add(dish.pageid);
+    seenNames.add(key);
+    selected.push(dish);
+  }
+
+  // Özeti henüz yüklenmemiş seçili yemeklerin Türkçe özetlerini tek istekte çek
+  const missingExtractIds = selected
+    .filter((d) => !preloadedExtracts[d.pageid])
+    .map((d) => d.pageid);
+  const fetchedExtracts = await fetchTrExtractsByIds(missingExtractIds);
+
+  return selected.map((dish) => ({
+    ...dish,
+    description:
+      preloadedExtracts[dish.pageid] ||
+      fetchedExtracts[dish.pageid] ||
+      `${cityName || countryName} mutfağına özgü geleneksel lezzet.`,
+  }));
 };
 
 const fetchWeatherAndForecast = async (lat, lon) => {
@@ -426,7 +656,7 @@ export default function DestinationDetail({
   const galleryRef = useRef(null);
 
   const [loading, setLoading] = useState(true);
-  const [wikiSummary, setWikiSummary] = useState(null);
+  const [summaryInfo, setSummaryInfo] = useState({ extract: null, coverImage: null, pageUrl: null });
   const [countryMeta, setCountryMeta] = useState(null);
   const [geoInfo, setGeoInfo] = useState({ population: null, timezone: null, lat: null, lon: null });
   const [weather, setWeather] = useState(null);
@@ -512,11 +742,11 @@ export default function DestinationDetail({
 
   useEffect(() => {
     let active = true;
-    const cacheKey = `${type}|${countryCode || ''}|${cityName || countryName}`;
+    const cacheKey = `v3-tr|${type}|${countryCode || ''}|${cityName || countryName}`;
 
     const applyPayload = (payload) => {
       setCountryMeta(payload.countryMeta);
-      setWikiSummary(payload.wikiSummary);
+      setSummaryInfo(payload.summaryInfo);
       setAttractions(payload.attractions);
       setFoods(payload.foods);
       setGeoInfo(payload.geoInfo);
@@ -537,21 +767,15 @@ export default function DestinationDetail({
       setLoading(true);
       try {
         if (type === 'country') {
-          // Ülke meta, özet ve yemekler ilk milisaniyede paralel başlar
           const [metaArr, summary, foodList] = await Promise.all([
             countryCode
               ? fetchJson(`https://restcountries.com/v3.1/alpha/${countryCode}`, 4200)
               : Promise.resolve(null),
-            fetchWikiSummaryParallel([
-              { lang: 'tr', title: countryName },
-              { lang: 'en', title: countryAltName || countryName },
-            ]),
-            fetchWikiFoodsParallel({
-              cityName: '',
-              englishName: '',
-              countryName,
-              countryAltName,
+            fetchTurkishSummary({
+              trTitle: countryName,
+              enTitle: countryAltName || countryName,
             }),
+            fetchTrFoodsAccurate({ cityName: '', countryName }),
           ]);
 
           const meta = Array.isArray(metaArr) ? metaArr[0] : metaArr;
@@ -560,7 +784,8 @@ export default function DestinationDetail({
           const capitalLon = meta?.capitalInfo?.latlng?.[1] ?? meta?.latlng?.[1] ?? null;
 
           const [places, weatherRes] = await Promise.all([
-            fetchWikiAttractionsParallel({
+            fetchTrAttractionsAccurate({
+              type: 'country',
               lat: capitalLat,
               lon: capitalLon,
               cityName: capitalName,
@@ -575,7 +800,7 @@ export default function DestinationDetail({
 
           const payload = {
             countryMeta: meta,
-            wikiSummary: summary,
+            summaryInfo: summary,
             attractions: places,
             foods: foodList,
             geoInfo: {
@@ -598,7 +823,6 @@ export default function DestinationDetail({
           destinationCache.set(cacheKey, payload);
           applyPayload(payload);
         } else {
-          // Yerel koordinat biliniyorsa HER ŞEY tek dalgada paralel çalışır
           const instantCoords =
             initialLat != null && initialLon != null
               ? { lat: initialLat, lon: initialLon }
@@ -607,11 +831,10 @@ export default function DestinationDetail({
           const hasInstantCoords = instantCoords.lat != null && instantCoords.lon != null;
 
           const [summary, exactGeo, foodList, earlyPlaces, earlyWeather] = await Promise.all([
-            fetchWikiSummaryParallel([
-              { lang: 'tr', title: cityName },
-              { lang: 'en', title: englishName || cityName },
-              { lang: 'en', title: `${englishName || cityName}, ${countryAltName || countryName}` },
-            ]),
+            fetchTurkishSummary({
+              trTitle: cityName,
+              enTitle: englishName || cityName,
+            }),
             resolveExactCoordinates({
               cityName,
               englishName,
@@ -619,14 +842,10 @@ export default function DestinationDetail({
               initialLat: instantCoords.lat,
               initialLon: instantCoords.lon,
             }),
-            fetchWikiFoodsParallel({
-              cityName,
-              englishName: englishName || cityName,
-              countryName,
-              countryAltName,
-            }),
+            fetchTrFoodsAccurate({ cityName, countryName }),
             hasInstantCoords
-              ? fetchWikiAttractionsParallel({
+              ? fetchTrAttractionsAccurate({
+                  type: 'city',
                   lat: instantCoords.lat,
                   lon: instantCoords.lon,
                   cityName,
@@ -646,7 +865,8 @@ export default function DestinationDetail({
           const [places, weatherRes] = hasInstantCoords
             ? [earlyPlaces || [], earlyWeather]
             : await Promise.all([
-                fetchWikiAttractionsParallel({
+                fetchTrAttractionsAccurate({
+                  type: 'city',
                   lat: finalLat,
                   lon: finalLon,
                   cityName,
@@ -661,7 +881,7 @@ export default function DestinationDetail({
 
           const payload = {
             countryMeta: null,
-            wikiSummary: summary,
+            summaryInfo: summary,
             attractions: places,
             foods: foodList,
             geoInfo: {
@@ -703,8 +923,7 @@ export default function DestinationDetail({
       : countryMeta?.capital?.[0] || countryAltName || countryName;
 
   const coverImage =
-    wikiSummary?.originalimage?.source ||
-    wikiSummary?.thumbnail?.source ||
+    summaryInfo?.coverImage ||
     (countryCode
       ? `https://flagcdn.com/w1280/${countryCode.toLowerCase()}.png`
       : 'https://images.unsplash.com/photo-1488085061387-422e29b40080?auto=format&fit=crop&w=1400&q=80');
@@ -762,15 +981,8 @@ export default function DestinationDetail({
     };
   }, [originCode, geoInfo.lat, geoInfo.lon, countryCode, roundTrip, passengers, departDate, returnDate, flightTargetEn]);
 
-  const currencies = countryMeta?.currencies
-    ? Object.values(countryMeta.currencies)
-        .map((c) => `${c.name}${c.symbol ? ` (${c.symbol})` : ''}`)
-        .join(', ')
-    : '-';
-
-  const languages = countryMeta?.languages
-    ? Object.values(countryMeta.languages).slice(0, 3).join(', ')
-    : '-';
+  const currencies = formatTurkishCurrencies(countryMeta?.currencies);
+  const languages = formatTurkishLanguages(countryMeta?.languages);
 
   const dayPlan = [
     {
@@ -795,7 +1007,6 @@ export default function DestinationDetail({
     },
   ];
 
-  // Yüklenirken sade ve şık bekleme ekranı göster
   if (loading) {
     return (
       <div className="dest-loader-screen">
@@ -834,12 +1045,10 @@ export default function DestinationDetail({
 
   return (
     <div className="apple-detail-page">
-      {/* Üst Scroll İlerleme Çubuğu */}
       <div className="scroll-progress-track">
         <div className="scroll-progress-bar" style={{ width: `${scrollProgress}%` }} />
       </div>
 
-      {/* Yapışkan Alt Bölüm Menüsü */}
       <div className="apple-subnav">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
           <button
@@ -921,7 +1130,8 @@ export default function DestinationDetail({
 
           <h1 className="apple-display-title">{placeTitle}</h1>
           <p className="apple-hero-subtitle">
-            {wikiSummary?.extract || `${placeTitle} için kapsamlı seyahat, kültür ve gastronomi rehberi.`}
+            {summaryInfo?.extract ||
+              `${placeTitle}, ${countryName} sınırları içerisinde yer alan tarihi, kültürü ve mutfağıyla öne çıkan bir gezi rotasıdır.`}
           </p>
 
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '1.5rem' }}>
