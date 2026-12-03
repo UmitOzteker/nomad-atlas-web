@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Auth from './components/Auth';
 import CountryGuide from './components/CountryGuide';
 import Journals from './components/Journals';
+import Plans from './components/Plans';
 
 export default function App() {
   const [user, setUser] = useState(() => {
@@ -74,9 +75,7 @@ export default function App() {
         {activeTab === 'countries' && <CountryGuide />}
         {activeTab === 'auth' && <Auth onLoginSuccess={handleLoginSuccess} />}
         {activeTab === 'journals' && <Journals user={user} />}
-        {activeTab === 'plans' && (
-          <div className="card">Seyahat Planları ve Yapılacaklar Listesi sonraki aşamada eklenecek.</div>
-        )}
+        {activeTab === 'plans' && <Plans user={user} />}
       </main>
     </div>
   );
