@@ -218,16 +218,35 @@ const mapWwoToWmo = (wwoCode) => {
   return 1;
 };
 
-const fetchTrExtractsByIds = async (pageIds) => {
+const fetchTrDetailsByIds = async (pageIds) => {
   const uniqueIds = Array.from(new Set(pageIds)).slice(0, 18);
-  if (!uniqueIds.length) return {};
+  if (!uniqueIds.length) return { extracts: {}, qids: {} };
   const url =
     `https://tr.wikipedia.org/w/api.php?action=query&pageids=${uniqueIds.join('|')}` +
-    `&prop=extracts&exintro=1&explaintext=1&exsentences=2&exlimit=${uniqueIds.length}&format=json&origin=*`;
-  const data = await fetchJson(url, 4000);
-  const map = {};
+    `&prop=extracts|pageprops&ppprop=wikibase_item&exintro=1&explaintext=1&exsentences=2&exlimit=${uniqueIds.length}&format=json&origin=*`;
+  const data = await fetchJson(url, 4200);
+  const extracts = {};
+  const qids = {};
   Object.values(data?.query?.pages || {}).forEach((p) => {
-    if (p.extract) map[p.pageid] = p.extract;
+    if (p.extract) extracts[p.pageid] = p.extract;
+    if (p.pageprops?.wikibase_item) qids[p.pageid] = p.pageprops.wikibase_item;
+  });
+  return { extracts, qids };
+};
+
+const fetchWikidataCoordsByQids = async (qids) => {
+  const unique = Array.from(new Set(qids.filter(Boolean))).slice(0, 12);
+  if (!unique.length) return {};
+  const url =
+    `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${unique.join('|')}` +
+    `&props=claims&format=json&origin=*`;
+  const data = await fetchJson(url, 4500);
+  const map = {};
+  Object.entries(data?.entities || {}).forEach(([qid, entity]) => {
+    const val = entity?.claims?.P625?.[0]?.mainsnak?.datavalue?.value;
+    if (val && typeof val.latitude === 'number' && typeof val.longitude === 'number') {
+      map[qid] = { lat: val.latitude, lon: val.longitude };
+    }
   });
   return map;
 };
@@ -370,7 +389,7 @@ export const fetchWeatherCached = (lat, lon) => {
   return cachedFetch(key, WEATHER_TTL_MS, async () => {
     const openMeteo = await fetchJson(
       `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-        `¤t=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
+        `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
         `&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`,
       4500
     );
@@ -401,7 +420,7 @@ export const fetchWeatherCached = (lat, lon) => {
 };
 
 // =========================================================================
-// GEZİLECEK YERLER (COĞRAFİ DOĞRULAMALI + %100 TÜRKÇE)
+// GEZİLECEK YERLER (COĞRAFİ DOĞRULAMALI + TAM HARİTA KOORDİNATI + %100 TÜRKÇE)
 // =========================================================================
 export const fetchAttractionsCached = ({
   type,
@@ -448,11 +467,23 @@ export const fetchAttractionsCached = ({
         ? fetchJson(
             `https://en.wikipedia.org/w/api.php?action=query&generator=geosearch` +
               `&ggscoord=${lat}|${lon}&ggsradius=10000&ggslimit=50` +
-              `&prop=langlinks|pageviews&lllang=tr&lllimit=50&pvipdays=7&format=json&origin=*`,
+              `&prop=coordinates|langlinks|pageviews&lllang=tr&lllimit=50&colimit=50&pvipdays=7&format=json&origin=*`,
             4500
           )
         : Promise.resolve(null),
     ]);
+
+    const enCoordsByTrTitle = new Map();
+    Object.values(enGeoRes?.query?.pages || {}).forEach((p) => {
+      const trName = p.langlinks?.[0]?.['*'];
+      const coord = p.coordinates?.[0];
+      if (trName && coord) {
+        enCoordsByTrTitle.set(trName.toLocaleLowerCase('tr-TR'), {
+          lat: coord.lat,
+          lon: coord.lon,
+        });
+      }
+    });
 
     const mappedTrTitles = Object.values(enGeoRes?.query?.pages || {})
       .filter((p) => p.langlinks?.[0]?.['*'])
@@ -512,7 +543,7 @@ export const fetchAttractionsCached = ({
         if (LANDMARK_NEGATIVE.test(combined)) return;
         if (!LANDMARK_POSITIVE.test(combined)) return;
 
-        const coord = p.coordinates?.[0];
+        const coord = p.coordinates?.[0] || enCoordsByTrTitle.get(titleLower) || null;
         if (isCity && hasCenter && coord) {
           if (calcDistanceKm(lat, lon, coord.lat, coord.lon) > 45) return;
         }
@@ -556,25 +587,49 @@ export const fetchAttractionsCached = ({
       selected.push(item);
     }
 
-    const extracts = await fetchTrExtractsByIds(selected.map((x) => x.pageid));
+    const { extracts, qids } = await fetchTrDetailsByIds(selected.map((x) => x.pageid));
 
-    return selected.map((item) => ({
-      ...item,
-      description:
-        extracts[item.pageid] ||
-        `${cityName || countryName} bölgesinde görülmesi gereken tarihi ve kültürel noktalardan biri.`,
-    }));
+    const missingQids = selected
+      .filter((item) => item.coordLat == null || item.coordLon == null)
+      .map((item) => qids[item.pageid])
+      .filter(Boolean);
+
+    const wdCoords = missingQids.length ? await fetchWikidataCoordsByQids(missingQids) : {};
+
+    return selected.map((item) => {
+      let coordLat = item.coordLat;
+      let coordLon = item.coordLon;
+
+      if (coordLat == null || coordLon == null) {
+        const found = wdCoords[qids[item.pageid]];
+        if (found) {
+          const isValidDist =
+            !isCity || !hasCenter || calcDistanceKm(lat, lon, found.lat, found.lon) <= 45;
+          if (isValidDist) {
+            coordLat = found.lat;
+            coordLon = found.lon;
+          }
+        }
+      }
+
+      return {
+        ...item,
+        coordLat,
+        coordLon,
+        description:
+          extracts[item.pageid] ||
+          `${cityName || countryName} bölgesinde görülmesi gereken tarihi ve kültürel noktalardan biri.`,
+      };
+    });
   });
 };
 
 // =========================================================================
 // YÖRESEL YEMEKLER (SIFIR YAPI/STADYUM SIZINTISI — KOORDİNAT YASAKLI)
 // =========================================================================
-// Doğrulanmış 8 yemek sınıfı: yemek, tatlı, çorba, kek/pasta, hamur işi, peynir, ekmek, makarna
 const WIKIDATA_FOOD_TYPES =
   'wd:Q746549 wd:Q182940 wd:Q41415 wd:Q13276 wd:Q477248 wd:Q10943 wd:Q7802 wd:Q178';
 
-// Katman 1: SADECE birebir şehir mutfağı kategorileri (arama yok — asla genel şehir kategorisine düşmez)
 const fetchExactTrCityCuisineDishes = async (cleanCityTr) => {
   if (!cleanCityTr) return [];
 
@@ -600,7 +655,6 @@ const fetchExactTrCityCuisineDishes = async (cleanCityTr) => {
   batches.forEach((data) => {
     Object.values(data?.query?.pages || {}).forEach((p) => {
       if (p.missing !== undefined) return;
-      // GPS koordinatı olan hiçbir madde (bina, anıt, stadyum, restoran) yemek olamaz
       if (p.coordinates?.length) return;
 
       const img = p.thumbnail?.source;
@@ -629,7 +683,6 @@ const fetchExactTrCityCuisineDishes = async (cleanCityTr) => {
   return items;
 };
 
-// Katman 2: Wikidata SPARQL — Şehir + Bağlı Bölge/Eyalet (GPS koordinatı ve yapılar kesin yasak)
 const queryWikidataCityAndRegionDishes = async (cityQid, cleanCityTr, limit = 10) => {
   if (!cityQid) return [];
 
@@ -713,7 +766,6 @@ const queryWikidataCityAndRegionDishes = async (cityQid, cleanCityTr, limit = 10
     .filter(Boolean);
 };
 
-// Katman 3: Wikidata SPARQL — Ülke Menşeli Yemekler (GPS koordinatı ve yapılar kesin yasak)
 const queryWikidataCountryDishes = async (countryCode, countryName, limit = 14) => {
   if (!countryCode) return [];
 
@@ -782,7 +834,6 @@ const queryWikidataCountryDishes = async (countryCode, countryName, limit = 14) 
     .filter(Boolean);
 };
 
-// Katman 4: TheMealDB Yedeği (Wikidata yetersiz kalırsa %100 gerçek yemek veritabanı)
 const fetchMealDbFallback = async (countryCode, countryName) => {
   const area = COUNTRY_TO_MEALDB_AREA[(countryCode || '').toUpperCase()];
   if (!area) return [];
