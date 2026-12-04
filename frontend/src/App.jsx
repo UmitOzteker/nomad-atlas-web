@@ -7,6 +7,12 @@ import Auth from './components/Auth';
 import CtaBanner from './components/CtaBanner';
 import Footer from './components/Footer';
 
+const TONES = [
+  { id: 'paper', label: 'Kağıt' },
+  { id: 'dusk', label: 'Loş' },
+  { id: 'ink', label: 'Mürekkep' },
+];
+
 export default function App() {
   const [user, setUser] = useState(() => {
     try {
@@ -17,12 +23,18 @@ export default function App() {
     }
   });
 
+  const [tone, setTone] = useState(() => localStorage.getItem('na_tone') || 'paper');
   const [activeTab, setActiveTab] = useState('countries');
   const [selectedDestination, setSelectedDestination] = useState(null);
   const [prefillLocation, setPrefillLocation] = useState(null);
   const [navScrolled, setNavScrolled] = useState(false);
 
   const isLandingHome = activeTab === 'countries' && !selectedDestination;
+
+  useEffect(() => {
+    document.documentElement.dataset.tone = tone;
+    localStorage.setItem('na_tone', tone);
+  }, [tone]);
 
   useEffect(() => {
     const onScroll = () => setNavScrolled(window.scrollY > 48);
@@ -82,39 +94,39 @@ export default function App() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* EPIC MİNİMAL NAVBAR */}
       <header
-        className={`epic-header ${isLandingHome ? 'over-hero' : ''} ${
+        className={`berry-header ${isLandingHome ? 'over-hero' : ''} ${
           navScrolled ? 'scrolled' : ''
         }`}
       >
-        <nav className="epic-nav">
+        <nav className="berry-nav">
           <button
             type="button"
-            className="epic-brand"
+            className="berry-brand"
             onClick={() => navigateTo('countries', null)}
           >
-            nomad<span>.atlas</span>
+            <span className="berry-brand-dot" />
+            NomadAtlas
           </button>
 
-          <div className="epic-nav-links">
+          <div className="berry-nav-links">
             <button
               type="button"
-              className={`epic-nav-link ${activeTab === 'countries' ? 'active' : ''}`}
+              className={`berry-nav-link ${activeTab === 'countries' ? 'active' : ''}`}
               onClick={() => navigateTo('countries', null)}
             >
               Keşfet
             </button>
             <button
               type="button"
-              className={`epic-nav-link ${activeTab === 'journals' ? 'active' : ''}`}
+              className={`berry-nav-link ${activeTab === 'journals' ? 'active' : ''}`}
               onClick={() => navigateTo('journals', null)}
             >
               Günlükler
             </button>
             <button
               type="button"
-              className={`epic-nav-link ${activeTab === 'plans' ? 'active' : ''}`}
+              className={`berry-nav-link ${activeTab === 'plans' ? 'active' : ''}`}
               onClick={() => navigateTo('plans', null)}
             >
               Planlarım
@@ -123,22 +135,37 @@ export default function App() {
               href="http://localhost:8081"
               target="_blank"
               rel="noreferrer"
-              className="epic-nav-link"
+              className="berry-nav-link"
             >
               SSR Vitrin
             </a>
 
+            <div className="tone-switcher" role="group" aria-label="Sayfa tonu">
+              {TONES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  className={`tone-btn ${tone === t.id ? 'active' : ''}`}
+                  onClick={() => setTone(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
             {user ? (
               <>
-                <span className="epic-user-pill">@{user.username}</span>
-                <button type="button" className="epic-nav-link" onClick={handleLogout}>
+                <span className="berry-nav-link" style={{ cursor: 'default', opacity: 0.85 }}>
+                  @{user.username}
+                </span>
+                <button type="button" className="berry-nav-link" onClick={handleLogout}>
                   Çıkış
                 </button>
               </>
             ) : (
               <button
                 type="button"
-                className={`epic-nav-link ${activeTab === 'auth' ? 'active' : ''}`}
+                className={`berry-nav-link ${activeTab === 'auth' ? 'active' : ''}`}
                 onClick={() => navigateTo('auth', null)}
               >
                 Giriş Yap
@@ -148,14 +175,13 @@ export default function App() {
         </nav>
       </header>
 
-      {/* ANA İÇERİK */}
       <div style={{ flex: 1 }}>
         {isLandingHome && <Hero user={user} onNavigate={navigateTo} />}
 
         <main
           id="rehber-arama"
           className="container"
-          style={isLandingHome ? { paddingTop: '2.75rem', paddingBottom: '1rem' } : undefined}
+          style={isLandingHome ? { paddingTop: '2.5rem', paddingBottom: '1rem' } : undefined}
         >
           {activeTab === 'countries' && (
             <CountryGuide

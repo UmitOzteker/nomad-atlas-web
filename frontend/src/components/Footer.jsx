@@ -1,28 +1,22 @@
 export default function Footer({ onNavigate }) {
   return (
-    <footer className="epic-footer">
-      <div className="epic-footer-grid">
+    <footer className="berry-footer">
+      <div className="berry-footer-grid">
         <div>
-          <div className="epic-brand" style={{ cursor: 'default', padding: 0 }}>
-            nomad<span>.atlas</span>
+          <div className="berry-brand" style={{ cursor: 'default', padding: 0 }}>
+            <span className="berry-brand-dot" />
+            NomadAtlas
           </div>
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginTop: '0.65rem', maxWidth: '230px' }}>
-            Ülke, şehir ve ilçe bazlı modern seyahat rehberi ve topluluk gezi günlüğü.
+          <p
+            style={{
+              fontSize: '0.84rem',
+              color: 'var(--text-muted)',
+              marginTop: '0.65rem',
+              maxWidth: '240px',
+            }}
+          >
+            Haritalar, yöresel mutfaklar ve gerçek gezgin günlükleri için sakin bir keşif defteri.
           </p>
-          <div className="epic-footer-socials" aria-label="Sosyal bağlantılar">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-            </svg>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <rect x="2" y="2" width="20" height="20" rx="5" />
-              <circle cx="12" cy="12" r="4" />
-            </svg>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-          </div>
         </div>
 
         <div>
@@ -30,12 +24,12 @@ export default function Footer({ onNavigate }) {
           <ul>
             <li>
               <button type="button" onClick={() => onNavigate('countries')}>
-                Ülke & Şehir Rehberi
+                Ülke &amp; Şehir Rehberi
               </button>
             </li>
             <li>
               <button type="button" onClick={() => onNavigate('journals')}>
-                Topluluk Günlükleri
+                Gezi Günlükleri
               </button>
             </li>
             <li>
@@ -47,28 +41,28 @@ export default function Footer({ onNavigate }) {
         </div>
 
         <div>
-          <h4>Özellikler</h4>
+          <h4>Araçlar</h4>
           <ul>
             <li>
               <button type="button" onClick={() => onNavigate('countries')}>
-                İnteraktif Keşif Haritası
+                İnteraktif Harita
               </button>
             </li>
             <li>
               <button type="button" onClick={() => onNavigate('countries')}>
-                Yöresel Mutfak Vitrini
+                Yöresel Mutfak
               </button>
             </li>
             <li>
               <button type="button" onClick={() => onNavigate('countries')}>
-                Canlı Hava & Uçuş Tahmini
+                Uçuş &amp; Hava Tahmini
               </button>
             </li>
           </ul>
         </div>
 
         <div>
-          <h4>Platform</h4>
+          <h4>Sistem</h4>
           <ul>
             <li>
               <a href="http://localhost:8081" target="_blank" rel="noreferrer">
@@ -89,8 +83,9 @@ export default function Footer({ onNavigate }) {
         </div>
       </div>
 
-      <div className="epic-footer-bottom">
-        © {new Date().getFullYear()} NomadAtlas • Spring Boot, Thymeleaf, React & MySQL
+      <div className="berry-footer-bottom">
+        <span>© {new Date().getFullYear()} NomadAtlas</span>
+        <span>Spring Boot · Thymeleaf · React · MySQL</span>
       </div>
     </footer>
   );
