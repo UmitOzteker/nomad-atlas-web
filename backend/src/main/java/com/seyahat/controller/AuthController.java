@@ -30,6 +30,8 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("error", "Bu e-posta zaten kayıtlı."));
         }
 
+        user.setId(null); // istemcinin mevcut bir kaydın üzerine yazmasını engelle
+        user.setRole("USER");
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         User saved = userRepository.save(user);
         return ResponseEntity.ok(Map.of(

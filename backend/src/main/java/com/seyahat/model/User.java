@@ -1,5 +1,6 @@
 package com.seyahat.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 
 @Entity
@@ -13,12 +14,18 @@ public class User {
     @Column(nullable = false, unique = true)
     private String username;
 
+    // Kayıt sırasında okunur ama hiçbir JSON yanıtında dışarı verilmez
+    // (günlük/yorum/plan içindeki "user" nesnesi herkese açık uçlardan dönüyor).
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(nullable = false, unique = true)
     private String email;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(nullable = false)
     private String password;
 
+    // İstemci rol gönderemez; sunucu atar.
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String role = "USER";
 
     public Long getId() { return id; }
