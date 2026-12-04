@@ -1,164 +1,162 @@
-import { useState, useEffect } from 'react';
-import Auth from './components/Auth';
+import { useState, useEffect, useCallback } from 'react';
+import Hero, { EpicEditorialSections } from './components/Hero';
 import CountryGuide from './components/CountryGuide';
 import Journals from './components/Journals';
 import Plans from './components/Plans';
-import Hero from './components/Hero';
+import Auth from './components/Auth';
 import CtaBanner from './components/CtaBanner';
 import Footer from './components/Footer';
 
 export default function App() {
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('user');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = localStorage.getItem('user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
   });
+
   const [activeTab, setActiveTab] = useState('countries');
   const [selectedDestination, setSelectedDestination] = useState(null);
   const [prefillLocation, setPrefillLocation] = useState(null);
+  const [navScrolled, setNavScrolled] = useState(false);
 
-  // Tarayıcı Geri / İleri tuşlarıyla sekmeler ve şehir detayları arası geçiş
+  const isLandingHome = activeTab === 'countries' && !selectedDestination;
+
   useEffect(() => {
-    const onPopState = (event) => {
-      const state = event.state;
-      if (state) {
-        setActiveTab(state.tab || 'countries');
-        setSelectedDestination(state.destination || null);
+    const onScroll = () => setNavScrolled(window.scrollY > 48);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = (e) => {
+      const st = e.state;
+      if (st?.tab) {
+        setActiveTab(st.tab);
+        setSelectedDestination(st.destination || null);
       } else {
         setActiveTab('countries');
         setSelectedDestination(null);
       }
     };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  const pushHistoryState = (tab, destination) => {
-    try {
-      const slug = destination
-        ? `?kesfet=${encodeURIComponent(destination.cityName || destination.countryName)}`
-        : tab === 'countries'
-        ? '/'
-        : `?sekme=${tab}`;
-      window.history.pushState({ tab, destination }, '', slug);
-    } catch {
-      // History API kısıtlıysa sessizce devam et
-    }
-  };
+  const navigateTo = useCallback((tab, destination = null) => {
+    setActiveTab(tab);
+    setSelectedDestination(destination);
+    window.history.pushState({ tab, destination }, '', '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
-  const handleSelectDestination = (dest) => {
+  const handleSelectDestination = useCallback((dest) => {
+    setActiveTab('countries');
     setSelectedDestination(dest);
-    pushHistoryState('countries', dest);
-  };
+    window.history.pushState({ tab: 'countries', destination: dest }, '', '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
-  const handleLoginSuccess = (userData) => {
-    setUser(userData);
-    localStorage.setItem('user', JSON.stringify(userData));
-    setActiveTab('journals');
-    pushHistoryState('journals', null);
+  const handleQuickAction = useCallback((targetTab, locationData) => {
+    setPrefillLocation(locationData || null);
+    setSelectedDestination(null);
+    setActiveTab(targetTab);
+    window.history.pushState({ tab: targetTab, destination: null }, '', '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleLogin = (loggedInUser) => {
+    setUser(loggedInUser);
+    localStorage.setItem('user', JSON.stringify(loggedInUser));
+    navigateTo('countries', null);
   };
 
   const handleLogout = () => {
     setUser(null);
     localStorage.removeItem('user');
-    setActiveTab('auth');
-    pushHistoryState('auth', null);
-  };
-
-  const navigateTo = (tab) => {
-    setActiveTab(tab);
-    if (tab === 'countries') {
-      setSelectedDestination(null);
-    }
-    pushHistoryState(tab, null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleQuickAction = (targetTab, locationData) => {
-    setPrefillLocation(locationData);
-    setActiveTab(targetTab);
-    pushHistoryState(targetTab, null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateTo('countries', null);
   };
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header className="thatch-header">
-        <nav className="thatch-nav">
-          <div className="thatch-left">
-            <div className="thatch-brand" onClick={() => navigateTo('countries')}>
-              <div className="thatch-brand-mark">N</div>
-              <span className="thatch-brand-title">NomadAtlas</span>
-            </div>
+      {/* EPIC MİNİMAL NAVBAR */}
+      <header
+        className={`epic-header ${isLandingHome ? 'over-hero' : ''} ${
+          navScrolled ? 'scrolled' : ''
+        }`}
+      >
+        <nav className="epic-nav">
+          <button
+            type="button"
+            className="epic-brand"
+            onClick={() => navigateTo('countries', null)}
+          >
+            nomad<span>.atlas</span>
+          </button>
 
-            <div className="thatch-links">
-              <button
-                className={`thatch-link ${activeTab === 'countries' ? 'active' : ''}`}
-                onClick={() => navigateTo('countries')}
-              >
-                Ülke Rehberi
-              </button>
-              <button
-                className={`thatch-link ${activeTab === 'journals' ? 'active' : ''}`}
-                onClick={() => navigateTo('journals')}
-              >
-                Günlükler
-              </button>
-              <button
-                className={`thatch-link ${activeTab === 'plans' ? 'active' : ''}`}
-                onClick={() => navigateTo('plans')}
-              >
-                Planlarım
-              </button>
-              <a
-                href="http://localhost:8081"
-                target="_blank"
-                rel="noreferrer"
-                className="thatch-link"
-              >
-                Thymeleaf SSR ↗
-              </a>
-            </div>
-          </div>
+          <div className="epic-nav-links">
+            <button
+              type="button"
+              className={`epic-nav-link ${activeTab === 'countries' ? 'active' : ''}`}
+              onClick={() => navigateTo('countries', null)}
+            >
+              Keşfet
+            </button>
+            <button
+              type="button"
+              className={`epic-nav-link ${activeTab === 'journals' ? 'active' : ''}`}
+              onClick={() => navigateTo('journals', null)}
+            >
+              Günlükler
+            </button>
+            <button
+              type="button"
+              className={`epic-nav-link ${activeTab === 'plans' ? 'active' : ''}`}
+              onClick={() => navigateTo('plans', null)}
+            >
+              Planlarım
+            </button>
+            <a
+              href="http://localhost:8081"
+              target="_blank"
+              rel="noreferrer"
+              className="epic-nav-link"
+            >
+              SSR Vitrin
+            </a>
 
-          <div className="thatch-actions">
             {user ? (
               <>
-                <span className="thatch-user-chip">
-                  <span className="thatch-user-dot" />
-                  @{user.username}
-                </span>
-                <button
-                  className="btn btn-danger"
-                  style={{ padding: '0.45rem 0.95rem', borderRadius: '999px' }}
-                  onClick={handleLogout}
-                >
+                <span className="epic-user-pill">@{user.username}</span>
+                <button type="button" className="epic-nav-link" onClick={handleLogout}>
                   Çıkış
                 </button>
               </>
             ) : (
-              <>
-                <button className="thatch-link" onClick={() => navigateTo('auth')}>
-                  Giriş Yap
-                </button>
-                <button className="thatch-cta-btn" onClick={() => navigateTo('auth')}>
-                  Başla →
-                </button>
-              </>
+              <button
+                type="button"
+                className={`epic-nav-link ${activeTab === 'auth' ? 'active' : ''}`}
+                onClick={() => navigateTo('auth', null)}
+              >
+                Giriş Yap
+              </button>
             )}
           </div>
         </nav>
       </header>
 
-      <main className="container" style={{ flex: 1 }}>
-        {activeTab === 'countries' && !selectedDestination && (
-          <Hero
-            user={user}
-            onNavigate={navigateTo}
-            onQuickCountry={(dest) => handleSelectDestination(dest)}
-          />
-        )}
+      {/* ANA İÇERİK */}
+      <div style={{ flex: 1 }}>
+        {isLandingHome && <Hero user={user} onNavigate={navigateTo} />}
 
-        <div>
+        <main
+          id="rehber-arama"
+          className="container"
+          style={isLandingHome ? { paddingTop: '2.75rem', paddingBottom: '1rem' } : undefined}
+        >
           {activeTab === 'countries' && (
             <CountryGuide
               user={user}
@@ -168,7 +166,7 @@ export default function App() {
               onQuickAction={handleQuickAction}
             />
           )}
-          {activeTab === 'auth' && <Auth onLoginSuccess={handleLoginSuccess} />}
+
           {activeTab === 'journals' && (
             <Journals
               user={user}
@@ -176,6 +174,7 @@ export default function App() {
               onClearPrefill={() => setPrefillLocation(null)}
             />
           )}
+
           {activeTab === 'plans' && (
             <Plans
               user={user}
@@ -183,10 +182,20 @@ export default function App() {
               onClearPrefill={() => setPrefillLocation(null)}
             />
           )}
-        </div>
 
-        {activeTab !== 'auth' && <CtaBanner user={user} onNavigate={navigateTo} />}
-      </main>
+          {activeTab === 'auth' && <Auth onLogin={handleLogin} />}
+        </main>
+
+        {isLandingHome && (
+          <>
+            <EpicEditorialSections
+              onSelectDestination={handleSelectDestination}
+              onNavigate={navigateTo}
+            />
+            <CtaBanner user={user} onNavigate={navigateTo} />
+          </>
+        )}
+      </div>
 
       <Footer onNavigate={navigateTo} />
     </div>

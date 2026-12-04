@@ -1,20 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
 :root {
-  --bg-canvas: #f8fafc;
+  --bg-canvas: #f6f5f0;
   --bg-surface: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --border-hairline: #e2e8f0;
-  --border-hover: #cbd5e1;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --accent-primary: #ff5b24;
-  --accent-secondary: #0284c7;
-  --accent-mint: #059669;
-  --radius-xl: 22px;
-  --radius-lg: 16px;
-  --radius-md: 12px;
-  --shadow-soft: 0 10px 30px -14px rgba(15, 23, 42, 0.08);
-  --shadow-hover: 0 18px 38px -16px rgba(15, 23, 42, 0.14);
+  --bg-elevated: #ecebe4;
+  --bg-mist: #dce6ea;
+  --border-subtle: #e2e5e6;
+  --border-strong: #c8d3d8;
+
+  --navy-deep: #0b2c3f;
+  --navy-mid: #164057;
+  --teal-primary: #7798a6;
+  --teal-strong: #4e7384;
+  --teal-dark: #284c5e;
+  --teal-ice: #8db3c4;
+  --teal-cta: #84a1ad;
+
+  --accent-primary: #5b8293;
+  --accent-hover: #3f6677;
+  --danger: #b84a4a;
+
+  --text-primary: #2e424d;
+  --text-secondary: #5c707a;
+  --text-muted: #84969f;
+
+  --shadow-soft: 0 14px 36px -22px rgba(11, 44, 63, 0.16);
+  --shadow-card: 0 22px 48px -28px rgba(11, 44, 63, 0.2);
 }
 
 * {
@@ -28,389 +39,61 @@ html {
 }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(ellipse 75% 40% at 10% -5%, rgba(255, 91, 36, 0.08), transparent),
-    radial-gradient(ellipse 65% 40% at 90% 0%, rgba(14, 165, 233, 0.09), transparent);
   color: var(--text-primary);
-  line-height: 1.6;
-  min-height: 100vh;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* =========================================================
-   1. NAVBAR — Thatch Açık Tema Stili
-   ========================================================= */
-.thatch-header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  width: 100%;
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-bottom: 1px solid var(--border-hairline);
-  margin-bottom: 2rem;
+img {
+  display: block;
+  max-width: 100%;
 }
 
-.thatch-nav {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 0.85rem 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
-  flex-wrap: wrap;
-}
-
-.thatch-left {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-  flex-wrap: wrap;
-}
-
-.thatch-brand {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  cursor: pointer;
-}
-
-.thatch-brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--accent-primary), #fb923c);
-  color: #ffffff;
-  font-weight: 800;
-  font-size: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 16px rgba(255, 91, 36, 0.28);
-}
-
-.thatch-brand-title {
-  font-size: 1.08rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-}
-
-.thatch-links {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  flex-wrap: wrap;
-}
-
-.thatch-link {
-  position: relative;
-  background: transparent;
-  border: none;
-  color: var(--text-secondary);
-  font-size: 0.92rem;
-  font-weight: 500;
-  padding: 0.5rem 0.85rem;
-  border-radius: 10px;
-  cursor: pointer;
-  text-decoration: none;
-  transition: color 0.2s ease, background 0.2s ease;
-}
-
-.thatch-link:hover {
-  color: var(--text-primary);
-  background: var(--bg-elevated);
-}
-
-.thatch-link.active {
-  color: var(--text-primary);
-  font-weight: 600;
-  background: #fff7ed;
-}
-
-.thatch-link.active::after {
-  content: '';
-  position: absolute;
-  bottom: 4px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 14px;
-  height: 2.5px;
-  border-radius: 99px;
-  background: var(--accent-primary);
-}
-
-.thatch-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.thatch-user-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.42rem 0.85rem;
-  border-radius: 999px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-hairline);
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.thatch-user-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent-mint);
-}
-
-.thatch-cta-btn {
-  background: var(--text-primary);
-  color: #ffffff;
-  border: none;
-  border-radius: 999px;
-  padding: 0.52rem 1.15rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.18s ease, background 0.18s ease;
-}
-
-.thatch-cta-btn:hover {
-  transform: translateY(-1px);
-  background: #1e293b;
-}
-
-/* =========================================================
-   2. HERO — Klook + Lugano Living Lab Açık Tema
-   ========================================================= */
-.hybrid-hero {
-  display: grid;
-  grid-template-columns: 1.2fr 0.95fr;
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-  align-items: stretch;
-}
-
-.hero-editorial {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-xl);
-  padding: 2.25rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: var(--shadow-soft);
-}
-
-.lugano-tags {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.2rem;
-}
-
-.lugano-tag {
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-elevated);
-  color: var(--text-secondary);
-}
-
-.lugano-tag.accent {
-  border-color: #fed7aa;
-  background: #fff7ed;
-  color: #c2410c;
-}
-
-.hero-editorial h1 {
-  font-size: clamp(1.9rem, 3.3vw, 2.75rem);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-  margin-bottom: 1rem;
-  color: var(--text-primary);
-}
-
-.hero-editorial h1 span {
-  background: linear-gradient(135deg, var(--accent-primary), #f59e0b);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.hero-lead {
-  color: var(--text-secondary);
-  font-size: 0.98rem;
-  max-width: 540px;
-  margin-bottom: 1.75rem;
-}
-
-.klook-bar {
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-hairline);
-  border-radius: 16px;
-  padding: 0.95rem;
-}
-
-.klook-bar-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.75rem;
-}
-
-.klook-chips {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex-wrap: wrap;
-}
-
-.klook-chip {
-  background: #ffffff;
-  border: 1px solid var(--border-hairline);
-  color: var(--text-secondary);
-  padding: 0.32rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.18s ease;
-}
-
-.klook-chip:hover {
-  border-color: var(--accent-primary);
-  color: var(--accent-primary);
-  background: #fff7ed;
-}
-
-.hero-bento {
-  display: grid;
-  grid-template-rows: 1.15fr 0.85fr;
-  gap: 1rem;
-}
-
-.hero-visual-card {
-  position: relative;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  border: 1px solid var(--border-hairline);
-  min-height: 215px;
-  background-image:
-    linear-gradient(to top, rgba(15, 23, 42, 0.86) 12%, rgba(15, 23, 42, 0.15) 65%),
-    url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1000&q=80');
-  background-size: cover;
-  background-position: center;
-  padding: 1.35rem;
-  color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  box-shadow: var(--shadow-soft);
-}
-
-.hero-bento-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-.bento-tile {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  padding: 1.1rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.65rem;
-  cursor: pointer;
-  box-shadow: var(--shadow-soft);
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-}
-
-.bento-tile:hover {
-  transform: translateY(-3px);
-  border-color: var(--border-hover);
-  box-shadow: var(--shadow-hover);
-}
-
-/* =========================================================
-   3. 3D ICONS & GENEL BİLEŞENLER
-   ========================================================= */
-.icon-3d-box {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #ffffff, #f1f5f9);
-  border: 1px solid var(--border-hairline);
-  box-shadow:
-    inset 0 2px 2px #ffffff,
-    0 8px 18px -8px rgba(15, 23, 42, 0.16);
-  transition: transform 0.25s ease;
-  flex-shrink: 0;
-}
-
-.icon-3d-box:hover {
-  transform: perspective(500px) rotateX(8deg) rotateY(-8deg) translateY(-2px);
-}
-
+/* ======================== ORTAK KONTEYNER & FORM ======================== */
 .container {
-  max-width: 1160px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 0 1.5rem 3rem;
+  padding: 2rem 1.5rem 3.5rem;
+}
+
+.epic-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
 }
 
 .card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  margin-bottom: 1.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  padding: 1.75rem;
+  margin-bottom: 1.35rem;
   box-shadow: var(--shadow-soft);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.card:hover {
-  border-color: var(--border-hover);
 }
 
 input,
 textarea,
 select {
   width: 100%;
-  background: var(--bg-canvas);
-  color: var(--text-primary);
-  border: 1px solid var(--border-hover);
-  border-radius: var(--radius-md);
-  padding: 0.72rem 0.95rem;
-  font-size: 0.94rem;
   font-family: inherit;
+  font-size: 0.94rem;
+  color: var(--text-primary);
+  background: #fafaf7;
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  padding: 0.72rem 0.95rem;
   margin-bottom: 0.85rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 input:focus,
 textarea:focus,
 select:focus {
   outline: none;
+  border-color: var(--teal-strong);
   background: #ffffff;
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(255, 91, 36, 0.14);
 }
 
 .btn {
@@ -418,112 +101,794 @@ select:focus {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  background: linear-gradient(135deg, var(--accent-primary), #f97316);
+  background: var(--teal-dark);
   color: #ffffff;
-  border: none;
-  border-radius: var(--radius-md);
-  padding: 0.62rem 1.2rem;
-  font-size: 0.9rem;
+  border: 1px solid var(--teal-dark);
+  border-radius: 3px;
+  padding: 0.62rem 1.25rem;
+  font-family: inherit;
+  font-size: 0.88rem;
   font-weight: 600;
+  letter-spacing: 0.01em;
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+  transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
 }
 
-.btn:hover {
+.btn:hover:not(:disabled) {
+  background: var(--navy-deep);
+  border-color: var(--navy-deep);
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(255, 91, 36, 0.28);
+  box-shadow: 0 10px 22px -12px rgba(11, 44, 63, 0.45);
 }
 
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.6;
   cursor: not-allowed;
-  transform: none;
 }
 
 .btn-outline {
-  background: #ffffff;
-  color: var(--text-primary);
-  border: 1px solid var(--border-hover);
+  background: transparent;
+  color: var(--teal-dark);
+  border: 1px solid var(--border-strong);
 }
 
-.btn-outline:hover {
-  border-color: #94a3b8;
-  background: var(--bg-elevated);
+.btn-outline:hover:not(:disabled) {
+  background: var(--bg-mist);
+  border-color: var(--teal-primary);
+  color: var(--navy-deep);
   box-shadow: none;
 }
 
 .btn-danger {
-  background: #fef2f2;
-  color: #dc2626;
-  border: 1px solid #fecaca;
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid #e6c6c6;
 }
 
-.btn-danger:hover {
-  background: #dc2626;
+.btn-danger:hover:not(:disabled) {
+  background: #fdf2f2;
+  border-color: var(--danger);
+  box-shadow: none;
+}
+
+/* ======================== EPIC NAVBAR ======================== */
+.epic-header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  width: 100%;
+  background: rgba(246, 245, 240, 0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background 0.28s ease, border-color 0.28s ease, color 0.28s ease;
+}
+
+.epic-header.over-hero {
+  position: fixed;
+  background: transparent;
+  backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+
+.epic-header.over-hero.scrolled {
+  background: rgba(11, 44, 63, 0.92);
+  backdrop-filter: blur(14px);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.epic-nav {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.15rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.epic-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--teal-dark);
+  transition: opacity 0.2s ease;
+}
+
+.epic-brand span {
+  font-weight: 500;
+  color: var(--teal-primary);
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+
+.epic-header.over-hero .epic-brand {
+  color: var(--teal-ice);
+}
+
+.epic-header.over-hero .epic-brand span {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.epic-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.8rem;
+  flex-wrap: wrap;
+}
+
+.epic-nav-link {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 0.3rem 0;
+  position: relative;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.epic-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background: var(--teal-primary);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.24s ease;
+}
+
+.epic-nav-link:hover,
+.epic-nav-link.active {
+  color: var(--navy-deep);
+}
+
+.epic-nav-link.active::after,
+.epic-nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+.epic-header.over-hero .epic-nav-link {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.epic-header.over-hero .epic-nav-link:hover,
+.epic-header.over-hero .epic-nav-link.active {
   color: #ffffff;
-  box-shadow: 0 8px 18px rgba(220, 38, 38, 0.25);
 }
 
-/* =========================================================
-   4. İSTATİSTİKLER & POPÜLER ŞEHİR KARTLARI
-   ========================================================= */
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+.epic-header.over-hero .epic-nav-link::after {
+  background: var(--teal-ice);
+}
+
+.epic-user-pill {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--teal-dark);
+  padding: 0.28rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+}
+
+.epic-header.over-hero .epic-user-pill {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* ======================== EPIC FULL-BLEED HERO ======================== */
+.epic-hero {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  background-color: var(--navy-deep);
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(11, 44, 63, 0.96) 0%,
+      rgba(14, 52, 74, 0.84) 36%,
+      rgba(17, 56, 77, 0.28) 62%,
+      rgba(17, 56, 77, 0.06) 86%,
+      rgba(17, 56, 77, 0) 100%
+    ),
+    url('https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1920&q=85');
+  background-size: cover;
+  background-position: center 72%;
+  overflow: hidden;
+  padding-top: 9.5rem;
+  padding-bottom: 11rem;
+}
+
+.epic-hero-inner {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+.epic-hero-copy {
+  max-width: 560px;
+  margin-left: clamp(0rem, 16vw, 14rem);
+}
+
+.epic-dash {
+  width: 30px;
+  height: 2px;
+  background: var(--teal-primary);
+  margin-bottom: 1.1rem;
+}
+
+.epic-dash.light {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.epic-hero-title {
+  font-size: clamp(2.85rem, 5.4vw, 4.35rem);
+  font-weight: 700;
+  line-height: 1.07;
+  letter-spacing: -0.03em;
+  color: var(--teal-ice);
+  margin-bottom: 1.25rem;
+}
+
+.epic-hero-subtitle {
+  font-size: 1.06rem;
+  font-weight: 400;
+  color: rgba(226, 238, 244, 0.82);
+  max-width: 460px;
+  margin-bottom: 1.85rem;
+}
+
+.epic-hero-actions {
+  display: flex;
+  align-items: center;
   gap: 0.9rem;
-  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
 }
 
-.stat-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-md);
-  padding: 1rem 1.15rem;
+.epic-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.72rem 1.45rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(141, 179, 196, 0.2);
+  border: 1px solid rgba(141, 179, 196, 0.55);
+  border-radius: 2px;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.epic-hero-btn:hover {
+  background: rgba(141, 179, 196, 0.35);
+  border-color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.epic-hero-btn.ghost {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.32);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.epic-hero-brush {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 115px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* ======================== EDİTORYAL BÖLÜMLER (EPIC LAYOUT) ======================== */
+.epic-section {
+  padding: 4.5rem 0;
+}
+
+.epic-section-title {
+  font-size: clamp(1.45rem, 2.3vw, 1.85rem);
+  font-weight: 700;
+  color: var(--teal-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin-bottom: 1rem;
+}
+
+.epic-body-copy {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.78;
+}
+
+/* Bölüm 1: Sol 1/3 Manifesto + Sağ 2/3 Geniş Fotoğraf */
+.epic-split-manifesto {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.95fr) 2.05fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.epic-feature-photo {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 0;
   box-shadow: var(--shadow-soft);
 }
 
-.stat-label {
-  font-size: 0.76rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
-  margin-bottom: 0.2rem;
+/* Bölüm 2: Sol Dikey Fotoğraf + Sağ Dev Tırnaklı Alıntı */
+.epic-quote-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 2.05fr;
+  gap: 3.5rem;
+  align-items: center;
+  margin-bottom: 1.6rem;
 }
 
-.stat-value {
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--text-primary);
+.epic-vertical-photo {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
 }
 
-.popular-route-card {
+.epic-quote-box {
   position: relative;
-  border-radius: var(--radius-lg);
+  padding: 2.5rem 1.5rem 2rem 2.25rem;
+}
+
+.epic-quote-mark {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 8.5rem;
+  line-height: 0.65;
+  color: var(--teal-primary);
+  opacity: 0.65;
+  user-select: none;
+  display: block;
+}
+
+.epic-quote-mark.close {
+  text-align: right;
+  margin-top: 0.4rem;
+}
+
+.epic-quote-text {
+  font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+  font-weight: 700;
+  color: var(--teal-primary);
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  max-width: 560px;
+  margin: 0.6rem auto 1.25rem;
+}
+
+.epic-quote-author {
+  max-width: 560px;
+  margin: 0 auto;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* 3'lü Keskin Kenarlı Fotoğraf Şeridi (Tıklanabilir Rotalar) */
+.epic-trio-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.epic-trio-card {
+  position: relative;
   overflow: hidden;
-  height: 190px;
+  aspect-ratio: 16 / 10;
   cursor: pointer;
-  background-size: cover;
-  background-position: center;
-  border: 1px solid var(--border-hairline);
+  background: var(--navy-deep);
+}
+
+.epic-trio-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.epic-trio-card:hover img {
+  transform: scale(1.06);
+}
+
+.epic-trio-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(11, 44, 63, 0.78) 100%);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 1rem;
+  padding: 1.1rem 1.25rem;
   color: #ffffff;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.epic-trio-overlay span {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--teal-ice);
+  font-weight: 600;
+}
+
+.epic-trio-overlay strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* Bölüm 3 & 5: Dairesel Zaman Çizelgesi (GÜN 01/02/03 & NASIL ÇALIŞIR 01/02/03) */
+.epic-timeline-layout {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.85fr) 2.15fr;
+  gap: 3.5rem;
+  align-items: start;
+}
+
+.epic-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  position: relative;
+}
+
+.epic-step-col {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.epic-step-kicker {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.epic-step-num {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--teal-primary);
+  margin-bottom: 1rem;
+  line-height: 1.1;
+}
+
+.epic-step-circle-img {
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.epic-step-circle-icon {
+  width: 146px;
+  height: 146px;
+  border-radius: 50%;
+  background: var(--bg-mist);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--teal-primary);
+  margin-bottom: 1.25rem;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.epic-step-col:hover .epic-step-circle-icon {
+  transform: translateY(-4px);
+  background: #d0dfe5;
+}
+
+/* İkonik ○─────○─────○ Bağlantı Çizgisi */
+.epic-step-track {
+  position: relative;
+  width: 100%;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.epic-step-track::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -0.75rem;
+  right: -0.75rem;
+  height: 1.5px;
+  background: var(--teal-primary);
+  opacity: 0.45;
+  z-index: 0;
+}
+
+.epic-step-col:first-child .epic-step-track::before {
+  left: 50%;
+}
+
+.epic-step-col:last-child .epic-step-track::before {
+  right: 50%;
+}
+
+.epic-step-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--bg-canvas);
+  border: 2px solid var(--teal-primary);
+  position: relative;
+  z-index: 1;
+}
+
+.epic-step-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--teal-strong);
+  margin-bottom: 0.5rem;
+}
+
+.epic-step-desc {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  max-width: 230px;
+}
+
+/* Bölüm 4: Fotoğraf Kolajı + Buz Mavisi Alıntı Kartı */
+.epic-collage {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.epic-collage-left {
+  width: 100%;
+  height: 100%;
+  min-height: 440px;
+  object-fit: cover;
+}
+
+.epic-collage-right {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.epic-collage-top-img {
+  width: 100%;
+  height: 100%;
+  min-height: 210px;
+  object-fit: cover;
+}
+
+.epic-kerouac-card {
+  background: var(--bg-mist);
+  padding: 2.1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+}
+
+.epic-kerouac-card .mini-quote {
+  font-family: Georgia, serif;
+  font-size: 3.4rem;
+  line-height: 0.6;
+  color: var(--teal-primary);
+  opacity: 0.7;
+  margin-bottom: 0.65rem;
+}
+
+.epic-kerouac-card p {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--teal-strong);
+  line-height: 1.38;
+  margin-bottom: 0.75rem;
+}
+
+.epic-kerouac-card span {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* Bölüm 6: Split CTA Banner ("Take the Plunge") */
+.epic-cta-split {
+  display: grid;
+  grid-template-columns: 0.92fr 2.08fr;
+  gap: 1.25rem;
+  margin: 2rem 0 4rem;
+  min-height: 390px;
+}
+
+.epic-cta-photo {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  object-fit: cover;
+}
+
+.epic-cta-panel {
+  background: var(--teal-cta);
+  color: #ffffff;
+  padding: clamp(2.25rem, 5vw, 4.25rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.epic-cta-panel h2 {
+  font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.9rem;
+}
+
+.epic-cta-panel p {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 500px;
+  margin-bottom: 1.75rem;
+}
+
+.epic-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  align-items: center;
+}
+
+.epic-cta-btn-white {
+  background: #ffffff;
+  color: var(--navy-deep);
+  border: 1px solid #ffffff;
+  border-radius: 2px;
+  padding: 0.7rem 1.4rem;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.2s ease;
+}
+
+.epic-cta-btn-white:hover {
+  background: var(--bg-canvas);
+  transform: translateY(-1px);
+}
+
+.epic-cta-btn-ghost {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 2px;
+  padding: 0.7rem 1.35rem;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.epic-cta-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ======================== EPIC FOOTER ======================== */
+.epic-footer {
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  padding: 3.75rem 1.5rem 2.25rem;
+}
+
+.epic-footer-grid {
+  max-width: 1180px;
+  margin: 0 auto 2.5rem;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1fr;
+  gap: 2.5rem;
+}
+
+.epic-footer h4 {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--teal-primary);
+  margin-bottom: 0.9rem;
+}
+
+.epic-footer ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.epic-footer li button,
+.epic-footer li a {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.epic-footer li button:hover,
+.epic-footer li a:hover {
+  color: var(--navy-deep);
+}
+
+.epic-footer-socials {
+  display: flex;
+  gap: 0.85rem;
+  margin-top: 1rem;
+  color: var(--teal-primary);
+}
+
+.epic-footer-bottom {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* ======================== REHBER, KARTLAR & ÇİPLER ======================== */
+.popular-route-card {
+  position: relative;
+  min-height: 225px;
+  border-radius: 3px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .popular-route-card::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(15, 23, 42, 0.85) 12%, rgba(15, 23, 42, 0.12) 70%);
-}
-
-.popular-route-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-hover);
+  background: linear-gradient(180deg, rgba(11, 44, 63, 0.1) 25%, rgba(11, 44, 63, 0.82) 100%);
+  z-index: 0;
 }
 
 .popular-route-card > * {
@@ -531,396 +896,73 @@ select:focus {
   z-index: 1;
 }
 
-/* =========================================================
-   5. CTA BANNER & UNIFY FOOTER
-   ========================================================= */
-.cta-section {
-  margin-top: 2.25rem;
-  padding: 2rem 2.25rem;
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(circle at 90% 20%, rgba(255, 91, 36, 0.12), transparent 50%),
-    linear-gradient(135deg, #ffffff, #fff7ed);
-  border: 1px solid #fed7aa;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-  box-shadow: var(--shadow-soft);
+.popular-route-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
 }
 
-.unify-footer {
-  margin-top: 4rem;
-  border-top: 1px solid var(--border-hairline);
-  background: #f1f5f9;
-  padding: 3rem 1.5rem 2rem;
+.klook-chip {
+  background: #ffffff;
+  color: var(--teal-dark);
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 500;
+  transition: background 0.18s ease, border-color 0.18s ease;
 }
 
-.unify-footer-grid {
-  max-width: 1160px;
-  margin: 0 auto;
+.klook-chip:hover {
+  background: var(--bg-mist);
+  border-color: var(--teal-primary);
+}
+
+/* ======================== İSTATİSTİK & HAVA DURUMU ======================== */
+.stats-grid {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1fr;
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.4rem;
 }
 
-.unify-col h4 {
-  font-size: 0.78rem;
+.stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  padding: 1.2rem 1.35rem;
+}
+
+.stat-label {
+  font-size: 0.72rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-muted);
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.25rem;
 }
 
-.unify-col button,
-.unify-col a {
-  display: block;
-  background: none;
-  border: none;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  text-decoration: none;
-  padding: 0.28rem 0;
-  cursor: pointer;
-  text-align: left;
-  transition: color 0.18s ease;
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--navy-deep);
 }
 
-.unify-col button:hover,
-.unify-col a:hover {
-  color: var(--accent-primary);
-}
-
-.unify-wordmark {
-  max-width: 1160px;
-  margin: 2.5rem auto 1.5rem;
-  font-size: clamp(2.4rem, 7.2vw, 6.2rem);
-  font-weight: 900;
-  letter-spacing: -0.04em;
-  line-height: 0.95;
-  text-align: center;
-  user-select: none;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0.03) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.unify-bottom {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--border-hover);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  color: var(--text-muted);
-  font-size: 0.82rem;
-}
-
-/* =========================================================
-   6. GENEL GİRİŞ ANİMASYONU
-   ========================================================= */
-@keyframes fadeUpIn {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.reveal-block {
-  animation: fadeUpIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* =========================================================
-   7. ROTA HAZIRLAMA (BEKLEME) EKRANI
-   ========================================================= */
-@keyframes destSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes destProgress {
-  0% {
-    transform: translateX(-100%);
-  }
-  50% {
-    transform: translateX(40%);
-  }
-  100% {
-    transform: translateX(220%);
-  }
-}
-
-.dest-loader-screen {
-  min-height: 62vh;
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 30% 20%, rgba(255, 91, 36, 0.1), transparent 45%),
-    radial-gradient(circle at 75% 80%, rgba(2, 132, 199, 0.1), transparent 45%),
-    #ffffff;
-  border: 1px solid var(--border-hairline);
-  box-shadow: var(--shadow-soft);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 3rem 1.5rem;
-  gap: 1.25rem;
-  animation: fadeUpIn 0.35s ease both;
-}
-
-.dest-loader-orb {
-  position: relative;
-  width: 84px;
-  height: 84px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.dest-loader-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 3px solid #f1f5f9;
-  border-top-color: var(--accent-primary);
-  border-right-color: #f59e0b;
-  animation: destSpin 0.9s linear infinite;
-}
-
-.dest-loader-flag {
-  width: 44px;
-  height: 30px;
-  border-radius: 6px;
-  object-fit: cover;
-  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
-}
-
-.dest-loader-title {
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--text-primary);
-}
-
-.dest-loader-sub {
-  color: var(--text-secondary);
-  font-size: 0.96rem;
-  max-width: 420px;
-}
-
-.dest-loader-bar {
-  width: 220px;
-  height: 5px;
-  border-radius: 999px;
-  background: #e2e8f0;
-  overflow: hidden;
-}
-
-.dest-loader-bar-fill {
-  width: 45%;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent-primary), #f59e0b, var(--accent-secondary));
-  animation: destProgress 1.3s ease-in-out infinite;
-}
-
-/* =========================================================
-   8. APPLE TARZI DETAY SAYFASI, HAVA DURUMU, UÇAK BİLETİ & ROTA
-   ========================================================= */
-.scroll-progress-track {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3.5px;
-  background: transparent;
-  z-index: 200;
-}
-
-.scroll-progress-bar {
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent-primary), #f59e0b, var(--accent-secondary));
-  transition: width 0.08s linear;
-}
-
-.apple-subnav {
-  position: sticky;
-  top: 66px;
-  z-index: 80;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-hairline);
-  border-radius: 999px;
-  padding: 0.55rem 1rem;
-  margin-bottom: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  box-shadow: var(--shadow-soft);
-}
-
-.apple-subnav-links {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  flex-wrap: wrap;
-}
-
-.apple-subnav-links a {
-  text-decoration: none;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: color 0.18s ease;
-}
-
-.apple-subnav-links a:hover {
-  color: var(--accent-primary);
-}
-
-.apple-hero-stage {
-  position: relative;
-  min-height: 460px;
-  border-radius: 28px;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-end;
-  padding: 2.75rem;
-  margin-bottom: 3rem;
-  background: #0f172a;
-  color: #ffffff;
-  box-shadow: 0 28px 60px -24px rgba(15, 23, 42, 0.32);
-}
-
-.apple-hero-bg {
-  position: absolute;
-  inset: -40px 0;
-  background-size: cover;
-  background-position: center;
-  will-change: transform;
-}
-
-.apple-hero-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(15, 23, 42, 0.92) 15%,
-    rgba(15, 23, 42, 0.45) 55%,
-    rgba(15, 23, 42, 0.2) 100%
-  );
-}
-
-.apple-hero-content {
-  position: relative;
-  z-index: 2;
-  max-width: 780px;
-}
-
-.apple-glass-pill {
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  padding: 0.3rem 0.8rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.apple-glass-pill.weather {
-  background: rgba(255, 91, 36, 0.92);
-  border-color: transparent;
-}
-
-.apple-display-title {
-  font-size: clamp(2.4rem, 5.2vw, 4.1rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1.04;
-  margin-bottom: 0.85rem;
-}
-
-.apple-hero-subtitle {
-  color: #e2e8f0;
-  font-size: 1.03rem;
-  line-height: 1.65;
-}
-
-.apple-section {
-  padding: 2.5rem 0;
-  scroll-margin-top: 130px;
-}
-
-.section-eyebrow {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  color: var(--accent-primary);
-  margin-bottom: 0.4rem;
-}
-
-.apple-section-title {
-  font-size: clamp(1.65rem, 3.2vw, 2.35rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  color: var(--text-primary);
-}
-
-/* Apple Scroll Reveal Animasyonları */
-.apple-reveal {
-  opacity: 0;
-  transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
-}
-
-.apple-reveal-up {
-  transform: translateY(34px);
-}
-
-.apple-reveal-scale {
-  transform: translateY(24px) scale(0.96);
-}
-
-.apple-reveal.is-in {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-/* Canlı Hava Durumu + 5 Günlük Tahmin */
 .weather-panel {
-  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
-  border: 1px solid #bae6fd;
-  border-radius: 22px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
   padding: 1.65rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.75rem;
   flex-wrap: wrap;
-  box-shadow: var(--shadow-soft);
 }
 
 .weather-current {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: 1.15rem;
 }
 
 .weather-big-icon {
@@ -929,9 +971,10 @@ select:focus {
 }
 
 .weather-big-temp {
-  font-size: 2.3rem;
+  font-size: 2.35rem;
   font-weight: 800;
   letter-spacing: -0.03em;
+  color: var(--navy-deep);
   line-height: 1.1;
 }
 
@@ -942,10 +985,10 @@ select:focus {
 }
 
 .forecast-day {
-  background: #ffffff;
-  border: 1px solid var(--border-hairline);
-  border-radius: 14px;
-  padding: 0.65rem 0.9rem;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  padding: 0.7rem 0.9rem;
   min-width: 82px;
   display: flex;
   flex-direction: column;
@@ -954,58 +997,558 @@ select:focus {
 }
 
 .forecast-date {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 600;
   color: var(--text-muted);
 }
 
 .forecast-temps {
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   color: var(--text-secondary);
 }
 
-/* Uçak Bileti Paneli */
+/* ======================== DESTİNASYON DETAY SAYFASI ======================== */
+.apple-detail-page {
+  position: relative;
+}
+
+.scroll-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: transparent;
+  z-index: 120;
+}
+
+.scroll-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--navy-deep), var(--teal-primary));
+  transition: width 0.08s linear;
+}
+
+.apple-subnav {
+  position: sticky;
+  top: 64px;
+  z-index: 60;
+  background: rgba(246, 245, 240, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  padding: 0.7rem 1rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.apple-subnav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.05rem;
+  flex-wrap: wrap;
+}
+
+.apple-subnav-links a {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.apple-subnav-links a:hover {
+  color: var(--navy-deep);
+}
+
+.apple-hero-stage {
+  position: relative;
+  min-height: 490px;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 2.25rem;
+  background: var(--navy-deep);
+}
+
+.apple-hero-bg {
+  position: absolute;
+  inset: -40px 0 0 0;
+  background-size: cover;
+  background-position: center;
+  will-change: transform;
+}
+
+.apple-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(11, 44, 63, 0.25) 0%,
+    rgba(11, 44, 63, 0.65) 55%,
+    rgba(11, 44, 63, 0.92) 100%
+  );
+}
+
+.apple-hero-content {
+  position: relative;
+  z-index: 2;
+  padding: clamp(1.8rem, 4vw, 3.25rem);
+  color: #ffffff;
+  max-width: 820px;
+}
+
+.apple-glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.apple-display-title {
+  font-size: clamp(2.4rem, 5vw, 3.85rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  margin-bottom: 0.85rem;
+  color: #ffffff;
+}
+
+.apple-hero-subtitle {
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: rgba(240, 246, 249, 0.9);
+  max-width: 680px;
+}
+
+.apple-hero-content .btn-outline {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.48);
+  background: rgba(11, 44, 63, 0.35);
+}
+
+.apple-hero-content .btn-outline:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.apple-section {
+  padding: 2.5rem 0;
+}
+
+.section-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal-primary);
+  margin-bottom: 0.35rem;
+}
+
+.apple-section-title {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--navy-deep);
+  line-height: 1.2;
+}
+
+/* Yatay Galeri */
+.apple-gallery-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.apple-carousel-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.apple-circle-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--navy-deep);
+  font-size: 1.35rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.apple-circle-btn:hover {
+  background: var(--bg-mist);
+  border-color: var(--teal-primary);
+}
+
+.apple-poster-rail {
+  display: flex;
+  gap: 1.15rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 0.75rem;
+}
+
+.apple-poster-card {
+  position: relative;
+  flex: 0 0 325px;
+  height: 430px;
+  border-radius: 3px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  text-decoration: none;
+  color: #ffffff;
+  background: var(--navy-deep);
+}
+
+.apple-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s ease;
+}
+
+.apple-poster-card:hover .apple-poster-img {
+  transform: scale(1.06);
+}
+
+.apple-poster-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 44, 63, 0.22) 0%, rgba(11, 44, 63, 0.88) 100%);
+}
+
+.apple-poster-top {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  right: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  z-index: 2;
+}
+
+.apple-poster-index {
+  background: var(--teal-dark);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.24rem 0.55rem;
+  border-radius: 2px;
+}
+
+.apple-poster-badge {
+  background: rgba(11, 44, 63, 0.6);
+  backdrop-filter: blur(8px);
+  color: #e6f0f4;
+  font-size: 0.72rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 2px;
+  max-width: 210px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apple-poster-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1.35rem;
+  z-index: 2;
+}
+
+.apple-poster-bottom h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.apple-poster-bottom p {
+  font-size: 0.84rem;
+  color: rgba(235, 243, 247, 0.88);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 0.65rem;
+}
+
+.apple-poster-link {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--teal-ice);
+}
+
+/* İnteraktif Harita (Epic Slate-Teal Pinler) */
+.na-map-shell {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+
+.na-map-topbar {
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--navy-deep);
+}
+
+.na-map-count {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--teal-dark);
+  background: var(--bg-mist);
+  padding: 0.24rem 0.7rem;
+  border-radius: 2px;
+}
+
+.na-map-canvas {
+  width: 100%;
+  height: 430px;
+  z-index: 1;
+}
+
+.na-map-center-pin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--navy-deep);
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 6px rgba(119, 152, 166, 0.35);
+}
+
+.na-map-pin {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--teal-dark);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(11, 44, 63, 0.35);
+}
+
+.na-map-popup img {
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  margin-bottom: 0.5rem;
+}
+
+.na-map-popup-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+}
+
+.na-map-popup-body a {
+  color: var(--teal-dark);
+  font-weight: 700;
+  text-decoration: none;
+  margin-top: 0.2rem;
+}
+
+/* Yöresel Yemekler Vitrini */
+.apple-food-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.apple-food-spotlight {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+
+.apple-food-spotlight-media img {
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  max-height: 400px;
+  object-fit: cover;
+}
+
+.apple-food-spotlight-copy {
+  padding: 2.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.apple-food-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal-primary);
+}
+
+.apple-food-spotlight-copy h3 {
+  font-size: 1.75rem;
+  color: var(--navy-deep);
+  line-height: 1.2;
+}
+
+.apple-food-spotlight-copy p {
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+}
+
+.apple-food-bento {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.15rem;
+}
+
+.apple-food-bento .bento-wide {
+  grid-column: span 2;
+}
+
+.apple-food-tile {
+  position: relative;
+  display: block;
+  height: 290px;
+  border-radius: 3px;
+  overflow: hidden;
+  text-decoration: none;
+  color: #ffffff;
+  background: var(--navy-deep);
+}
+
+.apple-food-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s ease;
+}
+
+.apple-food-tile:hover img {
+  transform: scale(1.05);
+}
+
+.apple-food-tile-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 44, 63, 0.1) 25%, rgba(11, 44, 63, 0.88) 100%);
+}
+
+.apple-food-tile-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1.35rem;
+  z-index: 2;
+}
+
+.apple-food-pill {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(220, 230, 234, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 0.2rem 0.55rem;
+  border-radius: 2px;
+  margin-bottom: 0.45rem;
+}
+
+.apple-food-tile-content h4 {
+  font-size: 1.2rem;
+  margin-bottom: 0.25rem;
+}
+
+.apple-food-tile-content p {
+  font-size: 0.84rem;
+  color: rgba(236, 244, 248, 0.88);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Uçuş Paneli */
 .flight-panel {
-  background: linear-gradient(135deg, #ffffff 0%, #fff7ed 100%);
-  border: 1px solid #fed7aa;
-  border-radius: 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
   padding: 1.75rem;
   box-shadow: var(--shadow-soft);
 }
 
 .flight-controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
   gap: 0.9rem;
 }
 
 .flight-label {
   display: block;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
   margin-bottom: 0.35rem;
 }
 
 .flight-result-bar {
-  margin-top: 1.4rem;
-  padding-top: 1.35rem;
-  border-top: 1px dashed #fdba74;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border-subtle);
   display: flex;
-  align-items: center;
   justify-content: space-between;
+  align-items: center;
   gap: 1.25rem;
   flex-wrap: wrap;
 }
 
 .flight-price-range {
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-size: 1.75rem;
   font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--text-primary);
-  margin: 0.2rem 0;
+  color: var(--navy-deep);
+  margin: 0.15rem 0;
 }
 
 .flight-cta-group {
@@ -1017,535 +1560,152 @@ select:focus {
 /* 24 Saatlik Rota Kartları */
 .timeline-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 1rem;
 }
 
 .timeline-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: 18px;
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--teal-primary);
+  border-radius: 3px;
   padding: 1.35rem;
   height: 100%;
-  box-shadow: var(--shadow-soft);
 }
 
 .timeline-slot {
   display: inline-block;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--accent-primary);
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-  padding: 0.22rem 0.65rem;
-  border-radius: 999px;
-  margin-bottom: 0.75rem;
-}
-
-.timeline-card h3 {
-  font-size: 1.02rem;
-  margin-bottom: 0.4rem;
-}
-
-.timeline-card p {
-  color: var(--text-secondary);
-  font-size: 0.88rem;
-}
-
-/* =========================================================
-   9. APPLE YATAY GALERİ (GEZİLECEK YERLER) & EDİTORYAL GASTRONOMİ
-   ========================================================= */
-.apple-gallery-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.5rem;
-}
-
-.apple-carousel-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-}
-
-.apple-circle-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid var(--border-hover);
-  background: #ffffff;
-  color: var(--text-primary);
-  font-size: 1.5rem;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: var(--shadow-soft);
-  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
-}
-
-.apple-circle-btn:hover {
-  background: var(--text-primary);
-  color: #ffffff;
-  border-color: var(--text-primary);
-  transform: scale(1.05);
-}
-
-.apple-poster-rail {
-  display: flex;
-  gap: 1.25rem;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 0.25rem 0.25rem 1.25rem;
-  scrollbar-width: none;
-}
-
-.apple-poster-rail::-webkit-scrollbar {
-  display: none;
-}
-
-.apple-poster-card {
-  position: relative;
-  flex: 0 0 340px;
-  height: 465px;
-  border-radius: 28px;
-  overflow: hidden;
-  scroll-snap-align: start;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.5rem;
-  text-decoration: none;
-  color: #ffffff;
-  background: #0f172a;
-  box-shadow: 0 22px 44px -20px rgba(15, 23, 42, 0.35);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-}
-
-.apple-poster-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 30px 55px -20px rgba(15, 23, 42, 0.45);
-}
-
-.apple-poster-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.apple-poster-card:hover .apple-poster-img {
-  transform: scale(1.07);
-}
-
-.apple-poster-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(15, 23, 42, 0.42) 0%,
-    rgba(15, 23, 42, 0.05) 38%,
-    rgba(15, 23, 42, 0.88) 84%,
-    rgba(15, 23, 42, 0.96) 100%
-  );
-}
-
-.apple-poster-top,
-.apple-poster-bottom {
-  position: relative;
-  z-index: 2;
-}
-
-.apple-poster-top {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.apple-poster-index {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  font-size: 0.76rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.apple-poster-badge {
-  background: rgba(15, 23, 42, 0.55);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 0.28rem 0.72rem;
-  border-radius: 999px;
   font-size: 0.74rem;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 245px;
-}
-
-.apple-poster-bottom h3 {
-  font-size: 1.45rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--teal-strong);
   margin-bottom: 0.45rem;
 }
 
-.apple-poster-bottom p {
-  font-size: 0.88rem;
-  color: #e2e8f0;
-  line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin-bottom: 0.85rem;
+.timeline-card h3 {
+  font-size: 1.04rem;
+  color: var(--navy-deep);
+  margin-bottom: 0.45rem;
 }
 
-.apple-poster-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: #fdba74;
-}
-
-/* Gastronomi: Apple Spotlight Split + Asimetrik Bento */
-.apple-food-showcase {
-  display: flex;
-  flex-direction: column;
-  gap: 1.35rem;
-}
-
-.apple-food-spotlight {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  border-radius: 30px;
-  overflow: hidden;
-  background: #ffffff;
-  border: 1px solid var(--border-hairline);
-  min-height: 380px;
-  box-shadow: 0 24px 50px -24px rgba(15, 23, 42, 0.16);
-}
-
-.apple-food-spotlight-media {
-  position: relative;
-  overflow: hidden;
-  min-height: 300px;
-  background: #0f172a;
-}
-
-.apple-food-spotlight-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.apple-food-spotlight:hover .apple-food-spotlight-media img {
-  transform: scale(1.05);
-}
-
-.apple-food-spotlight-copy {
-  padding: 2.5rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.9rem;
-  background: linear-gradient(145deg, #ffffff 0%, #fff7ed 100%);
-}
-
-.apple-food-kicker {
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent-primary);
-}
-
-.apple-food-spotlight-copy h3 {
-  font-size: clamp(1.65rem, 2.8vw, 2.3rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
-  color: var(--text-primary);
-}
-
-.apple-food-spotlight-copy p {
+.timeline-card p {
+  font-size: 0.87rem;
   color: var(--text-secondary);
-  font-size: 0.98rem;
-  line-height: 1.65;
 }
 
-.apple-food-bento {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem;
-}
-
-.apple-food-bento .bento-wide {
-  grid-column: span 2;
-}
-
-.apple-food-tile {
-  position: relative;
+/* Şehir Günlükleri & Yorumlar */
+.dest-journal-empty {
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: 4px;
+  padding: 2rem;
   display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  height: 330px;
-  border-radius: 26px;
-  overflow: hidden;
-  padding: 1.6rem;
-  text-decoration: none;
-  color: #ffffff;
-  background: #0f172a;
-  box-shadow: 0 20px 42px -22px rgba(15, 23, 42, 0.32);
-  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
 }
 
-.apple-food-tile:hover {
-  transform: translateY(-5px);
-}
-
-.apple-food-tile img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.apple-food-tile:hover img {
-  transform: scale(1.06);
-}
-
-.apple-food-tile-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(15, 23, 42, 0.92) 10%,
-    rgba(15, 23, 42, 0.4) 52%,
-    rgba(15, 23, 42, 0.08) 100%
-  );
-}
-
-.apple-food-tile-content {
-  position: relative;
-  z-index: 2;
-  max-width: 560px;
-}
-
-.apple-food-pill {
-  display: inline-block;
-  background: rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  padding: 0.24rem 0.68rem;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  margin-bottom: 0.55rem;
-}
-
-.apple-food-tile-content h4 {
-  font-size: 1.38rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  margin-bottom: 0.35rem;
-}
-
-.apple-food-tile-content p {
-  font-size: 0.88rem;
-  color: #e2e8f0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* =========================================================
-   10. RESPONSIVE AYARLAR
-   ========================================================= */
-@media (max-width: 900px) {
-  .hybrid-hero {
-    grid-template-columns: 1fr;
-  }
-  .unify-footer-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 860px) {
-  .apple-food-spotlight {
-    grid-template-columns: 1fr;
-  }
-  .apple-food-bento {
-    grid-template-columns: 1fr;
-  }
-  .apple-food-bento .bento-wide {
-    grid-column: span 1;
-  }
-  .apple-poster-card {
-    flex: 0 0 285px;
-    height: 410px;
-  }
-}
-
-@media (max-width: 768px) {
-  .apple-hero-stage {
-    padding: 1.6rem;
-    min-height: 380px;
-  }
-  .apple-subnav {
-    border-radius: 16px;
-    top: 58px;
-  }
-}
-
-@media (max-width: 560px) {
-  .unify-footer-grid {
-    grid-template-columns: 1fr;
-  }
-}/* =========================================================
-   11. ŞEHİR SAYFASI GÜNLÜKLERİ & YORUM ALANI
-   ========================================================= */
 .dest-journal-list {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .dest-journal-card {
   background: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: 26px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
   overflow: hidden;
   box-shadow: var(--shadow-soft);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.dest-journal-card:hover {
-  border-color: var(--border-hover);
-  box-shadow: var(--shadow-hover);
-}
-
-.dest-journal-media {
-  width: 100%;
-  max-height: 360px;
-  overflow: hidden;
-  background: var(--bg-elevated);
 }
 
 .dest-journal-media img {
   width: 100%;
-  height: 100%;
-  max-height: 360px;
+  max-height: 320px;
   object-fit: cover;
-  display: block;
 }
 
 .dest-journal-body {
-  padding: 1.75rem;
+  padding: 1.5rem;
 }
 
 .dest-journal-meta {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 0.55rem;
-  font-size: 0.84rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
   color: var(--text-muted);
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.45rem;
 }
 
 .dest-journal-loc {
+  color: var(--navy-deep);
   font-weight: 700;
-  color: var(--text-primary);
 }
 
 .dest-journal-author {
-  background: #fff7ed;
-  color: var(--accent-primary);
-  border: 1px solid #fed7aa;
-  padding: 0.14rem 0.6rem;
-  border-radius: 999px;
+  color: var(--teal-dark);
+  background: var(--bg-mist);
+  padding: 0.14rem 0.55rem;
+  border-radius: 2px;
   font-weight: 600;
-  font-size: 0.78rem;
 }
 
 .dest-journal-private {
-  background: #f1f5f9;
   color: var(--text-secondary);
-  border: 1px solid var(--border-hover);
-  padding: 0.14rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  padding: 0.1rem 0.5rem;
+  border-radius: 2px;
+  font-size: 0.74rem;
 }
 
 .dest-journal-title {
-  font-size: 1.38rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  margin-bottom: 0.45rem;
+  font-size: 1.28rem;
+  color: var(--navy-deep);
+  margin-bottom: 0.5rem;
 }
 
 .dest-journal-notes {
   color: var(--text-secondary);
-  font-size: 0.96rem;
-  line-height: 1.65;
   white-space: pre-line;
+  margin-bottom: 1.15rem;
 }
 
 .dest-comments-box {
-  margin-top: 1.35rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--border-hairline);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 1rem;
 }
 
 .dest-comments-header {
-  font-size: 0.9rem;
-  color: var(--text-primary);
-  margin-bottom: 0.75rem;
+  font-size: 0.88rem;
+  color: var(--navy-deep);
+  margin-bottom: 0.65rem;
 }
 
 .dest-comments-list {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.85rem;
 }
 
 .dest-comment-item {
   background: var(--bg-canvas);
-  border: 1px solid var(--border-hairline);
-  border-radius: 14px;
-  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  padding: 0.7rem 0.9rem;
   display: flex;
-  align-items: flex-start;
   justify-content: space-between;
+  align-items: flex-start;
   gap: 0.75rem;
 }
 
 .dest-comment-form {
   display: flex;
-  gap: 0.6rem;
-  align-items: center;
+  gap: 0.55rem;
 }
 
 .dest-comment-login {
@@ -1553,167 +1713,97 @@ select:focus {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  flex-wrap: wrap;
-  padding: 0.75rem 1rem;
-  border-radius: 14px;
-  background: var(--bg-canvas);
-  border: 1px dashed var(--border-hover);
   font-size: 0.86rem;
-  color: var(--text-secondary);
+  color: var(--text-muted);
 }
 
-.dest-journal-empty {
-  background: linear-gradient(135deg, #ffffff 0%, #fff7ed 100%);
-  border: 1px solid #fed7aa;
-  border-radius: 24px;
-  padding: 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
-  flex-wrap: wrap;
+/* ScrollReveal & Skeleton */
+.apple-reveal {
+  opacity: 0;
+  transition: opacity 0.65s ease, transform 0.65s ease;
 }
-/* =========================================================
-   12. İNTERAKTİF HARİTA (LEAFLET) & AŞAMALI SKELETONLAR
-   ========================================================= */
-@keyframes naShimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+
+.apple-reveal-up {
+  transform: translateY(22px);
+}
+
+.apple-reveal-scale {
+  transform: scale(0.97);
+}
+
+.apple-reveal.is-in {
+  opacity: 1;
+  transform: none;
 }
 
 .skeleton-box,
+.skeleton-line,
 .apple-skeleton-poster {
-  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background: linear-gradient(90deg, #e7eae8 25%, #f1f3f2 50%, #e7eae8 75%);
   background-size: 200% 100%;
-  animation: naShimmer 1.4s infinite linear;
-}
-
-.apple-skeleton-rail {
-  display: flex;
-  gap: 1.25rem;
-  overflow: hidden;
-}
-
-.apple-skeleton-poster {
-  flex: 0 0 340px;
-  height: 465px;
-  border-radius: 28px;
-}
-
-.hero-text-skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  max-width: 640px;
+  animation: shimmer 1.4s infinite linear;
 }
 
 .skeleton-line {
   height: 15px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  margin-bottom: 0.55rem;
 }
 
-.na-map-shell {
-  border-radius: 26px;
-  overflow: hidden;
-  border: 1px solid var(--border-hairline);
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-soft);
+.apple-skeleton-rail {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.15rem;
 }
 
-.na-map-topbar {
-  padding: 0.9rem 1.35rem;
-  border-bottom: 1px solid var(--border-hairline);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  background: #ffffff;
+.apple-skeleton-poster {
+  height: 410px;
+  border-radius: 3px;
 }
 
-.na-map-count {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--accent-primary);
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-  padding: 0.2rem 0.7rem;
-  border-radius: 999px;
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
-.na-map-canvas {
-  width: 100%;
-  height: 430px;
-  z-index: 1;
+/* ======================== RESPONSIVE ======================== */
+@media (max-width: 900px) {
+  .epic-split-manifesto,
+  .epic-quote-grid,
+  .epic-timeline-layout,
+  .epic-collage,
+  .epic-cta-split,
+  .apple-food-spotlight {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .epic-trio-strip,
+  .epic-steps-grid,
+  .apple-food-bento,
+  .apple-skeleton-rail {
+    grid-template-columns: 1fr;
+  }
+
+  .apple-food-bento .bento-wide {
+    grid-column: span 1;
+  }
+
+  .epic-step-track::before {
+    display: none;
+  }
+
+  .epic-footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .epic-hero-copy {
+    margin-left: 0;
+  }
 }
 
-.na-map-center-pin {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #0284c7;
-  border: 3px solid #ffffff;
-  box-shadow: 0 0 0 6px rgba(2, 132, 199, 0.25);
-}
-
-.na-map-pin {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent-primary), #f97316);
-  color: #ffffff;
-  font-size: 0.76rem;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.28);
-  transition: transform 0.18s ease;
-}
-
-.na-map-pin:hover {
-  transform: scale(1.15);
-}
-
-.na-map-popup {
-  width: 210px;
-  font-family: inherit;
-}
-
-.na-map-popup img {
-  width: 100%;
-  height: 105px;
-  object-fit: cover;
-  border-radius: 10px;
-  margin-bottom: 0.5rem;
-  display: block;
-}
-
-.na-map-popup-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.na-map-popup-body strong {
-  font-size: 0.92rem;
-  color: #0f172a;
-}
-
-.na-map-popup-body span {
-  font-size: 0.76rem;
-  color: #64748b;
-}
-
-.na-map-popup-body a {
-  margin-top: 0.3rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #ff5b24;
-  text-decoration: none;
+@media (max-width: 600px) {
+  .epic-footer-grid {
+    grid-template-columns: 1fr;
+  }
 }
