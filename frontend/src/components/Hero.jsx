@@ -467,6 +467,8 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
               const depDate = getOffsetDate(deal.departOffset);
               const retDate = getOffsetDate(deal.returnOffset);
               const livePrice = livePrices[deal.id];
+              // Fiyatı bulunan uçuşun Aviasales'teki arama sayfası (o bilet işaretli açılır)
+              const ticketUrl = livePrice?.status === 'ok' ? livePrice.bookingUrl : '';
               const liveFlightUrl =
                 `https://www.google.com/travel/flights?hl=tr&curr=TRY&q=` +
                 encodeURIComponent(
@@ -511,9 +513,16 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
                           <span style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
                             gidiş-dönüş, en düşük
                           </span>
-                          <span className="berry-deal-new-price">
+                          <a
+                            className="berry-deal-new-price"
+                            href={ticketUrl || liveFlightUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{ textDecoration: 'none' }}
+                            title="Bu bileti Aviasales'te aç"
+                          >
                             {formatTry(livePrice.price)}
-                          </span>
+                          </a>
                           <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                             {[
                               livePrice.airline,
@@ -549,13 +558,13 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
                       Resmi Kampanyalar ↗
                     </a>
                     <a
-                      href={liveFlightUrl}
+                      href={ticketUrl || liveFlightUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="btn btn-outline"
                       style={{ textDecoration: 'none', padding: '0.58rem 1.15rem', fontSize: '0.84rem' }}
                     >
-                      Canlı Fiyatı Gör ↗
+                      {ticketUrl ? `${formatTry(livePrice.price)} Bileti Gör ↗` : 'Canlı Fiyatı Gör ↗'}
                     </a>
                     <button
                       type="button"
