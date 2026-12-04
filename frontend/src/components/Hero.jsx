@@ -132,22 +132,28 @@ const formatTry = (amount) =>
     maximumFractionDigits: 0,
   }).format(amount);
 
-const OFFICIAL_CAMPAIGNS = [
+// Bilinen havayolu kodları; listede olmayan kod kartta olduğu gibi gösterilir.
+const AIRLINES = {
+  PC: { name: 'Pegasus', code: 'PC', color: '#b4741e' },
+  TK: { name: 'Türk Hava Yolları', code: 'TK', color: '#9c2c2c' },
+  VF: { name: 'AJet', code: 'VF', color: '#25527a' },
+  XQ: { name: 'SunExpress', code: 'XQ', color: '#2d5c48' },
+};
+
+const FLIGHT_ROUTES = [
   {
     id: 'pegasus-roma',
     category: 'international',
     airline: 'Pegasus',
     airlineCode: 'PC',
     airlineColor: '#b4741e',
-    badge: 'Resmi Kampanyalar',
     originCode: 'SAW',
     originEn: 'Istanbul',
     destCode: 'FCO',
     departOffset: 24,
     returnOffset: 28,
-    campaignUrl: 'https://www.flypgs.com/kampanyalar',
     description:
-      'Pegasus’un güncel yurt dışı uçuş fırsatlarını resmi kampanya sayfasından kontrol et veya Roma için anlık fiyatları karşılaştır.',
+      'Kolezyum, Vatikan ve trattoria’lar; kısa bir Avrupa kaçamağı için ideal.',
     destination: {
       type: 'city',
       isDistrict: false,
@@ -166,15 +172,13 @@ const OFFICIAL_CAMPAIGNS = [
     airline: 'Türk Hava Yolları',
     airlineCode: 'TK',
     airlineColor: '#9c2c2c',
-    badge: 'Resmi Kampanyalar',
     originCode: 'IST',
     originEn: 'Istanbul',
     destCode: 'CDG',
     departOffset: 32,
     returnOffset: 36,
-    campaignUrl: 'https://www.turkishairlines.com/tr-tr/ucak-bileti/kampanyalar/',
     description:
-      'Türk Hava Yolları’nın aktif Avrupa ve erken rezervasyon kampanyalarına doğrudan ulaş, Paris uçuşlarını canlı incele.',
+      'Müzeler, Seine kıyısı ve kafeler; her mevsim gidilecek bir klasik.',
     destination: {
       type: 'city',
       isDistrict: false,
@@ -193,15 +197,13 @@ const OFFICIAL_CAMPAIGNS = [
     airline: 'AJet',
     airlineCode: 'VF',
     airlineColor: '#25527a',
-    badge: 'Yurt İçi Fırsatlar',
     originCode: 'SAW',
     originEn: 'Istanbul',
     destCode: 'GZT',
     departOffset: 16,
     returnOffset: 19,
-    campaignUrl: 'https://ajet.com/tr/kampanyalar',
     description:
-      'AJet’in güncel yurt içi indirim duyurularını takip et, hafta sonu gastronomi rotası için Gaziantep seferlerini anlık ara.',
+      'Baklava, beyran ve katmer; kısa bir gastronomi kaçamağı.',
     destination: {
       type: 'city',
       isDistrict: false,
@@ -221,15 +223,13 @@ const OFFICIAL_CAMPAIGNS = [
     airline: 'SunExpress',
     airlineCode: 'XQ',
     airlineColor: '#2d5c48',
-    badge: 'Sezonluk Fırsatlar',
     originCode: 'ADB',
     originEn: 'Izmir',
     destCode: 'ZRH',
     departOffset: 38,
     returnOffset: 42,
-    campaignUrl: 'https://www.sunexpress.com/tr-tr/firsatlar/',
     description:
-      'SunExpress’in Avrupa direkt uçuş fırsatlarını resmi sayfasından incele veya Zürih rotası için canlı bilet fiyatlarına bak.',
+      'Göl kıyısı, eski şehir ve Alplere açılan kapı.',
     destination: {
       type: 'city',
       isDistrict: false,
@@ -314,8 +314,8 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
   const [dealFilter, setDealFilter] = useState('all');
 
   const visibleDeals = useMemo(() => {
-    if (dealFilter === 'all') return OFFICIAL_CAMPAIGNS;
-    return OFFICIAL_CAMPAIGNS.filter((d) => d.category === dealFilter);
+    if (dealFilter === 'all') return FLIGHT_ROUTES;
+    return FLIGHT_ROUTES.filter((d) => d.category === dealFilter);
   }, [dealFilter]);
 
   // Kart id'si -> { status: 'ok' | 'none', price, airline, departureAt, bookingUrl }
@@ -324,7 +324,7 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
 
   useEffect(() => {
     let cancelled = false;
-    OFFICIAL_CAMPAIGNS.forEach((deal) => {
+    FLIGHT_ROUTES.forEach((deal) => {
       api
         .get('/flights/cheapest', {
           params: {
@@ -422,22 +422,19 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
         </ScrollReveal>
       </section>
 
-      {/* 2. RESMİ HAVAYOLU KAMPANYA VİTRİNİ & CANLI UÇUŞ TAKİBİ */}
+      {/* 2. POPÜLER ROTALAR & GÜNCEL UÇUŞ FİYATLARI */}
       <section className="berry-chapter">
         <ScrollReveal>
           <div className="berry-deals-header">
             <div className="berry-chapter-head" style={{ marginBottom: 0 }}>
-              <span className="berry-kicker">Resmi Kampanya & Uçuş Takibi</span>
-              <h2 className="berry-chapter-title">
-                Havayollarının resmi fırsat sayfaları tek yerde.
-              </h2>
+              <span className="berry-kicker">Uçuş Fiyatları</span>
+              <h2 className="berry-chapter-title">Popüler rotalarda en uygun biletler.</h2>
               <p className="berry-chapter-copy">
-                Güncel indirim duyurularına doğrudan havayollarının kendi kampanya sayfalarından
-                ulaş, popüler rotalar için anlık bilet fiyatlarını tek tıkla kontrol et.
+                Gidiş-dönüş en düşük fiyatı gör, tek tıkla bilete git.
               </p>
             </div>
 
-            <div className="berry-segmented" role="tablist" aria-label="Kampanya filtresi">
+            <div className="berry-segmented" role="tablist" aria-label="Rota filtresi">
               <button
                 type="button"
                 className={`berry-seg-btn ${dealFilter === 'all' ? 'active' : ''}`}
@@ -468,7 +465,16 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
               const retDate = getOffsetDate(deal.returnOffset);
               const livePrice = livePrices[deal.id];
               // Fiyatı bulunan uçuşun Aviasales'teki arama sayfası (o bilet işaretli açılır)
-              const ticketUrl = livePrice?.status === 'ok' ? livePrice.bookingUrl : '';
+              const hasLive = livePrice?.status === 'ok';
+              const ticketUrl = hasLive ? livePrice.bookingUrl : '';
+              // Fiyat bulunduysa kartta o biletin havayolu ve tarihleri gösterilir
+              const airline = (hasLive && AIRLINES[livePrice.airline]) || {
+                name: hasLive && livePrice.airline ? livePrice.airline : deal.airline,
+                code: hasLive && livePrice.airline ? livePrice.airline : deal.airlineCode,
+                color: hasLive ? 'var(--text-muted)' : deal.airlineColor,
+              };
+              const shownDep = hasLive && livePrice.departureAt ? livePrice.departureAt.slice(0, 10) : depDate;
+              const shownRet = hasLive && livePrice.returnAt ? livePrice.returnAt.slice(0, 10) : retDate;
               const liveFlightUrl =
                 `https://www.google.com/travel/flights?hl=tr&curr=TRY&q=` +
                 encodeURIComponent(
@@ -485,13 +491,15 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
                     <span className="berry-deal-airline">
                       <span
                         className="berry-airline-dot"
-                        style={{ backgroundColor: deal.airlineColor }}
+                        style={{ backgroundColor: airline.color }}
                       >
-                        {deal.airlineCode}
+                        {airline.code}
                       </span>
-                      {deal.airline}
+                      {airline.name}
                     </span>
-                    <span className="berry-deal-badge">{deal.badge}</span>
+                    <span className="berry-deal-badge">
+                      {deal.category === 'domestic' ? 'Yurt İçi' : 'Yurt Dışı'}
+                    </span>
                   </div>
 
                   <div className="berry-deal-route-row">
@@ -503,15 +511,15 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
                       </div>
                       <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                         {deal.destination.cityName}, {deal.destination.countryName} ·{' '}
-                        {formatTrShortDate(depDate)} – {formatTrShortDate(retDate)}
+                        {formatTrShortDate(shownDep)} – {formatTrShortDate(shownRet)}
                       </span>
                     </div>
 
                     <div className="berry-deal-price-wrap">
-                      {livePrice?.status === 'ok' ? (
+                      {hasLive ? (
                         <>
                           <span style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                            gidiş-dönüş, en düşük
+                            gidiş-dönüş
                           </span>
                           <a
                             className="berry-deal-new-price"
@@ -524,23 +532,13 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
                             {formatTry(livePrice.price)}
                           </a>
                           <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                            {[
-                              livePrice.airline,
-                              livePrice.departureAt && formatTrShortDate(livePrice.departureAt.slice(0, 10)),
-                            ]
-                              .filter(Boolean)
-                              .join(' · ')}
+                            {livePrice.transfers > 0 ? `${livePrice.transfers} aktarma` : 'aktarmasız'}
                           </span>
                         </>
                       ) : (
-                        <>
-                          <span style={{ fontSize: '0.74rem', color: 'var(--moss)', fontWeight: 700 }}>
-                            {livePrice ? 'Canlı Tarife' : 'Fiyat aranıyor…'}
-                          </span>
-                          <span style={{ display: 'block', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                            Google Flights
-                          </span>
-                        </>
+                        <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                          {livePrice ? 'Fiyat bulunamadı' : 'Fiyat aranıyor…'}
+                        </span>
                       )}
                     </div>
                   </div>
@@ -549,22 +547,13 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
 
                   <div className="berry-deal-actions">
                     <a
-                      href={deal.campaignUrl}
+                      href={ticketUrl || liveFlightUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="btn"
                       style={{ textDecoration: 'none', padding: '0.58rem 1.2rem', fontSize: '0.84rem' }}
                     >
-                      Resmi Kampanyalar ↗
-                    </a>
-                    <a
-                      href={ticketUrl || liveFlightUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn btn-outline"
-                      style={{ textDecoration: 'none', padding: '0.58rem 1.15rem', fontSize: '0.84rem' }}
-                    >
-                      {ticketUrl ? `${formatTry(livePrice.price)} Bileti Gör ↗` : 'Canlı Fiyatı Gör ↗'}
+                      {ticketUrl ? 'Bileti Gör ↗' : 'Fiyatlara Bak ↗'}
                     </a>
                     <button
                       type="button"
@@ -581,10 +570,8 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
           </div>
 
           <p className="berry-deals-footnote">
-            * Fiyatlar Aviasales kullanıcılarının son 48 saatteki aramalarından gelen, o aydaki en
-            düşük gidiş-dönüş fiyatıdır; havayolu farklı olabilir ve anlık rezervasyon fiyatı
-            değildir. Bağlantılar havayollarının resmi kampanya sayfalarına ve canlı Google
-            Flights aramalarına yönlendirir.
+            * Fiyatlar Aviasales’te son 48 saatte bulunan en düşük fiyatlardır; anlık fiyat
+            değişebilir.
           </p>
         </ScrollReveal>
       </section>
