@@ -1,44 +1,388 @@
 <!DOCTYPE html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${baslik}">Seyahat Günlüğü</title>
-    <style>
-        body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 2rem; }
-        .container { max-width: 900px; margin: 0 auto; }
-        .hero { background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid #334155; padding: 2rem; border-radius: 16px; margin-bottom: 2rem; }
-        .stats { display: flex; gap: 1rem; margin: 1.5rem 0; }
-        .stat-box { background: #1e293b; padding: 1rem 1.5rem; border-radius: 12px; border: 1px solid #334155; }
-        .btn { display: inline-block; background: #38bdf8; color: #0f172a; padding: 0.7rem 1.4rem; border-radius: 8px; text-decoration: none; font-weight: 600; }
-        .card { background: #1e293b; border: 1px solid #334155; padding: 1.2rem; border-radius: 12px; margin-bottom: 1rem; }
-        .meta { color: #94a3b8; font-size: 0.9rem; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NomadAtlas — Sunucu Tarafı Keşif Vitrini (SSR)</title>
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #ff5b24;
+      --shadow: 0 12px 32px -16px rgba(15, 23, 42, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(ellipse 75% 40% at 10% -5%, rgba(255, 91, 36, 0.08), transparent),
+        radial-gradient(ellipse 65% 40% at 90% 0%, rgba(14, 165, 233, 0.09), transparent);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #fb923c);
+      color: #ffffff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(255, 91, 36, 0.28);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .pill-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: linear-gradient(135deg, var(--accent), #f97316);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(255, 91, 36, 0.28);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text-primary);
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-elevated);
+      box-shadow: none;
+    }
+
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.25rem 1.5rem 3.5rem;
+      flex: 1;
+    }
+
+    .hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.4rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      margin: 0.75rem 0 0.65rem;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      max-width: 560px;
+      font-size: 0.98rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(145px, 1fr));
+      gap: 0.85rem;
+      min-width: 300px;
+    }
+
+    .stat-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1rem 1.2rem;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-top: 0.15rem;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-head h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .journal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .journal-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -18px rgba(15, 23, 42, 0.16);
+    }
+
+    .journal-img {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      background: var(--bg-elevated);
+    }
+
+    .journal-body {
+      padding: 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .meta strong {
+      color: var(--text-primary);
+    }
+
+    .author-chip {
+      background: #fff7ed;
+      color: var(--accent);
+      border: 1px solid #fed7aa;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.74rem;
+    }
+
+    .journal-body h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .journal-notes {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .empty-card {
+      background: var(--bg-surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: 20px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: #f1f5f9;
+      padding: 1.5rem;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-    <div class="hero">
-        <h1 th:text="${baslik}">Seyahat Günlüğü</h1>
-        <p>Bu sayfa Spring Boot + Thymeleaf ile sunucu tarafında (SSR) oluşturulmuştur.</p>
-        <div class="stats">
-            <div class="stat-box"><strong>Kayıtlı Gezgin:</strong> <span th:text="${totalUsers}">0</span></div>
-            <div class="stat-box"><strong>Paylaşılan Günlük:</strong> <span th:text="${totalJournals}">0</span></div>
+  <header>
+    <nav class="nav">
+      <a href="/" class="brand">
+        <span class="brand-mark">N</span>
+        <span class="brand-title">NomadAtlas</span>
+      </a>
+      <div class="nav-actions">
+        <span class="pill-badge">Thymeleaf SSR</span>
+        <a href="/api/journals/public" class="btn btn-outline">JSON API</a>
+        <a href="http://localhost:5173" class="btn">React Uygulamasını Aç ↗</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <span class="pill-badge">✦ Spring Boot 3 • Sunucu Tarafı Render</span>
+        <h1 th:text="${baslik}">NomadAtlas — Keşif & Seyahat Günlüğü</h1>
+        <p>
+          MySQL veritabanından canlı olarak çekilen herkese açık seyahat günlükleri ve topluluk
+          istatistikleri. Harita, hava durumu ve rota planlama için React arayüzüne geçebilirsin.
+        </p>
+      </div>
+
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">Kayıtlı Gezgin</div>
+          <div class="stat-value" th:text="${totalUsers}">0</div>
         </div>
-        <a href="http://localhost:5173" class="btn">React Uygulamasına Git →</a>
+        <div class="stat-box">
+          <div class="stat-label">Toplam Günlük</div>
+          <div class="stat-value" th:text="${totalJournals}">0</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>Herkese Açık Seyahat Günlükleri</h2>
+      <span style="font-size: 0.86rem; color: var(--text-muted);">
+        MySQL üzerinden anlık render edildi
+      </span>
     </div>
 
-    <h2>Son Paylaşılan Seyahat Günlükleri</h2>
-    <div th:if="${#lists.isEmpty(journals)}" class="card">
-        Henüz paylaşılan bir günlük yok. React arayüzünden ilk günlüğünü ekleyebilirsin!
+    <div th:if="${#lists.isEmpty(journals)}" class="empty-card">
+      <p style="margin-bottom: 1rem;">Henüz herkese açık bir seyahat günlüğü paylaşılmamış.</p>
+      <a href="http://localhost:5173" class="btn">İlk Günlüğü Paylaş →</a>
     </div>
-    <div th:each="j : ${journals}" class="card">
-        <h3 th:text="${j.title}">Başlık</h3>
-        <p class="meta">
-            <span th:text="${j.countryName}">Ülke</span> / <span th:text="${j.city}">Şehir</span> —
-            <span th:text="${j.visitDate}">Tarih</span>
-        </p>
-        <p th:text="${j.notes}">Notlar</p>
+
+    <div th:if="${!#lists.isEmpty(journals)}" class="grid">
+      <article class="journal-card" th:each="j : ${journals}">
+        <img
+          th:if="${j.photoUrl != null and !#strings.isEmpty(j.photoUrl)}"
+          th:src="${j.photoUrl}"
+          th:alt="${j.title}"
+          class="journal-img"
+        />
+        <div class="journal-body">
+          <div class="meta">
+            <strong>
+              📍 <span th:text="${j.city}">Şehir</span>,
+              <span th:text="${j.countryName}">Ülke</span>
+            </strong>
+            <span th:if="${j.visitDate != null}">
+              • <span th:text="${j.visitDate}">2026-01-01</span>
+            </span>
+            <span class="author-chip" th:if="${j.user != null}">
+              @<span th:text="${j.user.username}">gezgin</span>
+            </span>
+          </div>
+
+          <h3 th:text="${j.title}">Günlük Başlığı</h3>
+          <p class="journal-notes" th:text="${j.notes}">Gezi notları...</p>
+        </div>
+      </article>
     </div>
-</div>
+  </main>
+
+  <footer>
+    NomadAtlas • Spring Boot + Thymeleaf SSR + React + MySQL
+  </footer>
 </body>
 </html>

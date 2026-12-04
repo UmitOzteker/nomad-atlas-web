@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Auth from './components/Auth';
 import CountryGuide from './components/CountryGuide';
 import Journals from './components/Journals';
@@ -14,17 +14,54 @@ export default function App() {
   });
   const [activeTab, setActiveTab] = useState('countries');
   const [selectedDestination, setSelectedDestination] = useState(null);
+  const [prefillLocation, setPrefillLocation] = useState(null);
+
+  // Tarayıcı Geri / İleri tuşlarıyla sekmeler ve şehir detayları arası geçiş
+  useEffect(() => {
+    const onPopState = (event) => {
+      const state = event.state;
+      if (state) {
+        setActiveTab(state.tab || 'countries');
+        setSelectedDestination(state.destination || null);
+      } else {
+        setActiveTab('countries');
+        setSelectedDestination(null);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const pushHistoryState = (tab, destination) => {
+    try {
+      const slug = destination
+        ? `?kesfet=${encodeURIComponent(destination.cityName || destination.countryName)}`
+        : tab === 'countries'
+        ? '/'
+        : `?sekme=${tab}`;
+      window.history.pushState({ tab, destination }, '', slug);
+    } catch {
+      // History API kısıtlıysa sessizce devam et
+    }
+  };
+
+  const handleSelectDestination = (dest) => {
+    setSelectedDestination(dest);
+    pushHistoryState('countries', dest);
+  };
 
   const handleLoginSuccess = (userData) => {
     setUser(userData);
     localStorage.setItem('user', JSON.stringify(userData));
     setActiveTab('journals');
+    pushHistoryState('journals', null);
   };
 
   const handleLogout = () => {
     setUser(null);
     localStorage.removeItem('user');
     setActiveTab('auth');
+    pushHistoryState('auth', null);
   };
 
   const navigateTo = (tab) => {
@@ -32,6 +69,14 @@ export default function App() {
     if (tab === 'countries') {
       setSelectedDestination(null);
     }
+    pushHistoryState(tab, null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleQuickAction = (targetTab, locationData) => {
+    setPrefillLocation(locationData);
+    setActiveTab(targetTab);
+    pushHistoryState(targetTab, null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -41,8 +86,8 @@ export default function App() {
         <nav className="thatch-nav">
           <div className="thatch-left">
             <div className="thatch-brand" onClick={() => navigateTo('countries')}>
-              <div className="thatch-brand-mark">S</div>
-              <span className="thatch-brand-title">Seyahat Günlüğü</span>
+              <div className="thatch-brand-mark">N</div>
+              <span className="thatch-brand-title">NomadAtlas</span>
             </div>
 
             <div className="thatch-links">
@@ -109,7 +154,7 @@ export default function App() {
           <Hero
             user={user}
             onNavigate={navigateTo}
-            onQuickCountry={(dest) => setSelectedDestination(dest)}
+            onQuickCountry={(dest) => handleSelectDestination(dest)}
           />
         )}
 
@@ -118,13 +163,26 @@ export default function App() {
             <CountryGuide
               user={user}
               selectedDestination={selectedDestination}
-              onSelectDestination={setSelectedDestination}
+              onSelectDestination={handleSelectDestination}
               onNavigate={navigateTo}
+              onQuickAction={handleQuickAction}
             />
           )}
           {activeTab === 'auth' && <Auth onLoginSuccess={handleLoginSuccess} />}
-          {activeTab === 'journals' && <Journals user={user} />}
-          {activeTab === 'plans' && <Plans user={user} />}
+          {activeTab === 'journals' && (
+            <Journals
+              user={user}
+              prefillLocation={prefillLocation}
+              onClearPrefill={() => setPrefillLocation(null)}
+            />
+          )}
+          {activeTab === 'plans' && (
+            <Plans
+              user={user}
+              prefillLocation={prefillLocation}
+              onClearPrefill={() => setPrefillLocation(null)}
+            />
+          )}
         </div>
 
         {activeTab !== 'auth' && <CtaBanner user={user} onNavigate={navigateTo} />}

@@ -20,7 +20,7 @@ public class HomeController {
     @GetMapping("/")
     public String home(Model model) {
         var publicJournals = journalRepository.findByIsPublicTrue();
-        model.addAttribute("baslik", "Seyahat Günlüğü ve Ülke Rehberi");
+        model.addAttribute("baslik", "NomadAtlas — Topluluk Gezi Vitrini");
         model.addAttribute("totalUsers", userRepository.count());
         model.addAttribute("totalJournals", publicJournals.size());
         model.addAttribute("journals", publicJournals);
