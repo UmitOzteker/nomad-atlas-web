@@ -2266,3 +2266,511 @@ select:focus {
     border-radius: 34px;
   }
 }
+/* ======================== BERRY GÜNLÜKLER & PLANLAR ======================== */
+.berry-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.berry-page-title {
+  font-family: 'Literata', Georgia, serif;
+  font-size: clamp(2rem, 3.8vw, 2.85rem);
+  font-weight: 500;
+  line-height: 1.12;
+  color: var(--text-primary);
+  margin-bottom: 0.45rem;
+}
+
+.berry-page-sub {
+  font-size: 0.96rem;
+  color: var(--text-secondary);
+  max-width: 560px;
+}
+
+.berry-head-metrics {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.berry-metric-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 1rem;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-edge);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.berry-metric-pill strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* Sekme + Arama Üst Kontrol Bandı */
+.berry-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.75rem;
+}
+
+.berry-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.berry-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.48rem 1.1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.berry-seg-btn.active {
+  background: var(--accent-primary);
+  color: var(--bg-canvas);
+}
+
+.berry-search-pill {
+  flex: 1;
+  min-width: 220px;
+  max-width: 380px;
+  margin-bottom: 0;
+}
+
+/* Hata & Bilgi Cam Bildirimi */
+.berry-alert {
+  padding: 0.9rem 1.35rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--danger) 12%, var(--glass-bg));
+  border: 1px solid color-mix(in srgb, var(--danger) 32%, transparent);
+  color: var(--danger);
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin-bottom: 1.35rem;
+}
+
+/* Günlük Yazma Cam Stüdyosu */
+.berry-composer {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(26px) saturate(145%);
+  -webkit-backdrop-filter: blur(26px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  border-radius: 44px;
+  padding: 2rem 2.15rem;
+  margin-bottom: 2.25rem;
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+.berry-composer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.berry-composer-preview {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 30px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-edge);
+}
+
+.berry-composer-preview img {
+  width: 150px;
+  height: 105px;
+  object-fit: cover;
+  border-radius: 44px 18px 44px 18px;
+}
+
+.berry-composer-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.65rem;
+}
+
+/* Organik Günlük Akışı */
+.berry-journal-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.berry-journal-entry {
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 48px 88px 48px 48px;
+  padding: 1.2rem;
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.berry-journal-entry:nth-child(even) {
+  border-radius: 88px 48px 48px 48px;
+}
+
+.berry-journal-entry:hover {
+  border-color: var(--border-strong);
+}
+
+.berry-journal-layout {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 1.65rem;
+  align-items: start;
+}
+
+.berry-journal-layout.no-photo {
+  grid-template-columns: 1fr;
+}
+
+.berry-journal-photo-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 38px 74px 38px 74px;
+  aspect-ratio: 4 / 3;
+  background: var(--bg-elevated);
+}
+
+.berry-journal-entry:nth-child(even) .berry-journal-photo-wrap {
+  border-radius: 74px 38px 74px 38px;
+}
+
+.berry-journal-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.berry-journal-entry:hover .berry-journal-photo-wrap img {
+  transform: scale(1.04);
+}
+
+.berry-journal-content {
+  padding: 0.65rem 0.85rem 0.5rem 0.35rem;
+}
+
+.berry-journal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Plan Oluşturma Cam Kapsülü */
+.berry-plan-capsule {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 0.5rem 0.55rem 0.5rem 0.9rem;
+  margin-bottom: 2.25rem;
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+.berry-plan-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0.85rem;
+}
+
+.berry-plan-field input {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0.18rem 0;
+  margin-bottom: 0;
+  border-radius: 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.berry-plan-field input:focus {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Organik Plan Kartları */
+.berry-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  gap: 1.65rem;
+  align-items: start;
+}
+
+.berry-plan-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 46px 76px 46px 46px;
+  padding: 1.85rem 1.9rem;
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+  transition: transform 0.3s ease, border-color 0.25s ease;
+}
+
+.berry-plan-card:nth-child(even) {
+  border-radius: 76px 46px 46px 46px;
+}
+
+.berry-plan-card:hover {
+  border-color: var(--border-strong);
+}
+
+.berry-plan-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.berry-plan-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+
+.berry-countdown-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.72rem;
+  border-radius: 999px;
+  background: var(--bg-mist);
+  color: var(--accent-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.berry-progress-wrap {
+  margin-bottom: 1.25rem;
+}
+
+.berry-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 0.4rem;
+}
+
+.berry-progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-elevated) 85%, transparent);
+  overflow: hidden;
+}
+
+.berry-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--moss), var(--accent-primary));
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Yapılacaklar Hapları */
+.berry-todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.berry-todo-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.62rem 0.75rem 0.62rem 0.85rem;
+  border-radius: 999px;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-edge);
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.berry-todo-pill.done {
+  opacity: 0.66;
+}
+
+.berry-todo-toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.berry-todo-pill.done .berry-todo-toggle span:last-child {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.berry-check-circle {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1.8px solid var(--moss);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--bg-canvas);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.berry-todo-pill.done .berry-check-circle {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+.berry-todo-del {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.berry-todo-del:hover {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+.berry-todo-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.berry-suggest-chip {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-style 0.18s ease;
+}
+
+.berry-suggest-chip:hover {
+  background: var(--bg-mist);
+  border-style: solid;
+  color: var(--text-primary);
+}
+
+.berry-todo-add-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.berry-empty-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  border: 1px dashed var(--border-strong);
+  border-radius: 48px;
+  padding: 3rem 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+@media (max-width: 860px) {
+  .berry-journal-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .berry-plans-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .berry-plan-capsule {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 34px;
+    padding: 0.85rem;
+  }
+
+  .berry-composer-preview {
+    grid-template-columns: 1fr;
+  }
+}

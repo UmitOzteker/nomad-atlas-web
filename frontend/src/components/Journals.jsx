@@ -1,118 +1,105 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
-import api from "../api";
-import LocationModal from "./LocationModal";
-import {
-  loadLocationLib,
-  getCountryCitiesOnly,
-} from "../utils/destinationService";
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import api from '../api';
+import LocationModal from './LocationModal';
+import { loadLocationLib, getCountryCitiesOnly } from '../utils/destinationService';
 
 const getTurkishCountryName = (isoCode, fallback) => {
   try {
-    const dn = new Intl.DisplayNames(["tr"], { type: "region" });
+    const dn = new Intl.DisplayNames(['tr'], { type: 'region' });
     return dn.of(isoCode) || fallback;
   } catch {
     return fallback;
   }
 };
 
-export default function Journals({ user, prefillLocation, onClearPrefill }) {
-  const [journals, setJournals] = useState([]);
-  const [viewMode, setViewMode] = useState("all"); // 'all' | 'mine'
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [prefillNotice, setPrefillNotice] = useState("");
+const EMPTY_FORM = {
+  title: '',
+  countryName: '',
+  city: '',
+  visitDate: '',
+  photoUrl: '',
+  notes: '',
+  isPublic: true,
+};
 
-  // Form state'leri
+export default function Journals({ user, prefillLocation, onClearPrefill }) {
+  const [viewMode, setViewMode] = useState('public');
+  const [journals, setJournals] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Yazma / Düzenleme stüdyosu
+  const [composerOpen, setComposerOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [title, setTitle] = useState("");
-  const [countryName, setCountryName] = useState("");
-  const [countryCode, setCountryCode] = useState("");
-  const [city, setCity] = useState("");
-  const [visitDate, setVisitDate] = useState(() =>
-    new Date().toISOString().slice(0, 10),
-  );
-  const [photoUrl, setPhotoUrl] = useState("");
-  const [notes, setNotes] = useState("");
-  const [isPublic, setIsPublic] = useState(true);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [countryCode, setCountryCode] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // Konum modalı (lazy-load)
+  // Konum modalı
   const [modalType, setModalType] = useState(null);
   const [countryItems, setCountryItems] = useState([]);
   const [cityItems, setCityItems] = useState([]);
 
-  // Yorum state'leri
+  // Yorumlar
   const [openCommentsId, setOpenCommentsId] = useState(null);
-  const [commentsMap, setCommentsMap] = useState({});
+  const [commentsByJournal, setCommentsByJournal] = useState({});
   const [commentInputs, setCommentInputs] = useState({});
+  const [commentSavingId, setCommentSavingId] = useState(null);
 
   const fetchJournals = useCallback(async () => {
     setLoading(true);
-    setError("");
+    setError('');
     try {
-      const requests = [api.get("/journals/public")];
-      if (user?.id) {
-        requests.push(api.get(`/journals/user/${user.id}`));
-      }
-      const results = await Promise.allSettled(requests);
-      const merged = new Map();
-
-      results.forEach((res) => {
-        if (res.status === "fulfilled" && Array.isArray(res.value?.data)) {
-          res.value.data.forEach((item) => {
-            if (item?.id != null) merged.set(item.id, item);
-          });
-        }
-      });
-
-      const sorted = Array.from(merged.values()).sort(
-        (a, b) => (b.id || 0) - (a.id || 0),
-      );
-      setJournals(sorted);
+      const endpoint =
+        viewMode === 'mine' && user?.id ? `/journals/user/${user.id}` : '/journals/public';
+      const res = await api.get(endpoint);
+      const list = Array.isArray(res.data) ? res.data : [];
+      list.sort((a, b) => (b.id || 0) - (a.id || 0));
+      setJournals(list);
     } catch {
-      setError("Günlükler yüklenirken bir hata oluştu.");
+      setError('Günlükler yüklenemedi. Backend bağlantısını kontrol et.');
     } finally {
       setLoading(false);
     }
-  }, [user?.id]);
+  }, [viewMode, user?.id]);
 
   useEffect(() => {
     fetchJournals();
   }, [fetchJournals]);
 
-  // Şehir/ülke detay sayfasından gelen konumu forma otomatik doldur
+  // Şehir detayından "Günlük Yaz" ile gelindiyse formu otomatik doldurup aç
   useEffect(() => {
     if (!prefillLocation) return;
-    const nextCountry = prefillLocation.countryName || "";
-    const nextCity = prefillLocation.city || "";
-    const nextCode = prefillLocation.countryCode || "";
-
     setEditingId(null);
-    setCountryName(nextCountry);
-    setCountryCode(nextCode);
-    setCity(nextCity);
-    setTitle((prev) =>
-      prev.trim() ? prev : `${nextCity || nextCountry} Gezi Notlarım`,
-    );
-    setPrefillNotice(
-      `${[nextCity, nextCountry].filter(Boolean).join(", ")} konumu rehberden otomatik aktarıldı.`,
-    );
-
-    if (onClearPrefill) onClearPrefill();
-  }, [prefillLocation, onClearPrefill]);
+    setForm((prev) => ({
+      ...EMPTY_FORM,
+      ...prev,
+      countryName: prefillLocation.countryName || '',
+      city: prefillLocation.city || '',
+      title: prefillLocation.city
+        ? `${prefillLocation.city} Gezi Notlarım`
+        : prefillLocation.countryName
+        ? `${prefillLocation.countryName} Yolculuğum`
+        : '',
+    }));
+    setCountryCode(prefillLocation.countryCode || '');
+    if (user?.id) setComposerOpen(true);
+    onClearPrefill?.();
+  }, [prefillLocation, onClearPrefill, user?.id]);
 
   const openCountryModal = async () => {
-    setModalType("country");
+    setModalType('country');
     if (countryItems.length > 0) return;
-
     const { Country } = await loadLocationLib();
     const list = Country.getAllCountries()
       .map((c) => ({
         id: c.isoCode,
         label: getTurkishCountryName(c.isoCode, c.name),
+        altLabel: c.name,
         code: c.isoCode,
       }))
-      .sort((a, b) => a.label.localeCompare(b.label, "tr-TR"));
+      .sort((a, b) => a.label.localeCompare(b.label, 'tr-TR'));
     setCountryItems(list);
   };
 
@@ -121,622 +108,539 @@ export default function Journals({ user, prefillLocation, onClearPrefill }) {
       openCountryModal();
       return;
     }
-    setModalType("city");
+    setModalType('city');
     const cities = await getCountryCitiesOnly(countryCode);
     setCityItems(cities);
   };
 
-  const resetForm = () => {
-    setEditingId(null);
-    setTitle("");
-    setCountryName("");
-    setCountryCode("");
-    setCity("");
-    setVisitDate(new Date().toISOString().slice(0, 10));
-    setPhotoUrl("");
-    setNotes("");
-    setIsPublic(true);
-    setPrefillNotice("");
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!user?.id) {
-      setError("Günlük eklemek için giriş yapmalısın.");
-      return;
-    }
-    setSaving(true);
-    setError("");
-    const payload = {
-      title: title.trim(),
-      countryName: countryName.trim(),
-      city: city.trim(),
-      visitDate,
-      photoUrl: photoUrl.trim(),
-      notes: notes.trim(),
-      isPublic,
-    };
+    if (!user?.id) return;
 
+    setSaving(true);
+    setError('');
     try {
+      const payload = {
+        title: form.title.trim(),
+        countryName: form.countryName.trim(),
+        city: form.city.trim(),
+        visitDate: form.visitDate || null,
+        photoUrl: form.photoUrl.trim(),
+        notes: form.notes.trim(),
+        isPublic: form.isPublic,
+      };
+
       if (editingId) {
         await api.put(`/journals/${editingId}`, payload);
       } else {
         await api.post(`/journals?userId=${user.id}`, payload);
       }
-      resetForm();
+
+      setForm(EMPTY_FORM);
+      setCountryCode('');
+      setEditingId(null);
+      setComposerOpen(false);
       await fetchJournals();
     } catch {
-      setError("Günlük kaydedilemedi. Tüm alanları kontrol et.");
+      setError('Günlük kaydedilemedi. Alanları ve sunucu bağlantısını kontrol et.');
     } finally {
       setSaving(false);
     }
   };
 
-  const handleEdit = (j) => {
-    setEditingId(j.id);
-    setTitle(j.title || "");
-    setCountryName(j.countryName || "");
-    setCountryCode("");
-    setCity(j.city || "");
-    setVisitDate(j.visitDate ? String(j.visitDate).slice(0, 10) : "");
-    setPhotoUrl(j.photoUrl || "");
-    setNotes(j.notes || "");
-    setIsPublic(j.isPublic ?? j.public ?? true);
-    setPrefillNotice("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const handleEdit = (journal) => {
+    setEditingId(journal.id);
+    setForm({
+      title: journal.title || '',
+      countryName: journal.countryName || '',
+      city: journal.city || '',
+      visitDate: journal.visitDate ? String(journal.visitDate).slice(0, 10) : '',
+      photoUrl: journal.photoUrl || '',
+      notes: journal.notes || '',
+      isPublic: journal.isPublic ?? journal.public ?? true,
+    });
+    setComposerOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleDelete = async (id) => {
+    setError('');
     try {
       await api.delete(`/journals/${id}`);
-      await fetchJournals();
+      setJournals((prev) => prev.filter((j) => j.id !== id));
     } catch {
-      setError("Günlük silinemedi.");
+      setError('Günlük silinemedi.');
     }
   };
 
-  const fetchComments = async (journalId) => {
+  const loadComments = async (journalId) => {
     try {
       const res = await api.get(`/comments/journal/${journalId}`);
-      setCommentsMap((prev) => ({
+      setCommentsByJournal((prev) => ({
         ...prev,
         [journalId]: Array.isArray(res.data) ? res.data : [],
       }));
     } catch {
-      setError("Yorumlar yüklenemedi.");
+      setCommentsByJournal((prev) => ({
+        ...prev,
+        [journalId]: prev[journalId] || [],
+      }));
     }
   };
 
-  const toggleComments = (journalId) => {
+  const toggleComments = async (journalId) => {
     if (openCommentsId === journalId) {
       setOpenCommentsId(null);
-    } else {
-      setOpenCommentsId(journalId);
-      fetchComments(journalId);
+      return;
     }
+    setOpenCommentsId(journalId);
+    await loadComments(journalId);
   };
 
   const handleAddComment = async (e, journalId) => {
     e.preventDefault();
     if (!user?.id) return;
-    const text = (commentInputs[journalId] || "").trim();
+    const text = (commentInputs[journalId] || '').trim();
     if (!text) return;
 
+    setCommentSavingId(journalId);
+    setError('');
     try {
-      await api.post(`/comments?userId=${user.id}&journalId=${journalId}`, {
-        content: text,
-      });
-      setCommentInputs((prev) => ({ ...prev, [journalId]: "" }));
-      await fetchComments(journalId);
+      await api.post(`/comments?userId=${user.id}&journalId=${journalId}`, { content: text });
+      setCommentInputs((prev) => ({ ...prev, [journalId]: '' }));
+      await loadComments(journalId);
     } catch {
-      setError("Yorum eklenemedi.");
+      setError('Yorum gönderilemedi.');
+    } finally {
+      setCommentSavingId(null);
     }
   };
 
   const handleDeleteComment = async (journalId, commentId) => {
     try {
       await api.delete(`/comments/${commentId}`);
-      await fetchComments(journalId);
+      await loadComments(journalId);
     } catch {
-      setError("Yorum silinemedi.");
+      setError('Yorum silinemedi.');
     }
   };
 
-  // Giriş yapan kullanıcının Gezgin Pasaportu istatistikleri
-  const passportStats = useMemo(() => {
-    if (!user?.id) return null;
-    const mine = journals.filter((j) => j.user?.id === user.id);
-    const countries = new Set(
-      mine
-        .map((j) => (j.countryName || "").trim().toLocaleLowerCase("tr-TR"))
-        .filter(Boolean),
+  const filteredJournals = useMemo(() => {
+    const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
+    if (!q) return journals;
+    return journals.filter((j) =>
+      [j.title, j.city, j.countryName, j.notes, j.user?.username]
+        .filter(Boolean)
+        .some((val) => String(val).toLocaleLowerCase('tr-TR').includes(q))
     );
-    const cities = new Set(
-      mine
-        .map((j) => (j.city || "").trim().toLocaleLowerCase("tr-TR"))
-        .filter(Boolean),
-    );
-    return {
-      total: mine.length,
-      countries: countries.size,
-      cities: cities.size,
-    };
-  }, [journals, user?.id]);
+  }, [journals, searchQuery]);
 
-  const visibleJournals = useMemo(() => {
-    if (viewMode === "mine" && user?.id) {
-      return journals.filter((j) => j.user?.id === user.id);
-    }
-    return journals;
-  }, [journals, viewMode, user?.id]);
+  const uniqueCountryCount = useMemo(
+    () => new Set(journals.map((j) => j.countryName).filter(Boolean)).size,
+    [journals]
+  );
 
   return (
     <div>
-      {/* Gezgin Pasaportu İstatistikleri */}
-      {user && passportStats && (
-        <div className="stats-grid">
-          <div className="stat-card">
-            <div className="stat-label">Gezgin Pasaportu</div>
-            <div className="stat-value">@{user.username}</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-label">Gezilen Ülke</div>
-            <div className="stat-value">{passportStats.countries} Ülke</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-label">Keşfedilen Şehir</div>
-            <div className="stat-value">{passportStats.cities} Şehir</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-label">Paylaşılan Günlük</div>
-            <div className="stat-value">{passportStats.total} Not</div>
-          </div>
+      {/* EDİTORYAL BAŞLIK */}
+      <div className="berry-page-head">
+        <div>
+          <span className="berry-kicker">Gezgin Defteri</span>
+          <h1 className="berry-page-title">Seyahat Günlükleri</h1>
+          <p className="berry-page-sub">
+            Gittiğin şehirlerden fotoğraflı anılarını sakla, toplulukla paylaş ve diğer gezginlerin
+            rotalarına yorum bırak.
+          </p>
         </div>
-      )}
 
-      {/* Yeni Günlük / Düzenleme Formu */}
-      {user ? (
-        <div className="card">
+        <div className="berry-head-metrics">
+          <span className="berry-metric-pill">
+            <strong>{journals.length}</strong> günlük
+          </span>
+          <span className="berry-metric-pill">
+            <strong>{uniqueCountryCount}</strong> ülke
+          </span>
+          {user && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                if (composerOpen && editingId) {
+                  setEditingId(null);
+                  setForm(EMPTY_FORM);
+                }
+                setComposerOpen((prev) => !prev);
+              }}
+            >
+              {composerOpen ? 'Kapat ×' : '+ Yeni Günlük Yaz'}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {error && <div className="berry-alert">{error}</div>}
+
+      {/* AÇILIR-KAPANIR BERRY CAM YAZMA STÜDYOSU */}
+      {user && composerOpen && (
+        <form className="berry-composer" onSubmit={handleSubmit}>
           <div
             style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: "0.5rem",
-              marginBottom: "0.85rem",
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '0.75rem',
+              marginBottom: '1.25rem',
+              flexWrap: 'wrap',
             }}
           >
-            <h2>
-              {editingId ? "Günlüğü Düzenle" : "Yeni Seyahat Günlüğü Ekle"}
-            </h2>
+            <div>
+              <span className="berry-kicker" style={{ marginBottom: '0.15rem' }}>
+                {editingId ? 'Günlüğü Güncelle' : 'Yeni Anı'}
+              </span>
+              <h2 style={{ fontSize: '1.55rem' }}>
+                {editingId ? 'Notlarını düzenle' : 'Yolculuğunu kaleme al'}
+              </h2>
+            </div>
+
             {editingId && (
               <button
                 type="button"
                 className="btn btn-outline"
-                onClick={resetForm}
+                onClick={() => {
+                  setEditingId(null);
+                  setForm(EMPTY_FORM);
+                  setComposerOpen(false);
+                }}
               >
-                İptal Et
+                Düzenlemeyi İptal Et
               </button>
             )}
           </div>
 
-          {prefillNotice && (
-            <div
-              style={{
-                background: "#fff7ed",
-                border: "1px solid #fed7aa",
-                color: "#c2410c",
-                borderRadius: "12px",
-                padding: "0.65rem 0.95rem",
-                fontSize: "0.86rem",
-                fontWeight: 600,
-                marginBottom: "0.9rem",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <span>📍 {prefillNotice}</span>
-              <button
-                type="button"
-                onClick={() => setPrefillNotice("")}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "#c2410c",
-                  cursor: "pointer",
-                  fontWeight: 700,
-                }}
-              >
-                ✕
-              </button>
-            </div>
-          )}
+          <input
+            type="text"
+            placeholder="Başlık (örn. Zürih Gölü Kıyısında Bir Sabah)"
+            value={form.title}
+            onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
+            required
+          />
 
-          {error && (
-            <div
-              style={{
-                background: "#fef2f2",
-                border: "1px solid #fecaca",
-                color: "#b91c1c",
-                borderRadius: "12px",
-                padding: "0.65rem 0.95rem",
-                fontSize: "0.88rem",
-                marginBottom: "0.9rem",
-              }}
-            >
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit}>
+          <div className="berry-composer-grid">
             <input
               type="text"
-              placeholder="Başlık (örn: Roma'da 3 Unutulmaz Gün)"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Ülke seçin..."
+              value={form.countryName}
+              readOnly
+              onClick={openCountryModal}
+              style={{ cursor: 'pointer', marginBottom: 0 }}
               required
             />
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: "0.75rem",
-              }}
-            >
-              <input
-                type="text"
-                placeholder="Ülke seçin veya yazın..."
-                value={countryName}
-                onChange={(e) => {
-                  setCountryName(e.target.value);
-                  setCountryCode("");
-                }}
-                onClick={openCountryModal}
-                required
-              />
-              <input
-                type="text"
-                placeholder="Şehir seçin veya yazın..."
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                onClick={() => (countryCode ? openCityModal() : null)}
-                required
-              />
-            </div>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1.6fr",
-                gap: "0.75rem",
-              }}
-            >
-              <input
-                type="date"
-                value={visitDate}
-                onChange={(e) => setVisitDate(e.target.value)}
-                required
-              />
-              <input
-                type="url"
-                placeholder="Fotoğraf URL (isteğe bağlı, https://...)"
-                value={photoUrl}
-                onChange={(e) => setPhotoUrl(e.target.value)}
-              />
-            </div>
-
-            <textarea
-              rows="4"
-              placeholder="Gezi deneyimlerini, tavsiyelerini ve unutamadığın anları yaz..."
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+            <input
+              type="text"
+              placeholder={form.countryName ? `${form.countryName} şehri seçin...` : 'Şehir seçin...'}
+              value={form.city}
+              onChange={(e) => setForm((p) => ({ ...p, city: e.target.value }))}
+              onClick={() => countryCode && openCityModal()}
+              style={{ marginBottom: 0 }}
               required
             />
+            <input
+              type="date"
+              value={form.visitDate}
+              onChange={(e) => setForm((p) => ({ ...p, visitDate: e.target.value }))}
+              style={{ marginBottom: 0 }}
+            />
+          </div>
 
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-                gap: "0.75rem",
-              }}
-            >
-              <label
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.5rem",
-                  fontSize: "0.9rem",
-                  color: "var(--text-secondary)",
-                  cursor: "pointer",
-                }}
+          <input
+            type="url"
+            placeholder="Kapak fotoğrafı URL'si (isteğe bağlı — yapıştırınca önizleme açılır)"
+            value={form.photoUrl}
+            onChange={(e) => setForm((p) => ({ ...p, photoUrl: e.target.value }))}
+            style={{ marginTop: '0.85rem' }}
+          />
+
+          {form.photoUrl.trim() && (
+            <div className="berry-composer-preview">
+              <img src={form.photoUrl.trim()} alt="Kapak önizleme" />
+              <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                <strong style={{ color: 'var(--text-primary)', display: 'block', marginBottom: '0.2rem' }}>
+                  Kapak Önizlemesi
+                </strong>
+                Fotoğrafın günlük akışında organik çerçeveyle bu şekilde görünecek.
+              </div>
+            </div>
+          )}
+
+          <textarea
+            rows={4}
+            placeholder="Gördüğün yerler, denediğin yemekler, bir dahaki sefere unutmak istemediğin küçük ipuçları..."
+            value={form.notes}
+            onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
+            required
+          />
+
+          <div className="berry-composer-footer">
+            <div className="berry-segmented" role="group" aria-label="Görünürlük">
+              <button
+                type="button"
+                className={`berry-seg-btn ${form.isPublic ? 'active' : ''}`}
+                onClick={() => setForm((p) => ({ ...p, isPublic: true }))}
               >
-                <input
-                  type="checkbox"
-                  checked={isPublic}
-                  onChange={(e) => setIsPublic(e.target.checked)}
-                  style={{ width: "auto", marginBottom: 0 }}
-                />
-                Herkese açık olarak yayınla (şehir rehberinde ve SSR sayfasında
-                görünür)
-              </label>
-
-              <button type="submit" className="btn" disabled={saving}>
-                {saving
-                  ? "Kaydediliyor..."
-                  : editingId
-                    ? "Değişiklikleri Kaydet"
-                    : "Günlüğü Yayınla"}
+                Herkese Açık
+              </button>
+              <button
+                type="button"
+                className={`berry-seg-btn ${!form.isPublic ? 'active' : ''}`}
+                onClick={() => setForm((p) => ({ ...p, isPublic: false }))}
+              >
+                Sadece Bana Özel
               </button>
             </div>
-          </form>
-        </div>
-      ) : (
-        <div className="card">
-          <h3>Topluluk Seyahat Günlükleri</h3>
-          <p style={{ color: "var(--text-secondary)", fontSize: "0.92rem" }}>
-            Kendi gezi günlüklerini paylaşmak ve yorum yazmak için üst menüden
-            giriş yapabilirsin.
-          </p>
-        </div>
+
+            <button type="submit" className="btn" disabled={saving}>
+              {saving ? 'Kaydediliyor...' : editingId ? 'Değişiklikleri Kaydet' : 'Günlüğü Yayınla →'}
+            </button>
+          </div>
+        </form>
       )}
 
-      {/* Filtre Sekmeleri */}
-      {user && (
-        <div style={{ display: "flex", gap: "0.5rem", marginBottom: "1rem" }}>
+      {/* SEKMELER & CANLI ARAMA KAPSÜLÜ */}
+      <div className="berry-toolbar">
+        <div className="berry-segmented" role="tablist">
           <button
             type="button"
-            className={`btn ${viewMode === "all" ? "" : "btn-outline"}`}
-            onClick={() => setViewMode("all")}
+            className={`berry-seg-btn ${viewMode === 'public' ? 'active' : ''}`}
+            onClick={() => setViewMode('public')}
           >
-            Tüm Günlükler ({journals.length})
+            Topluluk Akışı
           </button>
-          <button
-            type="button"
-            className={`btn ${viewMode === "mine" ? "" : "btn-outline"}`}
-            onClick={() => setViewMode("mine")}
-          >
-            Benim Günlüklerim ({passportStats?.total || 0})
-          </button>
+          {user && (
+            <button
+              type="button"
+              className={`berry-seg-btn ${viewMode === 'mine' ? 'active' : ''}`}
+              onClick={() => setViewMode('mine')}
+            >
+              Benim Günlüklerim
+            </button>
+          )}
         </div>
-      )}
 
-      {/* Günlük Listesi */}
+        <input
+          type="search"
+          className="berry-search-pill"
+          placeholder="Şehir, ülke veya başlık ara..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
+
+      {/* GÜNLÜK AKIŞI */}
       {loading ? (
-        <div className="card">Günlükler yükleniyor...</div>
-      ) : visibleJournals.length === 0 ? (
-        <div className="card">
-          Henüz görüntülenecek bir seyahat günlüğü yok.
+        <div className="berry-journal-feed">
+          <div className="skeleton-box" style={{ height: '240px' }} />
+          <div className="skeleton-box" style={{ height: '240px' }} />
+        </div>
+      ) : filteredJournals.length === 0 ? (
+        <div className="berry-empty-glass">
+          <h3 style={{ fontSize: '1.45rem' }}>
+            {searchQuery
+              ? 'Aramana uygun günlük bulunamadı'
+              : viewMode === 'mine'
+              ? 'Henüz kendi günlüğünü eklemedin'
+              : 'Henüz paylaşılmış günlük yok'}
+          </h3>
+          <p style={{ color: 'var(--text-secondary)', maxWidth: '420px', fontSize: '0.92rem' }}>
+            {user
+              ? 'İlk gezi notunu ekleyerek hem kendi pasaportunu oluştur hem de diğer gezginlere ilham ver.'
+              : 'Kendi seyahat günlüklerini yazmak ve yorum yapmak için üst menüden giriş yapabilirsin.'}
+          </p>
+          {user && !composerOpen && (
+            <button
+              type="button"
+              className="btn"
+              style={{ marginTop: '0.5rem' }}
+              onClick={() => setComposerOpen(true)}
+            >
+              + İlk Günlüğü Yaz
+            </button>
+          )}
         </div>
       ) : (
-        visibleJournals.map((j) => {
-          const isOwner = user?.id && j.user?.id === user.id;
-          const pub = j.isPublic ?? j.public ?? true;
-          const comments = commentsMap[j.id] || [];
+        <div className="berry-journal-feed">
+          {filteredJournals.map((journal) => {
+            const isOwner = user?.id && journal.user?.id === user.id;
+            const isPublic = journal.isPublic ?? journal.public ?? true;
+            const commentsOpen = openCommentsId === journal.id;
+            const comments = commentsByJournal[journal.id] || [];
 
-          return (
-            <article key={j.id} className="card">
-              {j.photoUrl && (
-                <img
-                  src={j.photoUrl}
-                  alt={j.title}
-                  style={{
-                    width: "100%",
-                    maxHeight: "320px",
-                    objectFit: "cover",
-                    borderRadius: "12px",
-                    marginBottom: "1rem",
-                  }}
-                />
-              )}
+            return (
+              <article key={journal.id} className="berry-journal-entry">
+                <div className={`berry-journal-layout ${journal.photoUrl ? '' : 'no-photo'}`}>
+                  {journal.photoUrl && (
+                    <div className="berry-journal-photo-wrap">
+                      <img src={journal.photoUrl} alt={journal.title} loading="lazy" />
+                    </div>
+                  )}
 
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "flex-start",
-                  gap: "1rem",
-                  flexWrap: "wrap",
-                  marginBottom: "0.5rem",
-                }}
-              >
-                <div>
-                  <div
-                    style={{
-                      fontSize: "0.84rem",
-                      color: "var(--text-muted)",
-                      display: "flex",
-                      gap: "0.5rem",
-                      flexWrap: "wrap",
-                      marginBottom: "0.25rem",
-                    }}
-                  >
-                    <strong style={{ color: "var(--text-primary)" }}>
-                      📍 {[j.city, j.countryName].filter(Boolean).join(", ")}
-                    </strong>
-                    {j.visitDate && (
-                      <span>• {String(j.visitDate).slice(0, 10)}</span>
-                    )}
-                    {j.user?.username && (
-                      <span
-                        style={{
-                          color: "var(--accent-primary)",
-                          fontWeight: 600,
-                        }}
-                      >
-                        @{j.user.username}
+                  <div className="berry-journal-content">
+                    <div className="dest-journal-meta">
+                      <span className="dest-journal-loc">
+                        📍 {[journal.city, journal.countryName].filter(Boolean).join(', ')}
                       </span>
-                    )}
-                    {!pub && <span>• Özel</span>}
-                  </div>
-                  <h3 style={{ fontSize: "1.25rem" }}>{j.title}</h3>
-                </div>
+                      {journal.visitDate && (
+                        <span>· {String(journal.visitDate).slice(0, 10)}</span>
+                      )}
+                      {journal.user?.username && (
+                        <span className="dest-journal-author">@{journal.user.username}</span>
+                      )}
+                      {!isPublic && <span className="dest-journal-private">Özel</span>}
+                    </div>
 
-                {isOwner && (
-                  <div style={{ display: "flex", gap: "0.45rem" }}>
-                    <button
-                      type="button"
-                      className="btn btn-outline"
-                      style={{ padding: "0.4rem 0.85rem", fontSize: "0.82rem" }}
-                      onClick={() => handleEdit(j)}
-                    >
-                      Düzenle
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      style={{ padding: "0.4rem 0.85rem", fontSize: "0.82rem" }}
-                      onClick={() => handleDelete(j.id)}
-                    >
-                      Sil
-                    </button>
-                  </div>
-                )}
-              </div>
+                    <h3 className="dest-journal-title">{journal.title}</h3>
+                    <p className="dest-journal-notes">{journal.notes}</p>
 
-              <p
-                style={{
-                  color: "var(--text-secondary)",
-                  whiteSpace: "pre-line",
-                  marginBottom: "1rem",
-                }}
-              >
-                {j.notes}
-              </p>
-
-              {/* Yorumlar Alanı */}
-              <div
-                style={{
-                  borderTop: "1px solid #e2e8f0",
-                  paddingTop: "0.85rem",
-                }}
-              >
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  style={{ padding: "0.38rem 0.85rem", fontSize: "0.84rem" }}
-                  onClick={() => toggleComments(j.id)}
-                >
-                  {openCommentsId === j.id
-                    ? "Yorumları Gizle"
-                    : "Yorumları Gör / Yaz"}
-                </button>
-
-                {openCommentsId === j.id && (
-                  <div style={{ marginTop: "0.9rem" }}>
-                    {comments.length === 0 ? (
-                      <p
-                        style={{
-                          color: "var(--text-muted)",
-                          fontSize: "0.86rem",
-                          marginBottom: "0.75rem",
-                        }}
+                    <div className="berry-journal-actions">
+                      <button
+                        type="button"
+                        className="btn btn-outline"
+                        style={{ padding: '0.45rem 1.05rem', fontSize: '0.82rem' }}
+                        onClick={() => toggleComments(journal.id)}
                       >
-                        Henüz yorum yapılmamış.
-                      </p>
-                    ) : (
-                      <div
-                        style={{
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: "0.5rem",
-                          marginBottom: "0.85rem",
-                        }}
-                      >
-                        {comments.map((c) => (
-                          <div
-                            key={c.id}
+                        {commentsOpen
+                          ? `Yorumları Gizle (${comments.length})`
+                          : `Yorumlar${commentsByJournal[journal.id] ? ` (${comments.length})` : ''}`}
+                      </button>
+
+                      {isOwner && (
+                        <div style={{ display: 'flex', gap: '0.45rem' }}>
+                          <button
+                            type="button"
+                            className="btn btn-outline"
+                            style={{ padding: '0.42rem 0.95rem', fontSize: '0.8rem' }}
+                            onClick={() => handleEdit(journal)}
+                          >
+                            Düzenle
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-danger"
+                            style={{ padding: '0.42rem 0.95rem', fontSize: '0.8rem' }}
+                            onClick={() => handleDelete(journal.id)}
+                          >
+                            Sil
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {commentsOpen && (
+                      <div className="dest-comments-box" style={{ marginTop: '1rem' }}>
+                        {comments.length === 0 ? (
+                          <p
                             style={{
-                              background: "#f8fafc",
-                              border: "1px solid #e2e8f0",
-                              borderRadius: "12px",
-                              padding: "0.65rem 0.9rem",
-                              display: "flex",
-                              justifyContent: "space-between",
-                              alignItems: "flex-start",
-                              gap: "0.75rem",
+                              color: 'var(--text-muted)',
+                              fontSize: '0.86rem',
+                              marginBottom: '0.75rem',
                             }}
                           >
-                            <div>
-                              <strong
-                                style={{
-                                  color: "#ff5b24",
-                                  fontSize: "0.84rem",
-                                }}
-                              >
-                                @{c.user?.username || "gezgin"}
-                              </strong>
-                              <p
-                                style={{
-                                  fontSize: "0.9rem",
-                                  color: "#0f172a",
-                                  marginTop: "0.15rem",
-                                }}
-                              >
-                                {c.content}
-                              </p>
-                            </div>
-                            {user?.id && c.user?.id === user.id && (
-                              <button
-                                type="button"
-                                className="btn btn-danger"
-                                style={{
-                                  padding: "0.25rem 0.6rem",
-                                  fontSize: "0.76rem",
-                                }}
-                                onClick={() => handleDeleteComment(j.id, c.id)}
-                              >
-                                Sil
-                              </button>
-                            )}
+                            Henüz yorum yok. İlk yorumu sen bırakabilirsin.
+                          </p>
+                        ) : (
+                          <div className="dest-comments-list">
+                            {comments.map((c) => {
+                              const canDelete = user?.id && c.user?.id === user.id;
+                              return (
+                                <div key={c.id} className="dest-comment-item">
+                                  <div style={{ flex: 1 }}>
+                                    <div
+                                      style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '0.5rem',
+                                        marginBottom: '0.15rem',
+                                      }}
+                                    >
+                                      <strong
+                                        style={{ fontSize: '0.84rem', color: 'var(--accent-primary)' }}
+                                      >
+                                        @{c.user?.username || 'gezgin'}
+                                      </strong>
+                                      {c.createdAt && (
+                                        <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                                          {String(c.createdAt).slice(0, 10)}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <p style={{ fontSize: '0.89rem', color: 'var(--text-primary)' }}>
+                                      {c.content}
+                                    </p>
+                                  </div>
+
+                                  {canDelete && (
+                                    <button
+                                      type="button"
+                                      className="berry-todo-del"
+                                      title="Yorumu sil"
+                                      onClick={() => handleDeleteComment(journal.id, c.id)}
+                                    >
+                                      ×
+                                    </button>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
-                        ))}
+                        )}
+
+                        {user ? (
+                          <form
+                            className="dest-comment-form"
+                            onSubmit={(e) => handleAddComment(e, journal.id)}
+                          >
+                            <input
+                              type="text"
+                              placeholder="Bu günlük hakkında bir not bırak..."
+                              value={commentInputs[journal.id] || ''}
+                              onChange={(e) =>
+                                setCommentInputs((prev) => ({
+                                  ...prev,
+                                  [journal.id]: e.target.value,
+                                }))
+                              }
+                              style={{ marginBottom: 0 }}
+                              required
+                            />
+                            <button
+                              type="submit"
+                              className="btn"
+                              disabled={commentSavingId === journal.id}
+                            >
+                              {commentSavingId === journal.id ? '...' : 'Gönder'}
+                            </button>
+                          </form>
+                        ) : (
+                          <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                            Yorum eklemek için giriş yapmalısın.
+                          </p>
+                        )}
                       </div>
                     )}
-
-                    {user && (
-                      <form
-                        onSubmit={(e) => handleAddComment(e, j.id)}
-                        style={{ display: "flex", gap: "0.5rem" }}
-                      >
-                        <input
-                          type="text"
-                          placeholder="Yorumunu yaz..."
-                          value={commentInputs[j.id] || ""}
-                          onChange={(e) =>
-                            setCommentInputs((prev) => ({
-                              ...prev,
-                              [j.id]: e.target.value,
-                            }))
-                          }
-                          style={{ marginBottom: 0 }}
-                          required
-                        />
-                        <button type="submit" className="btn">
-                          Gönder
-                        </button>
-                      </form>
-                    )}
                   </div>
-                )}
-              </div>
-            </article>
-          );
-        })
+                </div>
+              </article>
+            );
+          })}
+        </div>
       )}
 
       <LocationModal
-        isOpen={modalType === "country"}
+        isOpen={modalType === 'country'}
         title="Ülke Seç"
         items={countryItems}
         onSelect={(item) => {
-          setCountryName(item.label);
-          setCountryCode(item.code || "");
-          setCity("");
+          setForm((p) => ({ ...p, countryName: item.label, city: '' }));
+          setCountryCode(item.code || '');
           setCityItems([]);
           setModalType(null);
         }}
@@ -744,11 +648,11 @@ export default function Journals({ user, prefillLocation, onClearPrefill }) {
       />
 
       <LocationModal
-        isOpen={modalType === "city"}
-        title={`${countryName} - Şehir Seç`}
+        isOpen={modalType === 'city'}
+        title={`${form.countryName} — Şehir Seç`}
         items={cityItems}
         onSelect={(item) => {
-          setCity(item.label);
+          setForm((p) => ({ ...p, city: item.label }));
           setModalType(null);
         }}
         onClose={() => setModalType(null)}
