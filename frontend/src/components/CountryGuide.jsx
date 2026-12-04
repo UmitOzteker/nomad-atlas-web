@@ -27,7 +27,8 @@ const FEATURED_CITIES = [
     stateCode: '34',
     lat: 41.0082,
     lon: 28.9784,
-    image: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=700&q=80',
+    image:
+      'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=700&q=80',
   },
   {
     cityName: 'Roma',
@@ -37,7 +38,8 @@ const FEATURED_CITIES = [
     countryCode: 'IT',
     lat: 41.9028,
     lon: 12.4964,
-    image: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=700&q=80',
+    image:
+      'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=700&q=80',
   },
   {
     cityName: 'Tokyo',
@@ -47,7 +49,8 @@ const FEATURED_CITIES = [
     countryCode: 'JP',
     lat: 35.6762,
     lon: 139.6503,
-    image: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=700&q=80',
+    image:
+      'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=700&q=80',
   },
   {
     cityName: 'Paris',
@@ -57,7 +60,8 @@ const FEATURED_CITIES = [
     countryCode: 'FR',
     lat: 48.8566,
     lon: 2.3522,
-    image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=700&q=80',
+    image:
+      'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=700&q=80',
   },
   {
     cityName: 'Barselona',
@@ -67,7 +71,8 @@ const FEATURED_CITIES = [
     countryCode: 'ES',
     lat: 41.3874,
     lon: 2.1686,
-    image: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=700&q=80',
+    image:
+      'https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=700&q=80',
   },
   {
     cityName: 'Zürih',
@@ -77,7 +82,8 @@ const FEATURED_CITIES = [
     countryCode: 'CH',
     lat: 47.3769,
     lon: 8.5417,
-    image: 'https://images.unsplash.com/photo-1515488764276-beab7607c1e6?auto=format&fit=crop&w=700&q=80',
+    image:
+      'https://images.unsplash.com/photo-1515488764276-beab7607c1e6?auto=format&fit=crop&w=700&q=80',
   },
 ];
 
@@ -183,7 +189,6 @@ export default function CountryGuide({
     setDistrictItems([]);
   };
 
-  // Seçili en derin seviyeye göre hedef rotayı oluştur
   const pendingDestination = useMemo(() => {
     if (!countryName) return null;
 
@@ -311,98 +316,116 @@ export default function CountryGuide({
     );
   }
 
+  const goButtonLabel = district
+    ? `${district} →`
+    : city
+    ? `${city} →`
+    : countryName
+    ? `${countryName} →`
+    : 'Keşfet →';
+
   return (
     <div>
-      <div className="card">
+      {/* YÜZEN CAM KAPSÜL ARAMA BARI */}
+      <div className="berry-search-shell">
+        <div className="berry-capsule" role="search" aria-label="Ülke, şehir ve ilçe seçimi">
+          <button
+            type="button"
+            className="berry-capsule-segment"
+            onClick={openCountryModal}
+          >
+            <span className="berry-capsule-label">01 · Ülke</span>
+            <span className={`berry-capsule-value ${countryName ? '' : 'placeholder'}`}>
+              {countryName || '250+ ülke seç'}
+            </span>
+          </button>
+
+          <span className="berry-capsule-divider" aria-hidden="true" />
+
+          <button
+            type="button"
+            className={`berry-capsule-segment ${countryName ? '' : 'muted'}`}
+            onClick={() => openCityModal()}
+          >
+            <span className="berry-capsule-label">02 · Şehir</span>
+            <span className={`berry-capsule-value ${city ? '' : 'placeholder'}`}>
+              {city || (countryName ? `${countryName} şehri` : 'Önce ülke seç')}
+            </span>
+          </button>
+
+          <span className="berry-capsule-divider" aria-hidden="true" />
+
+          <button
+            type="button"
+            className={`berry-capsule-segment ${city ? '' : 'muted'}`}
+            onClick={openDistrictModal}
+          >
+            <span className="berry-capsule-label">03 · İlçe</span>
+            <span className={`berry-capsule-value ${district ? '' : 'placeholder'}`}>
+              {district || (city ? `${city} ilçesi` : 'İsteğe bağlı')}
+            </span>
+          </button>
+
+          <div className="berry-capsule-actions">
+            {countryName && (
+              <button
+                type="button"
+                className="berry-capsule-clear"
+                title="Seçimi temizle"
+                aria-label="Seçimi temizle"
+                onClick={handleClearSelection}
+              >
+                ×
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="berry-capsule-go"
+              disabled={!countryName}
+              onMouseEnter={() => pendingDestination && prefetchDestination(pendingDestination)}
+              onClick={handleGo}
+            >
+              {goButtonLabel}
+            </button>
+          </div>
+        </div>
+
+        <p className="berry-search-hint">
+          Ülke, dilersen şehir ve ilçe seç — ardından tek tıkla harita, mutfak ve hava durumunu aç.
+        </p>
+      </div>
+
+      {/* POPÜLER ŞEHİRLER */}
+      <div>
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
-            alignItems: 'center',
+            alignItems: 'baseline',
             flexWrap: 'wrap',
             gap: '0.5rem',
-            marginBottom: '0.35rem',
+            marginBottom: '1.15rem',
           }}
         >
-          <h2>Ülke, Şehir ve İlçe Rehberi</h2>
-          {countryName && (
-            <button
-              type="button"
-              onClick={handleClearSelection}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--text-muted)',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                textDecoration: 'underline',
-              }}
-            >
-              Seçimi Temizle
-            </button>
-          )}
+          <div>
+            <span className="berry-kicker" style={{ marginBottom: '0.2rem' }}>
+              Hızlı Başlangıç
+            </span>
+            <h3 style={{ fontSize: '1.55rem', color: 'var(--text-primary)' }}>
+              Popüler şehirler
+            </h3>
+          </div>
+          <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+            Üzerine gelince arka planda hazırlanır
+          </span>
         </div>
 
-        <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '1rem' }}>
-          Ülke, dilersen şehir ve ilçe seçimini yaptıktan sonra <strong>Git</strong> butonuna
-          basarak rehberi aç.
-        </p>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))',
-            gap: '0.75rem',
-            alignItems: 'stretch',
-          }}
-        >
-          <input
-            type="text"
-            placeholder="1. Ülke seçin (250+ ülke)..."
-            value={countryName}
-            readOnly
-            onClick={openCountryModal}
-            style={{ marginBottom: 0, cursor: 'pointer' }}
-          />
-          <input
-            type="text"
-            placeholder={countryName ? `2. ${countryName} şehri (isteğe bağlı)` : '2. Önce ülke seçin'}
-            value={city}
-            readOnly
-            onClick={() => openCityModal()}
-            style={{ marginBottom: 0, cursor: 'pointer', opacity: countryName ? 1 : 0.65 }}
-          />
-          <input
-            type="text"
-            placeholder={city ? `3. ${city} ilçesi (isteğe bağlı)` : '3. Önce şehir seçin'}
-            value={district}
-            readOnly
-            onClick={openDistrictModal}
-            style={{ marginBottom: 0, cursor: 'pointer', opacity: city ? 1 : 0.6 }}
-          />
-          <button
-            type="button"
-            className="btn"
-            disabled={!countryName}
-            onMouseEnter={() => pendingDestination && prefetchDestination(pendingDestination)}
-            onClick={handleGo}
-            style={{ minHeight: '44px', whiteSpace: 'nowrap' }}
-          >
-            {district ? `${district} — Git →` : city ? `${city} — Git →` : countryName ? `${countryName} — Git →` : 'Git →'}
-          </button>
-        </div>
-      </div>
-
-      <div style={{ marginTop: '1.5rem' }}>
-        <h3 style={{ marginBottom: '0.9rem', fontSize: '1.2rem' }}>
-          Hemen Keşfet — Popüler Şehirler
-        </h3>
         <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-            gap: '1rem',
+            gap: '1.15rem',
           }}
         >
           {FEATURED_CITIES.map((item) => {
@@ -426,12 +449,12 @@ export default function CountryGuide({
                 onMouseEnter={() => prefetchDestination(payload)}
                 onClick={() => onSelectDestination(payload)}
               >
-                <span style={{ fontSize: '0.78rem', color: '#cfe0e8', fontWeight: 600 }}>
+                <span style={{ fontSize: '0.78rem', color: '#dcebd9', fontWeight: 600 }}>
                   {item.countryName}
                 </span>
-                <h3 style={{ fontSize: '1.25rem' }}>{item.cityName}</h3>
-                <span style={{ fontSize: '0.82rem', color: '#e2e8f0' }}>
-                  Harita, yemekler & uçuşlar →
+                <h3 style={{ fontSize: '1.3rem', color: '#faf8f3' }}>{item.cityName}</h3>
+                <span style={{ fontSize: '0.82rem', color: 'rgba(244, 241, 234, 0.85)' }}>
+                  Harita, yemekler &amp; uçuşlar →
                 </span>
               </div>
             );
