@@ -1,166 +1,106 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 
-const MAX_VISIBLE = 100;
+const normalizeSearch = (val) =>
+  (val || '')
+    .toLocaleLowerCase('tr-TR')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ı/g, 'i')
+    .trim();
 
 export default function LocationModal({ isOpen, title, items, onSelect, onClose }) {
-  const [search, setSearch] = useState('');
-
-  useEffect(() => {
-    if (isOpen) setSearch('');
-  }, [isOpen]);
+  const [query, setQuery] = useState('');
+  const inputRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return;
+    setQuery('');
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 40);
+
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen, onClose]);
+
+  const filtered = useMemo(() => {
+    const list = items || [];
+    const q = normalizeSearch(query);
+    if (!q) return list;
+    return list.filter((item) => {
+      const labelMatch = normalizeSearch(item.label).includes(q);
+      const altMatch = item.altLabel ? normalizeSearch(item.altLabel).includes(q) : false;
+      const rawMatch = item.rawName ? normalizeSearch(item.rawName).includes(q) : false;
+      return labelMatch || altMatch || rawMatch;
+    });
+  }, [items, query]);
 
   if (!isOpen) return null;
 
-  const query = search.trim().toLocaleLowerCase('tr-TR');
-  const filtered = query
-    ? items.filter(
-        (item) =>
-          item.label.toLocaleLowerCase('tr-TR').includes(query) ||
-          (item.altLabel && item.altLabel.toLocaleLowerCase('en-US').includes(query))
-      )
-    : items;
-
-  const visibleItems = filtered.slice(0, MAX_VISIBLE);
-  const exactMatch = items.some(
-    (item) => item.label.toLocaleLowerCase('tr-TR') === query
-  );
+  const handleInputKeyDown = (e) => {
+    if (e.key === 'Enter' && filtered.length > 0) {
+      e.preventDefault();
+      onSelect(filtered[0]);
+    }
+  };
 
   return (
-    <div
-      onClick={onClose}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(2, 6, 23, 0.78)',
-        backdropFilter: 'blur(3px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '1rem',
-        zIndex: 1000,
-      }}
-    >
-      <div
-        className="card"
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: '100%',
-          maxWidth: '560px',
-          maxHeight: '80vh',
-          display: 'flex',
-          flexDirection: 'column',
-          marginBottom: 0,
-          border: '1px solid #334155',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: '0.75rem',
-          }}
-        >
-          <h3>
-            {title}{' '}
-            <span style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: 400 }}>
-              ({filtered.length})
-            </span>
-          </h3>
+    <div className="berry-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
+      <div className="berry-modal-glass" onClick={(e) => e.stopPropagation()}>
+        <div className="berry-modal-head">
+          <h3>{title}</h3>
           <button
             type="button"
-            className="btn btn-outline"
+            className="berry-modal-close"
             onClick={onClose}
-            style={{ padding: '0.3rem 0.7rem' }}
+            aria-label="Kapat"
           >
-            Kapat
+            ×
           </button>
         </div>
 
         <input
+          ref={inputRef}
           type="text"
-          placeholder="Ara veya yeni ad yaz..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          autoFocus
+          placeholder="Ara... (Enter ile seç, ESC ile kapat)"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={handleInputKeyDown}
+          style={{ marginBottom: '0.65rem' }}
         />
 
-        <div
-          style={{
-            overflowY: 'auto',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(155px, 1fr))',
-            gap: '0.5rem',
-            paddingRight: '0.25rem',
-          }}
-        >
-          {visibleItems.map((item) => (
-            <button
-              key={item.id || item.label}
-              type="button"
-              className="btn btn-outline"
-              onClick={() => onSelect(item)}
+        <div className="berry-modal-list">
+          {filtered.length === 0 ? (
+            <p
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                justifyContent: 'flex-start',
-                textAlign: 'left',
-                padding: '0.6rem 0.75rem',
+                textAlign: 'center',
+                padding: '2rem 1rem',
+                color: 'var(--text-muted)',
+                fontSize: '0.9rem',
               }}
             >
-              {item.code && (
-                <img
-                  src={`https://flagcdn.com/w40/${item.code.toLowerCase()}.png`}
-                  alt={item.label}
-                  loading="lazy"
-                  style={{
-                    width: '22px',
-                    height: '15px',
-                    objectFit: 'cover',
-                    borderRadius: '2px',
-                    flexShrink: 0,
-                  }}
-                />
-              )}
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {item.label}
-              </span>
-            </button>
-          ))}
+              {(items || []).length === 0 ? 'Liste hazırlanıyor...' : 'Eşleşen sonuç bulunamadı.'}
+            </p>
+          ) : (
+            filtered.slice(0, 120).map((item) => (
+              <button
+                key={item.id || item.label}
+                type="button"
+                className="berry-modal-item"
+                onClick={() => onSelect(item)}
+              >
+                <span>{item.label}</span>
+                {item.altLabel && item.altLabel !== item.label && (
+                  <span className="berry-modal-sub">{item.altLabel}</span>
+                )}
+              </button>
+            ))
+          )}
         </div>
-
-        {filtered.length > MAX_VISIBLE && (
-          <p style={{ color: '#94a3b8', fontSize: '0.8rem', marginTop: '0.5rem', textAlign: 'center' }}>
-            İlk {MAX_VISIBLE} sonuç gösteriliyor. Kalanları görmek için yukarıdan arama yap.
-          </p>
-        )}
-
-        {filtered.length === 0 && !search.trim() && (
-          <p style={{ color: '#94a3b8', textAlign: 'center', margin: '1rem 0' }}>
-            Kayıtlı seçenek yok, yukarıya yazıp ekleyebilirsin.
-          </p>
-        )}
-
-        {search.trim() && !exactMatch && (
-          <button
-            type="button"
-            className="btn"
-            style={{ marginTop: '0.75rem', width: '100%' }}
-            onClick={() => onSelect({ label: search.trim(), code: '' })}
-          >
-            "{search.trim()}" olarak seç
-          </button>
-        )}
       </div>
     </div>
   );

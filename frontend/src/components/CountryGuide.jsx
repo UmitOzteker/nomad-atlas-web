@@ -396,7 +396,7 @@ export default function CountryGuide({
         </p>
       </div>
 
-      {/* POPÜLER ŞEHİRLER */}
+      {/* ORGANİK POPÜLER ŞEHİRLER */}
       <div>
         <div
           style={{
@@ -421,13 +421,7 @@ export default function CountryGuide({
           </span>
         </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-            gap: '1.15rem',
-          }}
-        >
+        <div className="berry-popular-organic">
           {FEATURED_CITIES.map((item) => {
             const payload = {
               type: 'city',
@@ -449,12 +443,10 @@ export default function CountryGuide({
                 onMouseEnter={() => prefetchDestination(payload)}
                 onClick={() => onSelectDestination(payload)}
               >
-                <span style={{ fontSize: '0.78rem', color: '#dcebd9', fontWeight: 600 }}>
-                  {item.countryName}
-                </span>
-                <h3 style={{ fontSize: '1.3rem', color: '#faf8f3' }}>{item.cityName}</h3>
+                <span className="popular-route-glass-tag">{item.countryName}</span>
+                <h3 style={{ fontSize: '1.38rem', color: '#faf8f3' }}>{item.cityName}</h3>
                 <span style={{ fontSize: '0.82rem', color: 'rgba(244, 241, 234, 0.85)' }}>
-                  Harita, yemekler &amp; uçuşlar →
+                  Harita, yemekler & uçuşlar →
                 </span>
               </div>
             );

@@ -5,42 +5,59 @@
   --bg-canvas: #f4f1ea;
   --bg-surface: #faf8f3;
   --bg-elevated: #eae5da;
-  --bg-mist: #e5ece4;
-  --border-subtle: rgba(38, 49, 41, 0.11);
-  --border-strong: rgba(38, 49, 41, 0.22);
+  --bg-mist: #e3ece3;
+  --border-subtle: rgba(38, 49, 41, 0.1);
+  --border-strong: rgba(38, 49, 41, 0.2);
+
+  --glass-bg: rgba(252, 250, 245, 0.62);
+  --glass-bg-strong: rgba(252, 250, 245, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.68);
+  --glass-edge: rgba(38, 56, 44, 0.11);
+  --glass-highlight: rgba(255, 255, 255, 0.62);
+  --glass-shadow: 0 24px 54px -26px rgba(18, 32, 23, 0.22);
+
+  --orb-1: rgba(157, 191, 165, 0.34);
+  --orb-2: rgba(226, 206, 168, 0.34);
+  --orb-3: rgba(182, 205, 195, 0.28);
 
   --forest-deep: #15231b;
   --forest-mid: #243b2e;
   --moss: #486352;
   --sage: #7c9684;
-  --sage-soft: #cddad0;
 
   --accent-primary: #2d4d3b;
   --accent-hover: #1d3628;
   --danger: #a8443d;
 
   --text-primary: #1f2722;
-  --text-secondary: #515d55;
-  --text-muted: #7c877f;
-
-  --shadow-soft: 0 18px 42px -28px rgba(21, 35, 27, 0.18);
-  --shadow-card: 0 26px 56px -30px rgba(21, 35, 27, 0.24);
-  --grain-opacity: 0.032;
+  --text-secondary: #505d54;
+  --text-muted: #79857d;
+  --grain-opacity: 0.03;
 }
 
 [data-tone='dusk'] {
-  --bg-canvas: #ebe3d5;
-  --bg-surface: #f2ebde;
-  --bg-elevated: #dfd4c2;
+  --bg-canvas: #eae1d2;
+  --bg-surface: #f2eadc;
+  --bg-elevated: #ded3c0;
   --bg-mist: #d8dfd6;
-  --border-subtle: rgba(48, 39, 30, 0.13);
-  --border-strong: rgba(48, 39, 30, 0.25);
+  --border-subtle: rgba(48, 39, 30, 0.12);
+  --border-strong: rgba(48, 39, 30, 0.22);
+
+  --glass-bg: rgba(246, 238, 224, 0.58);
+  --glass-bg-strong: rgba(246, 238, 224, 0.76);
+  --glass-border: rgba(255, 249, 238, 0.55);
+  --glass-edge: rgba(58, 46, 34, 0.13);
+  --glass-highlight: rgba(255, 249, 238, 0.45);
+  --glass-shadow: 0 24px 54px -26px rgba(41, 31, 21, 0.25);
+
+  --orb-1: rgba(167, 185, 158, 0.3);
+  --orb-2: rgba(219, 184, 141, 0.36);
+  --orb-3: rgba(186, 169, 147, 0.28);
 
   --forest-deep: #1f2820;
   --forest-mid: #324334;
-  --moss: #5a6d59;
+  --moss: #586c57;
   --sage: #879884;
-  --sage-soft: #cfd7cc;
 
   --accent-primary: #3b5241;
   --accent-hover: #27382b;
@@ -49,25 +66,32 @@
   --text-primary: #29221b;
   --text-secondary: #5c5145;
   --text-muted: #847769;
-
-  --shadow-soft: 0 18px 42px -28px rgba(41, 34, 27, 0.2);
-  --shadow-card: 0 26px 56px -30px rgba(41, 34, 27, 0.28);
-  --grain-opacity: 0.045;
+  --grain-opacity: 0.042;
 }
 
 [data-tone='ink'] {
-  --bg-canvas: #141a16;
-  --bg-surface: #1b231e;
-  --bg-elevated: #232d27;
-  --bg-mist: #26342c;
+  --bg-canvas: #121814;
+  --bg-surface: #1a231d;
+  --bg-elevated: #232f28;
+  --bg-mist: #26352c;
   --border-subtle: rgba(232, 236, 229, 0.1);
-  --border-strong: rgba(232, 236, 229, 0.22);
+  --border-strong: rgba(232, 236, 229, 0.2);
+
+  --glass-bg: rgba(29, 40, 33, 0.56);
+  --glass-bg-strong: rgba(29, 40, 33, 0.76);
+  --glass-border: rgba(215, 232, 219, 0.16);
+  --glass-edge: rgba(215, 232, 219, 0.11);
+  --glass-highlight: rgba(226, 242, 230, 0.12);
+  --glass-shadow: 0 26px 60px -26px rgba(0, 0, 0, 0.58);
+
+  --orb-1: rgba(74, 118, 90, 0.26);
+  --orb-2: rgba(133, 116, 82, 0.18);
+  --orb-3: rgba(58, 96, 84, 0.24);
 
   --forest-deep: #0b100d;
   --forest-mid: #1a2820;
   --moss: #8ea997;
   --sage: #a8c2b0;
-  --sage-soft: #29382f;
 
   --accent-primary: #93b49d;
   --accent-hover: #b2ceb9;
@@ -76,9 +100,6 @@
   --text-primary: #ebe9e1;
   --text-secondary: #b3bcb5;
   --text-muted: #828e86;
-
-  --shadow-soft: 0 20px 44px -26px rgba(0, 0, 0, 0.45);
-  --shadow-card: 0 28px 60px -28px rgba(0, 0, 0, 0.58);
   --grain-opacity: 0.04;
 }
 
@@ -98,10 +119,26 @@ body {
   color: var(--text-primary);
   line-height: 1.68;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
   transition: background-color 0.35s ease, color 0.35s ease;
 }
 
-/* Berry tarzı çok hafif kâğıt dokusu (grain) */
+/* Sayfa arkasındaki yumuşak botanik ışık bulutları (cam kırılması için) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -12%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 42% at 14% 22%, var(--orb-1), transparent 68%),
+    radial-gradient(ellipse 42% 48% at 86% 36%, var(--orb-2), transparent 66%),
+    radial-gradient(ellipse 52% 40% at 48% 86%, var(--orb-3), transparent 70%);
+  filter: blur(28px);
+  animation: ambientDrift 24s ease-in-out infinite alternate;
+}
+
+/* Çok hafif Berry kâğıt dokusu */
 body::after {
   content: '';
   position: fixed;
@@ -110,6 +147,15 @@ body::after {
   z-index: 200;
   opacity: var(--grain-opacity);
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes ambientDrift {
+  0% {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(2%, 1.5%, 0) scale(1.06);
+  }
 }
 
 h1,
@@ -127,7 +173,7 @@ img {
   max-width: 100%;
 }
 
-/* ======================== KUTUSUZ EDİTORYAL KONTEYNER ======================== */
+/* ======================== ORTAK KONTEYNER & BERRY CAM YÜZEY ======================== */
 .container {
   max-width: 1120px;
   margin: 0 auto;
@@ -140,29 +186,49 @@ img {
   padding: 0 1.5rem;
 }
 
-/* Keskin AI kutusu yerine yumuşak, şeffaf yüzey + ince kenarlık */
+/* Tüm uygulamadaki .card öğeleri artık dikdörtgen kutu değil, akışkan Berry camı */
 .card {
-  background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
-  border: 1px solid var(--border-subtle);
-  border-radius: 22px;
-  padding: 1.85rem;
-  margin-bottom: 1.6rem;
-  box-shadow: var(--shadow-soft);
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 36px;
+  padding: 1.9rem 2rem;
+  margin-bottom: 1.65rem;
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.25s ease;
 }
 
 input,
-textarea,
 select {
   width: 100%;
   font-family: inherit;
   font-size: 0.94rem;
   color: var(--text-primary);
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-strong);
-  border-radius: 14px;
-  padding: 0.78rem 1rem;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  padding: 0.78rem 1.2rem;
   margin-bottom: 0.85rem;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.94rem;
+  color: var(--text-primary);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-edge);
+  border-radius: 26px;
+  padding: 0.95rem 1.25rem;
+  margin-bottom: 0.85rem;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -172,7 +238,7 @@ select:focus {
   outline: none;
   border-color: var(--accent-primary);
   background: var(--bg-surface);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 14%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-primary) 15%, transparent);
 }
 
 .btn {
@@ -184,7 +250,7 @@ select:focus {
   color: var(--bg-canvas);
   border: 1px solid var(--accent-primary);
   border-radius: 999px;
-  padding: 0.65rem 1.4rem;
+  padding: 0.68rem 1.45rem;
   font-family: inherit;
   font-size: 0.88rem;
   font-weight: 600;
@@ -196,68 +262,77 @@ select:focus {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 12px 24px -14px rgba(21, 35, 27, 0.45);
+  box-shadow: 0 14px 26px -14px rgba(21, 35, 27, 0.45);
 }
 
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .btn-outline {
-  background: transparent;
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
   color: var(--text-primary);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
 }
 
 .btn-outline:hover:not(:disabled) {
-  background: var(--bg-elevated);
+  background: var(--glass-bg-strong);
   border-color: var(--moss);
   color: var(--text-primary);
   box-shadow: none;
 }
 
 .btn-danger {
-  background: transparent;
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
   color: var(--danger);
-  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
 }
 
 .btn-danger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
   border-color: var(--danger);
   box-shadow: none;
 }
 
-/* ======================== BERRY MİNİMAL NAVBAR ======================== */
+/* ======================== BERRY YÜZEN CAM NAVBAR ======================== */
 .berry-header {
   position: sticky;
-  top: 0;
+  top: 0.85rem;
   z-index: 90;
-  width: 100%;
-  background: color-mix(in srgb, var(--bg-canvas) 86%, transparent);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border-subtle);
-  transition: background 0.3s ease, border-color 0.3s ease;
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0.85rem auto 0;
+  border-radius: 999px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+  transition: background 0.3s ease, border-color 0.3s ease, width 0.3s ease;
 }
 
 .berry-header.over-hero {
   position: fixed;
-  background: transparent;
-  backdrop-filter: none;
-  border-bottom-color: transparent;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  background: rgba(18, 30, 23, 0.32);
+  border-color: rgba(244, 241, 234, 0.22);
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.35);
 }
 
 .berry-header.over-hero.scrolled {
-  background: rgba(16, 26, 20, 0.82);
-  backdrop-filter: blur(18px);
-  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: rgba(16, 26, 20, 0.78);
+  border-color: rgba(244, 241, 234, 0.18);
 }
 
 .berry-nav {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 1rem 1.5rem;
+  padding: 0.65rem 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -273,7 +348,7 @@ select:focus {
   border: none;
   cursor: pointer;
   font-family: 'Literata', Georgia, serif;
-  font-size: 1.38rem;
+  font-size: 1.32rem;
   font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--text-primary);
@@ -297,7 +372,7 @@ select:focus {
 .berry-nav-links {
   display: flex;
   align-items: center;
-  gap: 1.45rem;
+  gap: 1.25rem;
   flex-wrap: wrap;
 }
 
@@ -306,42 +381,38 @@ select:focus {
   border: none;
   cursor: pointer;
   font-family: inherit;
-  font-size: 0.87rem;
+  font-size: 0.86rem;
   font-weight: 500;
   color: var(--text-secondary);
   text-decoration: none;
-  padding: 0.25rem 0;
-  transition: color 0.2s ease, opacity 0.2s ease;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .berry-nav-link:hover,
 .berry-nav-link.active {
   color: var(--text-primary);
-}
-
-.berry-nav-link.active {
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-thickness: 1.5px;
+  background: color-mix(in srgb, var(--bg-elevated) 65%, transparent);
 }
 
 .berry-header.over-hero .berry-nav-link {
-  color: rgba(244, 241, 234, 0.8);
+  color: rgba(244, 241, 234, 0.84);
 }
 
 .berry-header.over-hero .berry-nav-link:hover,
 .berry-header.over-hero .berry-nav-link.active {
   color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
 }
 
-/* Kağıt / Alacakaranlık / Mürekkep ton seçici */
 .tone-switcher {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
   padding: 0.22rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-elevated) 70%, transparent);
+  background: color-mix(in srgb, var(--bg-elevated) 65%, transparent);
   border: 1px solid var(--border-subtle);
 }
 
@@ -370,7 +441,7 @@ select:focus {
 }
 
 .berry-header.over-hero .tone-btn {
-  color: rgba(244, 241, 234, 0.82);
+  color: rgba(244, 241, 234, 0.84);
 }
 
 .berry-header.over-hero .tone-btn.active {
@@ -378,7 +449,7 @@ select:focus {
   color: #15231b;
 }
 
-/* ======================== HAREKETLİ ORMAN HERO (BERRY ATMOSFERİ) ======================== */
+/* ======================== HAREKETLİ ORMAN HERO ======================== */
 .forest-hero {
   position: relative;
   min-height: 92vh;
@@ -387,11 +458,10 @@ select:focus {
   justify-content: center;
   overflow: hidden;
   background: #122018;
-  padding: 7.5rem 1.5rem 7rem;
+  padding: 8rem 1.5rem 7.5rem;
   color: #f4f1ea;
 }
 
-/* Katman 1: Rüzgârda ağır ağır salınan orman tabanı (video yoksa her zaman aktif) */
 .forest-canopy-layer {
   position: absolute;
   inset: -6%;
@@ -404,7 +474,6 @@ select:focus {
   will-change: transform;
 }
 
-/* Katman 2: İsteğe bağlı gerçek MP4 orman videosu (frontend/public/forest.mp4) */
 .forest-video-layer {
   position: absolute;
   inset: 0;
@@ -415,7 +484,6 @@ select:focus {
   z-index: 1;
 }
 
-/* Katman 3: Ağaçların arasından süzülen güneş lekeleri + hafif sis hareketi */
 .forest-sunbeams {
   position: absolute;
   inset: -15%;
@@ -436,9 +504,9 @@ select:focus {
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(13, 23, 17, 0.56) 0%,
-    rgba(15, 27, 20, 0.28) 45%,
-    rgba(15, 27, 20, 0.48) 82%,
+    rgba(13, 23, 17, 0.54) 0%,
+    rgba(15, 27, 20, 0.24) 45%,
+    rgba(15, 27, 20, 0.45) 82%,
     var(--bg-canvas) 100%
   );
 }
@@ -460,11 +528,11 @@ select:focus {
   font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: 0.04em;
-  color: rgba(244, 241, 234, 0.9);
-  background: rgba(20, 33, 25, 0.42);
-  border: 1px solid rgba(244, 241, 234, 0.24);
-  backdrop-filter: blur(10px);
-  padding: 0.36rem 0.95rem;
+  color: rgba(244, 241, 234, 0.92);
+  background: rgba(20, 33, 25, 0.4);
+  border: 1px solid rgba(244, 241, 234, 0.25);
+  backdrop-filter: blur(14px);
+  padding: 0.38rem 1rem;
   border-radius: 999px;
   margin-bottom: 1.65rem;
 }
@@ -530,7 +598,7 @@ select:focus {
   background: rgba(20, 33, 25, 0.42);
   color: #f4f1ea;
   border: 1px solid rgba(244, 241, 234, 0.34);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
   border-radius: 999px;
   padding: 0.78rem 1.55rem;
   font-family: inherit;
@@ -566,6 +634,365 @@ select:focus {
     transform: translate3d(3%, 2%, 0) scale(1.08);
     opacity: 1;
   }
+}
+
+/* ======================== YÜZEN CAM KAPSÜL ARAMA BARI ======================== */
+.berry-search-shell {
+  position: relative;
+  z-index: 20;
+  margin: -3.75rem auto 3.5rem;
+  max-width: 960px;
+}
+
+.berry-capsule {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 0.45rem 0.5rem 0.45rem 0.65rem;
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.berry-capsule-segment {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.12rem;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 0.58rem 1.2rem;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.berry-capsule-segment:hover {
+  background: color-mix(in srgb, var(--bg-elevated) 68%, transparent);
+}
+
+.berry-capsule-segment.muted {
+  opacity: 0.52;
+}
+
+.berry-capsule-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--moss);
+  line-height: 1.1;
+}
+
+.berry-capsule-value {
+  width: 100%;
+  font-size: 0.93rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.berry-capsule-value.placeholder {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.berry-capsule-divider {
+  width: 1px;
+  height: 30px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.berry-capsule-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-left: 0.25rem;
+  flex-shrink: 0;
+}
+
+.berry-capsule-clear {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-bg);
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.berry-capsule-clear:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.berry-capsule-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: var(--accent-primary);
+  color: var(--bg-canvas);
+  border: 1px solid var(--accent-primary);
+  border-radius: 999px;
+  padding: 0.85rem 1.55rem;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.18s ease;
+}
+
+.berry-capsule-go:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.berry-capsule-go:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.berry-search-hint {
+  margin-top: 0.7rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ======================== ORGANİK POPÜLER ŞEHİRLER (SIFIR KARE) ======================== */
+.berry-popular-organic {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem 1.65rem;
+  align-items: center;
+  padding: 0.5rem 0 1.5rem;
+}
+
+.popular-route-card {
+  position: relative;
+  min-height: 290px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  color: #faf8f3;
+  cursor: pointer;
+  box-shadow: var(--glass-shadow);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+}
+
+/* Her kart benzersiz organik silüette — sıfır dikdörtgen/kare */
+.berry-popular-organic .popular-route-card:nth-child(6n + 1) {
+  border-radius: 170px 170px 44px 44px;
+  min-height: 325px;
+}
+
+.berry-popular-organic .popular-route-card:nth-child(6n + 2) {
+  border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  align-items: center;
+  text-align: center;
+  justify-content: flex-end;
+  padding-bottom: 2.1rem;
+}
+
+.berry-popular-organic .popular-route-card:nth-child(6n + 3) {
+  border-radius: 46px 160px 46px 110px;
+  min-height: 315px;
+}
+
+.berry-popular-organic .popular-route-card:nth-child(6n + 4) {
+  border-radius: 120px 46px 150px 46px;
+  min-height: 300px;
+}
+
+.berry-popular-organic .popular-route-card:nth-child(6n + 5) {
+  border-radius: 999px;
+  min-height: 335px;
+  align-items: center;
+  text-align: center;
+  padding-bottom: 2.25rem;
+}
+
+.berry-popular-organic .popular-route-card:nth-child(6n + 6) {
+  border-radius: 44px 44px 170px 170px;
+  min-height: 305px;
+  padding-bottom: 2.2rem;
+  align-items: center;
+  text-align: center;
+}
+
+.popular-route-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 28, 21, 0.06) 28%, rgba(16, 28, 21, 0.8) 100%);
+  z-index: 0;
+}
+
+.popular-route-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.popular-route-card:hover {
+  transform: translateY(-7px) scale(1.015);
+}
+
+.popular-route-glass-tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: inherit;
+  padding: 0.24rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(244, 241, 234, 0.18);
+  border: 1px solid rgba(244, 241, 234, 0.32);
+  backdrop-filter: blur(10px);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #eaf2e9;
+  margin-bottom: 0.3rem;
+}
+
+/* ======================== BERRY MODAL (BUZLU CAM + KAPSÜL LİSTE) ======================== */
+.berry-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: rgba(14, 22, 17, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  animation: modalFadeIn 0.2s ease;
+}
+
+.berry-modal-glass {
+  width: 100%;
+  max-width: 520px;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  border-radius: 40px;
+  padding: 1.65rem 1.75rem 1.5rem;
+  box-shadow:
+    0 36px 80px -24px rgba(10, 20, 14, 0.45),
+    inset 0 1px 0 var(--glass-highlight);
+  animation: modalPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.berry-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.berry-modal-head h3 {
+  font-size: 1.38rem;
+  color: var(--text-primary);
+}
+
+.berry-modal-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-bg);
+  color: var(--text-secondary);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.berry-modal-close:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.berry-modal-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-right: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.berry-modal-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.78rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--bg-surface) 52%, transparent);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.berry-modal-item:hover {
+  background: var(--bg-mist);
+  border-color: var(--glass-edge);
+  transform: translateX(3px);
+}
+
+.berry-modal-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPopIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
 }
 
 /* ======================== KUTUSUZ EDİTORYAL ANA SAYFA AKIŞI ======================== */
@@ -604,7 +1031,6 @@ select:focus {
   line-height: 1.75;
 }
 
-/* Organik kemer (arch) & asimetrik fotoğraf dizilimi — sıfır kutu hissi */
 .berry-organic-gallery {
   display: grid;
   grid-template-columns: 1.15fr 0.95fr 1.05fr;
@@ -623,11 +1049,12 @@ select:focus {
   overflow: hidden;
   position: relative;
   background: var(--bg-elevated);
+  box-shadow: var(--glass-shadow);
 }
 
 .berry-arch-card:nth-child(1) .berry-arch-media {
   aspect-ratio: 4 / 5;
-  border-radius: 180px 180px 24px 24px;
+  border-radius: 190px 190px 44px 44px;
 }
 
 .berry-arch-card:nth-child(2) .berry-arch-media {
@@ -637,7 +1064,7 @@ select:focus {
 
 .berry-arch-card:nth-child(3) .berry-arch-media {
   aspect-ratio: 4 / 5;
-  border-radius: 28px 160px 28px 28px;
+  border-radius: 44px 180px 44px 120px;
 }
 
 .berry-arch-media img {
@@ -655,7 +1082,7 @@ select:focus {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 0 0.25rem;
+  padding: 0 0.4rem;
 }
 
 .berry-arch-meta strong {
@@ -670,7 +1097,6 @@ select:focus {
   color: var(--text-muted);
 }
 
-/* Kutusuz 3 sütunlu sakin özellik satırı (Berry tarzı ince ayırıcılar) */
 .berry-notes-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -694,7 +1120,6 @@ select:focus {
   color: var(--text-secondary);
 }
 
-/* Berry sakin alıntı / atmosfer bandı */
 .berry-ambient-strip {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
@@ -706,8 +1131,8 @@ select:focus {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border-radius: 28px 28px 140px 28px;
-  box-shadow: var(--shadow-card);
+  border-radius: 140px 48px 160px 48px;
+  box-shadow: var(--glass-shadow);
 }
 
 .berry-quote {
@@ -719,11 +1144,10 @@ select:focus {
   margin-bottom: 1rem;
 }
 
-/* CTA — Kutusuz sıcak orman/kâğıt çağrı bandı */
 .berry-cta {
   margin: 2rem 0 4.5rem;
-  padding: clamp(2.5rem, 5vw, 4rem);
-  border-radius: 36px;
+  padding: clamp(2.6rem, 5vw, 4.25rem);
+  border-radius: 56px 120px 56px 120px;
   background: var(--forest-deep);
   color: #f4f1ea;
   position: relative;
@@ -733,6 +1157,7 @@ select:focus {
   align-items: flex-end;
   gap: 2rem;
   flex-wrap: wrap;
+  box-shadow: var(--glass-shadow);
 }
 
 .berry-cta::before {
@@ -740,8 +1165,8 @@ select:focus {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 82% 20%, rgba(169, 203, 178, 0.22), transparent 55%),
-    radial-gradient(circle at 12% 90%, rgba(243, 231, 189, 0.14), transparent 50%);
+    radial-gradient(circle at 82% 20%, rgba(169, 203, 178, 0.24), transparent 55%),
+    radial-gradient(circle at 12% 90%, rgba(243, 231, 189, 0.16), transparent 50%);
   pointer-events: none;
 }
 
@@ -824,60 +1249,26 @@ select:focus {
   color: var(--text-muted);
 }
 
-/* ======================== REHBER POPÜLER KARTLAR & ÇİPLER ======================== */
-.popular-route-card {
-  position: relative;
-  min-height: 245px;
-  border-radius: 26px;
-  overflow: hidden;
-  background-size: cover;
-  background-position: center;
-  padding: 1.45rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.2rem;
-  color: #faf8f3;
-  cursor: pointer;
-  box-shadow: var(--shadow-soft);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-}
-
-.popular-route-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(16, 28, 21, 0.08) 25%, rgba(16, 28, 21, 0.82) 100%);
-  z-index: 0;
-}
-
-.popular-route-card > * {
-  position: relative;
-  z-index: 1;
-}
-
-.popular-route-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-card);
-}
-
 .klook-chip {
-  background: var(--bg-surface);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
   color: var(--text-primary);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--glass-edge);
   border-radius: 999px;
   cursor: pointer;
   font-family: inherit;
   font-weight: 500;
-  transition: background 0.18s ease, border-color 0.18s ease;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
 }
 
 .klook-chip:hover {
   background: var(--bg-mist);
   border-color: var(--moss);
+  transform: translateY(-1px);
 }
 
-/* ======================== İSTATİSTİK & HAVA DURUMU ======================== */
+/* ======================== İSTATİSTİK & BERRY CAM HAVA DURUMU ======================== */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
@@ -908,15 +1299,20 @@ select:focus {
 }
 
 .weather-panel {
-  background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
-  border: 1px solid var(--border-subtle);
-  border-radius: 26px;
-  padding: 1.75rem;
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 44px;
+  padding: 1.85rem 2.1rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1.75rem;
   flex-wrap: wrap;
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
 }
 
 .weather-current {
@@ -940,34 +1336,36 @@ select:focus {
 
 .weather-forecast-strip {
   display: flex;
-  gap: 0.6rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
 }
 
+/* Küçük kareler yerine dikey cam haplar */
 .forecast-day {
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-subtle);
-  border-radius: 18px;
-  padding: 0.72rem 0.9rem;
-  min-width: 82px;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  padding: 0.95rem 0.85rem;
+  min-width: 74px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.3rem;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
 }
 
 .forecast-date {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   color: var(--text-muted);
 }
 
 .forecast-temps {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
-/* ======================== DESTİNASYON DETAY SAYFASI ======================== */
+/* ======================== DESTİNASYON DETAY SAYFASI (SIFIR KARE) ======================== */
 .apple-detail-page {
   position: relative;
 }
@@ -990,25 +1388,29 @@ select:focus {
 
 .apple-subnav {
   position: sticky;
-  top: 66px;
+  top: 5.1rem;
   z-index: 60;
-  background: color-mix(in srgb, var(--bg-canvas) 90%, transparent);
-  backdrop-filter: blur(14px);
-  border: 1px solid var(--border-subtle);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--glass-edge);
   border-radius: 999px;
-  padding: 0.55rem 1.05rem;
-  margin-bottom: 1.65rem;
+  padding: 0.52rem 1rem;
+  margin-bottom: 1.75rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 0.85rem;
   flex-wrap: wrap;
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
 }
 
 .apple-subnav-links {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.95rem;
   flex-wrap: wrap;
 }
 
@@ -1025,13 +1427,14 @@ select:focus {
 
 .apple-hero-stage {
   position: relative;
-  min-height: 500px;
-  border-radius: 34px;
+  min-height: 510px;
+  border-radius: 48px 110px 48px 110px;
   overflow: hidden;
   display: flex;
   align-items: flex-end;
-  margin-bottom: 2.25rem;
+  margin-bottom: 2.5rem;
   background: var(--forest-deep);
+  box-shadow: var(--glass-shadow);
 }
 
 .apple-hero-bg {
@@ -1047,8 +1450,8 @@ select:focus {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(16, 26, 20, 0.2) 0%,
-    rgba(16, 26, 20, 0.62) 55%,
+    rgba(16, 26, 20, 0.18) 0%,
+    rgba(16, 26, 20, 0.6) 55%,
     rgba(16, 26, 20, 0.9) 100%
   );
 }
@@ -1056,7 +1459,7 @@ select:focus {
 .apple-hero-content {
   position: relative;
   z-index: 2;
-  padding: clamp(2rem, 4.5vw, 3.5rem);
+  padding: clamp(2.1rem, 4.5vw, 3.6rem);
   color: #faf8f3;
   max-width: 820px;
 }
@@ -1065,11 +1468,11 @@ select:focus {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.32rem 0.88rem;
+  padding: 0.32rem 0.9rem;
   border-radius: 999px;
-  background: rgba(250, 248, 243, 0.14);
+  background: rgba(250, 248, 243, 0.15);
   border: 1px solid rgba(250, 248, 243, 0.28);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
   font-size: 0.78rem;
   font-weight: 500;
   color: #faf8f3;
@@ -1095,7 +1498,7 @@ select:focus {
 .apple-hero-content .btn-outline {
   color: #faf8f3;
   border-color: rgba(250, 248, 243, 0.45);
-  background: rgba(16, 26, 20, 0.32);
+  background: rgba(16, 26, 20, 0.34);
 }
 
 .apple-hero-content .btn-outline:hover {
@@ -1126,7 +1529,7 @@ select:focus {
   line-height: 1.2;
 }
 
-/* Galeri */
+/* Gezilecek Yerler — Kemer & Yaprak Formlu Organik Galeri */
 .apple-gallery-header {
   display: flex;
   justify-content: space-between;
@@ -1142,17 +1545,19 @@ select:focus {
 }
 
 .apple-circle-btn {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-surface);
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(14px);
   color: var(--text-primary);
   font-size: 1.3rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 
@@ -1163,22 +1568,39 @@ select:focus {
 
 .apple-poster-rail {
   display: flex;
-  gap: 1.25rem;
+  gap: 1.4rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding-bottom: 0.85rem;
+  padding: 0.35rem 0.2rem 1rem;
 }
 
 .apple-poster-card {
   position: relative;
   flex: 0 0 325px;
-  height: 435px;
-  border-radius: 28px;
+  height: 440px;
   overflow: hidden;
   scroll-snap-align: start;
   text-decoration: none;
   color: #faf8f3;
   background: var(--forest-deep);
+  box-shadow: var(--glass-shadow);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.apple-poster-card:nth-child(3n + 1) {
+  border-radius: 170px 170px 44px 44px;
+}
+
+.apple-poster-card:nth-child(3n + 2) {
+  border-radius: 44px 150px 44px 120px;
+}
+
+.apple-poster-card:nth-child(3n + 3) {
+  border-radius: 150px 44px 120px 44px;
+}
+
+.apple-poster-card:hover {
+  transform: translateY(-6px);
 }
 
 .apple-poster-img {
@@ -1195,14 +1617,14 @@ select:focus {
 .apple-poster-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(16, 26, 20, 0.16) 0%, rgba(16, 26, 20, 0.88) 100%);
+  background: linear-gradient(180deg, rgba(16, 26, 20, 0.14) 0%, rgba(16, 26, 20, 0.88) 100%);
 }
 
 .apple-poster-top {
   position: absolute;
-  top: 1.05rem;
-  left: 1.05rem;
-  right: 1.05rem;
+  top: 1.35rem;
+  left: 1.35rem;
+  right: 1.35rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1215,18 +1637,18 @@ select:focus {
   color: #15231b;
   font-size: 0.74rem;
   font-weight: 700;
-  padding: 0.24rem 0.62rem;
+  padding: 0.24rem 0.65rem;
   border-radius: 999px;
 }
 
 .apple-poster-badge {
-  background: rgba(16, 26, 20, 0.55);
-  backdrop-filter: blur(8px);
+  background: rgba(16, 26, 20, 0.5);
+  backdrop-filter: blur(10px);
   color: #edf1ec;
   font-size: 0.72rem;
-  padding: 0.24rem 0.68rem;
+  padding: 0.24rem 0.7rem;
   border-radius: 999px;
-  max-width: 210px;
+  max-width: 195px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1237,7 +1659,7 @@ select:focus {
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 1.45rem;
+  padding: 1.55rem 1.6rem 1.65rem;
   z-index: 2;
 }
 
@@ -1262,17 +1684,20 @@ select:focus {
   color: #cfe4d4;
 }
 
-/* İnteraktif Harita */
+/* İnteraktif Harita — Berry Cam Çerçeve */
 .na-map-shell {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 28px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 42px;
   overflow: hidden;
-  box-shadow: var(--shadow-soft);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
 }
 
 .na-map-topbar {
-  padding: 0.95rem 1.35rem;
+  padding: 1rem 1.6rem;
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
   justify-content: space-between;
@@ -1289,7 +1714,7 @@ select:focus {
   font-weight: 600;
   color: var(--accent-primary);
   background: var(--bg-mist);
-  padding: 0.26rem 0.78rem;
+  padding: 0.28rem 0.85rem;
   border-radius: 999px;
 }
 
@@ -1327,7 +1752,7 @@ select:focus {
   width: 100%;
   height: 110px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 16px;
   margin-bottom: 0.5rem;
 }
 
@@ -1345,33 +1770,45 @@ select:focus {
   margin-top: 0.2rem;
 }
 
-/* Yöresel Yemekler */
+/* Yöresel Yemekler — Organik Tabak + Buzlu Cam Vitrin */
 .apple-food-showcase {
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
+  gap: 1.65rem;
 }
 
 .apple-food-spotlight {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 30px;
-  overflow: hidden;
-  box-shadow: var(--shadow-soft);
+  grid-template-columns: 0.95fr 1.15fr;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.85rem;
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 48px;
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+.apple-food-spotlight-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .apple-food-spotlight-media img {
   width: 100%;
-  height: 100%;
-  min-height: 320px;
-  max-height: 410px;
+  max-width: 380px;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
+  border-radius: 46% 54% 52% 48% / 48% 45% 55% 52%;
+  box-shadow: 0 22px 46px -22px rgba(18, 32, 23, 0.38);
 }
 
 .apple-food-spotlight-copy {
-  padding: 2.35rem;
+  padding: 0.75rem 1.25rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1387,20 +1824,20 @@ select:focus {
 }
 
 .apple-food-spotlight-copy h3 {
-  font-size: 1.85rem;
+  font-size: 1.95rem;
   color: var(--text-primary);
   line-height: 1.18;
 }
 
 .apple-food-spotlight-copy p {
-  font-size: 0.94rem;
+  font-size: 0.95rem;
   color: var(--text-secondary);
 }
 
 .apple-food-bento {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1.25rem;
+  gap: 1.4rem;
 }
 
 .apple-food-bento .bento-wide {
@@ -1410,12 +1847,22 @@ select:focus {
 .apple-food-tile {
   position: relative;
   display: block;
-  height: 290px;
-  border-radius: 26px;
+  height: 300px;
+  border-radius: 96px 40px 96px 40px;
   overflow: hidden;
   text-decoration: none;
   color: #faf8f3;
   background: var(--forest-deep);
+  box-shadow: var(--glass-shadow);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.apple-food-bento > :nth-child(even) .apple-food-tile {
+  border-radius: 40px 96px 40px 96px;
+}
+
+.apple-food-tile:hover {
+  transform: translateY(-5px);
 }
 
 .apple-food-tile img {
@@ -1426,7 +1873,7 @@ select:focus {
 }
 
 .apple-food-tile:hover img {
-  transform: scale(1.05);
+  transform: scale(1.06);
 }
 
 .apple-food-tile-scrim {
@@ -1440,7 +1887,7 @@ select:focus {
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 1.45rem;
+  padding: 1.65rem 1.85rem;
   z-index: 2;
 }
 
@@ -1450,13 +1897,14 @@ select:focus {
   font-weight: 600;
   background: rgba(244, 241, 234, 0.18);
   border: 1px solid rgba(244, 241, 234, 0.3);
-  padding: 0.22rem 0.65rem;
+  backdrop-filter: blur(8px);
+  padding: 0.22rem 0.68rem;
   border-radius: 999px;
   margin-bottom: 0.45rem;
 }
 
 .apple-food-tile-content h4 {
-  font-size: 1.26rem;
+  font-size: 1.28rem;
   margin-bottom: 0.25rem;
 }
 
@@ -1469,13 +1917,16 @@ select:focus {
   overflow: hidden;
 }
 
-/* Uçuş Paneli */
+/* Uçuş Paneli — Berry Cam Bulut */
 .flight-panel {
-  background: color-mix(in srgb, var(--bg-surface) 90%, transparent);
-  border: 1px solid var(--border-subtle);
-  border-radius: 26px;
-  padding: 1.85rem;
-  box-shadow: var(--shadow-soft);
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 42px;
+  padding: 2rem;
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
 }
 
 .flight-controls {
@@ -1491,7 +1942,7 @@ select:focus {
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--text-muted);
-  margin-bottom: 0.35rem;
+  margin: 0 0 0.35rem 0.65rem;
 }
 
 .flight-result-bar {
@@ -1519,7 +1970,7 @@ select:focus {
   flex-wrap: wrap;
 }
 
-/* 24 Saatlik Rota — Kutusuz ince üst çizgili akış */
+/* 24 Saatlik Rota — Kutusuz ince çizgili akış */
 .timeline-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -1554,11 +2005,12 @@ select:focus {
   color: var(--text-secondary);
 }
 
-/* Günlükler & Yorumlar */
+/* Günlükler & Yorumlar — Berry Cam */
 .dest-journal-empty {
-  background: transparent;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
   border: 1px dashed var(--border-strong);
-  border-radius: 26px;
+  border-radius: 40px;
   padding: 2.25rem;
   display: flex;
   justify-content: space-between;
@@ -1570,25 +2022,30 @@ select:focus {
 .dest-journal-list {
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
+  gap: 1.45rem;
 }
 
 .dest-journal-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 26px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid var(--glass-edge);
+  border-radius: 40px;
   overflow: hidden;
-  box-shadow: var(--shadow-soft);
+  padding: 0.85rem;
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
 }
 
 .dest-journal-media img {
   width: 100%;
   max-height: 330px;
   object-fit: cover;
+  border-radius: 32px;
 }
 
 .dest-journal-body {
-  padding: 1.65rem;
+  padding: 1.35rem 1.25rem 1rem;
 }
 
 .dest-journal-meta {
@@ -1609,7 +2066,7 @@ select:focus {
 .dest-journal-author {
   color: var(--accent-primary);
   background: var(--bg-mist);
-  padding: 0.14rem 0.62rem;
+  padding: 0.16rem 0.68rem;
   border-radius: 999px;
   font-weight: 600;
 }
@@ -1617,13 +2074,13 @@ select:focus {
 .dest-journal-private {
   color: var(--text-secondary);
   border: 1px solid var(--border-strong);
-  padding: 0.1rem 0.55rem;
+  padding: 0.12rem 0.6rem;
   border-radius: 999px;
   font-size: 0.74rem;
 }
 
 .dest-journal-title {
-  font-size: 1.38rem;
+  font-size: 1.4rem;
   color: var(--text-primary);
   margin-bottom: 0.5rem;
 }
@@ -1653,10 +2110,10 @@ select:focus {
 }
 
 .dest-comment-item {
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  padding: 0.75rem 1rem;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-edge);
+  border-radius: 26px;
+  padding: 0.8rem 1.15rem;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -1709,6 +2166,10 @@ select:focus {
   animation: shimmer 1.4s infinite linear;
 }
 
+.skeleton-box {
+  border-radius: 36px;
+}
+
 .skeleton-line {
   height: 15px;
   border-radius: 999px;
@@ -1718,25 +2179,22 @@ select:focus {
 .apple-skeleton-rail {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
+  gap: 1.4rem;
 }
 
 .apple-skeleton-poster {
   height: 410px;
-  border-radius: 28px;
+  border-radius: 170px 170px 44px 44px;
 }
 
 @keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
 /* ======================== RESPONSIVE ======================== */
 @media (max-width: 900px) {
+  .berry-popular-organic,
   .berry-organic-gallery,
   .berry-notes-row,
   .berry-ambient-strip,
@@ -1750,174 +2208,22 @@ select:focus {
     grid-column: span 1;
   }
 
+  .berry-popular-organic .popular-route-card:nth-child(6n + 2) {
+    aspect-ratio: auto;
+    min-height: 290px;
+    border-radius: 140px 44px 140px 44px;
+  }
+
   .berry-footer-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 600px) {
-  .berry-footer-grid {
-    grid-template-columns: 1fr;
-  }
-}
-/* ======================== BERRY YÜZEN CAM KAPSÜL ARAMA BARI ======================== */
-.berry-search-shell {
-  position: relative;
-  z-index: 20;
-  margin: -3.75rem auto 3.25rem;
-  max-width: 960px;
-}
-
-.berry-capsule {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  background: color-mix(in srgb, var(--bg-surface) 78%, transparent);
-  backdrop-filter: blur(22px) saturate(135%);
-  -webkit-backdrop-filter: blur(22px) saturate(135%);
-  border: 1px solid color-mix(in srgb, var(--border-strong) 85%, rgba(255, 255, 255, 0.5));
-  border-radius: 999px;
-  padding: 0.45rem 0.5rem 0.45rem 0.65rem;
-  box-shadow:
-    0 24px 54px -26px rgba(15, 27, 20, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.berry-capsule:hover {
-  box-shadow:
-    0 28px 60px -24px rgba(15, 27, 20, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-
-.berry-capsule-segment {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 0.12rem;
-  background: transparent;
-  border: none;
-  border-radius: 999px;
-  padding: 0.58rem 1.2rem;
-  text-align: left;
-  font-family: inherit;
-  cursor: pointer;
-  transition: background-color 0.2s ease, opacity 0.2s ease;
-}
-
-.berry-capsule-segment:hover {
-  background: color-mix(in srgb, var(--bg-elevated) 68%, transparent);
-}
-
-.berry-capsule-segment.muted {
-  opacity: 0.52;
-}
-
-.berry-capsule-segment.muted:hover {
-  opacity: 0.82;
-}
-
-.berry-capsule-label {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--moss);
-  line-height: 1.1;
-}
-
-.berry-capsule-value {
-  width: 100%;
-  font-size: 0.93rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.berry-capsule-value.placeholder {
-  font-weight: 400;
-  color: var(--text-muted);
-}
-
-.berry-capsule-divider {
-  width: 1px;
-  height: 30px;
-  background: var(--border-subtle);
-  flex-shrink: 0;
-}
-
-.berry-capsule-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding-left: 0.25rem;
-  flex-shrink: 0;
-}
-
-.berry-capsule-clear {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid var(--border-subtle);
-  background: color-mix(in srgb, var(--bg-canvas) 75%, transparent);
-  color: var(--text-secondary);
-  font-size: 1.05rem;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-.berry-capsule-clear:hover {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-}
-
-.berry-capsule-go {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  background: var(--accent-primary);
-  color: var(--bg-canvas);
-  border: 1px solid var(--accent-primary);
-  border-radius: 999px;
-  padding: 0.85rem 1.55rem;
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
-}
-
-.berry-capsule-go:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 12px 24px -14px rgba(21, 35, 27, 0.5);
-}
-
-.berry-capsule-go:disabled {
-  opacity: 0.48;
-  cursor: not-allowed;
-}
-
-.berry-search-hint {
-  margin-top: 0.7rem;
-  text-align: center;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
 @media (max-width: 820px) {
+  .berry-header {
+    border-radius: 28px;
+  }
+
   .berry-search-shell {
     margin: -2.25rem auto 2.5rem;
   }
@@ -1925,14 +2231,14 @@ select:focus {
   .berry-capsule {
     flex-direction: column;
     align-items: stretch;
-    border-radius: 26px;
-    padding: 0.65rem;
+    border-radius: 34px;
+    padding: 0.7rem;
     gap: 0.15rem;
   }
 
   .berry-capsule-segment {
-    border-radius: 16px;
-    padding: 0.65rem 0.9rem;
+    border-radius: 22px;
+    padding: 0.65rem 0.95rem;
   }
 
   .berry-capsule-divider {
@@ -1947,5 +2253,16 @@ select:focus {
 
   .berry-capsule-go {
     flex: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .berry-footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .apple-hero-stage,
+  .berry-cta {
+    border-radius: 34px;
   }
 }
