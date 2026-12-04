@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import LocationModal from './LocationModal';
 import DestinationDetail from './DestinationDetail';
 import {
@@ -95,6 +95,7 @@ export default function CountryGuide({
   const [city, setCity] = useState('');
   const [selectedCityObj, setSelectedCityObj] = useState(null);
   const [district, setDistrict] = useState('');
+  const [selectedDistrictObj, setSelectedDistrictObj] = useState(null);
 
   const [modalType, setModalType] = useState(null);
   const [countryItems, setCountryItems] = useState([]);
@@ -149,57 +150,99 @@ export default function CountryGuide({
     setCity('');
     setSelectedCityObj(null);
     setDistrict('');
+    setSelectedDistrictObj(null);
     setCityItems([]);
     setDistrictItems([]);
     setModalType(null);
-    onSelectDestination({
-      type: 'country',
-      countryName: item.label,
-      countryAltName: item.altLabel || item.label,
-      countryCode: item.code || '',
-      cityName: '',
-    });
   };
 
   const handleSelectCity = (item) => {
     setCity(item.label);
     setSelectedCityObj(item);
     setDistrict('');
+    setSelectedDistrictObj(null);
     setDistrictItems([]);
     setModalType(null);
-    onSelectDestination({
-      type: 'city',
-      isDistrict: false,
-      countryName,
-      countryAltName,
-      countryCode,
-      cityName: item.label,
-      englishName: item.rawName || item.label,
-      stateCode: item.stateCode || null,
-      lat: item.lat ?? null,
-      lon: item.lon ?? null,
-    });
   };
 
   const handleSelectDistrict = (item) => {
     setDistrict(item.label);
+    setSelectedDistrictObj(item);
     setModalType(null);
-    onSelectDestination({
-      type: 'city',
-      isDistrict: true,
+  };
+
+  const handleClearSelection = () => {
+    setCountryName('');
+    setCountryAltName('');
+    setCountryCode('');
+    setCity('');
+    setSelectedCityObj(null);
+    setDistrict('');
+    setSelectedDistrictObj(null);
+    setCityItems([]);
+    setDistrictItems([]);
+  };
+
+  // Seçili en derin seviyeye göre hedef rotayı oluştur
+  const pendingDestination = useMemo(() => {
+    if (!countryName) return null;
+
+    if (selectedDistrictObj) {
+      return {
+        type: 'city',
+        isDistrict: true,
+        countryName,
+        countryAltName,
+        countryCode,
+        cityName: selectedDistrictObj.label,
+        englishName: selectedDistrictObj.rawName || selectedDistrictObj.label,
+        stateCode: selectedDistrictObj.stateCode || selectedCityObj?.stateCode || null,
+        parentCityName: selectedCityObj?.label || city,
+        parentCityEnName: selectedCityObj?.rawName || city,
+        parentCityLat: selectedCityObj?.lat ?? null,
+        parentCityLon: selectedCityObj?.lon ?? null,
+        lat: selectedDistrictObj.lat ?? null,
+        lon: selectedDistrictObj.lon ?? null,
+      };
+    }
+
+    if (selectedCityObj) {
+      return {
+        type: 'city',
+        isDistrict: false,
+        countryName,
+        countryAltName,
+        countryCode,
+        cityName: selectedCityObj.label,
+        englishName: selectedCityObj.rawName || selectedCityObj.label,
+        stateCode: selectedCityObj.stateCode || null,
+        lat: selectedCityObj.lat ?? null,
+        lon: selectedCityObj.lon ?? null,
+      };
+    }
+
+    return {
+      type: 'country',
       countryName,
       countryAltName,
       countryCode,
-      cityName: item.label,
-      englishName: item.rawName || item.label,
-      stateCode: item.stateCode || selectedCityObj?.stateCode || null,
-      parentCityName: selectedCityObj?.label || city,
-      parentCityEnName: selectedCityObj?.rawName || city,
-      parentCityLat: selectedCityObj?.lat ?? null,
-      parentCityLon: selectedCityObj?.lon ?? null,
-      lat: item.lat ?? null,
-      lon: item.lon ?? null,
-    });
+      cityName: '',
+    };
+  }, [
+    countryName,
+    countryAltName,
+    countryCode,
+    city,
+    selectedCityObj,
+    selectedDistrictObj,
+  ]);
+
+  const handleGo = () => {
+    if (!pendingDestination) {
+      openCountryModal();
+      return;
+    }
+    onSelectDestination(pendingDestination);
   };
 
   if (selectedDestination) {
@@ -215,6 +258,7 @@ export default function CountryGuide({
           setCity(label);
           setSelectedCityObj(isObj ? chosen : { label, stateCode: nextStateCode });
           setDistrict('');
+          setSelectedDistrictObj(null);
           onSelectDestination({
             type: 'city',
             isDistrict: false,
@@ -230,6 +274,7 @@ export default function CountryGuide({
         }}
         onSelectDistrict={(chosen, parentInfo) => {
           setDistrict(chosen.label);
+          setSelectedDistrictObj(chosen);
           onSelectDestination({
             type: 'city',
             isDistrict: true,
@@ -251,6 +296,7 @@ export default function CountryGuide({
           setCity('');
           setSelectedCityObj(null);
           setDistrict('');
+          setSelectedDistrictObj(null);
           onSelectDestination({
             type: 'country',
             countryName: countryInfo.countryName,
@@ -268,17 +314,47 @@ export default function CountryGuide({
   return (
     <div>
       <div className="card">
-        <h2 style={{ marginBottom: '0.35rem' }}>Ülke, Şehir ve İlçe Rehberi</h2>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '0.5rem',
+            marginBottom: '0.35rem',
+          }}
+        >
+          <h2>Ülke, Şehir ve İlçe Rehberi</h2>
+          {countryName && (
+            <button
+              type="button"
+              onClick={handleClearSelection}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: 'var(--text-muted)',
+                fontSize: '0.82rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                textDecoration: 'underline',
+              }}
+            >
+              Seçimi Temizle
+            </button>
+          )}
+        </div>
+
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '1rem' }}>
-          Önce ülke, ardından yalnızca ana şehirleri seç; dilersen seçtiğin şehrin ilçelerini de
-          ayrıca keşfet.
+          Ülke, dilersen şehir ve ilçe seçimini yaptıktan sonra <strong>Git</strong> butonuna
+          basarak rehberi aç.
         </p>
 
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))',
             gap: '0.75rem',
+            alignItems: 'stretch',
           }}
         >
           <input
@@ -291,7 +367,7 @@ export default function CountryGuide({
           />
           <input
             type="text"
-            placeholder={countryName ? `2. ${countryName} şehri seçin...` : '2. Önce ülke seçin'}
+            placeholder={countryName ? `2. ${countryName} şehri (isteğe bağlı)` : '2. Önce ülke seçin'}
             value={city}
             readOnly
             onClick={() => openCityModal()}
@@ -299,12 +375,22 @@ export default function CountryGuide({
           />
           <input
             type="text"
-            placeholder={city ? `3. ${city} ilçesi seçin...` : '3. Önce şehir seçin'}
+            placeholder={city ? `3. ${city} ilçesi (isteğe bağlı)` : '3. Önce şehir seçin'}
             value={district}
             readOnly
             onClick={openDistrictModal}
             style={{ marginBottom: 0, cursor: 'pointer', opacity: city ? 1 : 0.6 }}
           />
+          <button
+            type="button"
+            className="btn"
+            disabled={!countryName}
+            onMouseEnter={() => pendingDestination && prefetchDestination(pendingDestination)}
+            onClick={handleGo}
+            style={{ minHeight: '44px', whiteSpace: 'nowrap' }}
+          >
+            {district ? `${district} — Git →` : city ? `${city} — Git →` : countryName ? `${countryName} — Git →` : 'Git →'}
+          </button>
         </div>
       </div>
 
@@ -340,7 +426,7 @@ export default function CountryGuide({
                 onMouseEnter={() => prefetchDestination(payload)}
                 onClick={() => onSelectDestination(payload)}
               >
-                <span style={{ fontSize: '0.78rem', color: '#fed7aa', fontWeight: 600 }}>
+                <span style={{ fontSize: '0.78rem', color: '#cfe0e8', fontWeight: 600 }}>
                   {item.countryName}
                 </span>
                 <h3 style={{ fontSize: '1.25rem' }}>{item.cityName}</h3>
