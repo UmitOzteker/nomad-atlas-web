@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { State, City } from 'country-state-city';
 import LocationModal from './LocationModal';
 import ScrollReveal from './ScrollReveal';
+import DestinationJournals from './DestinationJournals';
 
 const destinationCache = new Map();
 
@@ -682,6 +683,7 @@ const fetchWeatherAndForecast = async (lat, lon) => {
 };
 
 export default function DestinationDetail({
+  user,
   destination,
   onBack,
   onSelectCity,
@@ -1131,6 +1133,7 @@ export default function DestinationDetail({
           <a href="#bolum-yemek">Ne Yenir?</a>
           <a href="#bolum-ucus">Uçak Bileti</a>
           <a href="#bolum-rota">24 Saatlik Rota</a>
+          <a href="#bolum-gunlukler">Günlükler</a>
           {countryCode && (
             <button
               type="button"
@@ -1679,7 +1682,11 @@ export default function DestinationDetail({
           </div>
         </ScrollReveal>
       </section>
-
+      <DestinationJournals
+        destination={destination}
+        user={user}
+        onNavigate={onNavigate}
+        />      
       <LocationModal
         isOpen={isCityModalOpen}
         title={`${countryName} - Şehir Seç`}

@@ -116,6 +116,7 @@ export default function App() {
         <div>
           {activeTab === 'countries' && (
             <CountryGuide
+              user={user}
               selectedDestination={selectedDestination}
               onSelectDestination={setSelectedDestination}
               onNavigate={navigateTo}

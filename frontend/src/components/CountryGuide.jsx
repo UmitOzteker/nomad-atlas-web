@@ -76,6 +76,7 @@ const FEATURED_CITIES = [
 ];
 
 export default function CountryGuide({
+  user,
   selectedDestination,
   onSelectDestination,
   onNavigate,
@@ -158,6 +159,7 @@ export default function CountryGuide({
   if (selectedDestination) {
     return (
       <DestinationDetail
+        user={user}
         destination={selectedDestination}
         onBack={() => onSelectDestination(null)}
         onSelectCity={(chosen) => {
