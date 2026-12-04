@@ -11,6 +11,9 @@ frontend/dist/
 .env
 .env.local
 
+# Gizli anahtarlar (API token vb.) — asla commit'lenmez
+backend/src/main/resources/application-secrets.properties
+
 # IDE (IntelliJ IDEA & VS Code)
 .idea/
 *.iml
