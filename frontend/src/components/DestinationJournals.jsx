@@ -2,25 +2,37 @@ import { useState, useEffect, useCallback } from 'react';
 import api from '../api';
 import ScrollReveal from './ScrollReveal';
 
-const normalizeText = (value) =>
+const cleanPlaceSuffix = (value) =>
   (value || '')
+    .replace(
+      /\s+(Province|Prefecture|Governorate|Region|Municipality|District|State|Oblast|County|İli|Vilayeti)$/i,
+      ''
+    )
+    .trim();
+
+const normalizeText = (value) =>
+  cleanPlaceSuffix(value)
     .toLocaleLowerCase('tr-TR')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/ı/g, 'i')
+    .replace(/\s+/g, ' ')
     .trim();
 
-const matchesAnyTarget = (fieldValue, targets) => {
+const matchesExactTarget = (fieldValue, targets) => {
   const normField = normalizeText(fieldValue);
   if (!normField) return false;
+
+  // "Kadıköy, İstanbul" gibi virgüllü girişleri parçalarına ayırıp tam eşleştir
+  const fieldParts = normField
+    .split(/[,/|-]+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
   return targets.some((t) => {
     const normTarget = normalizeText(t);
-    return (
-      normTarget &&
-      (normField === normTarget ||
-        normField.includes(normTarget) ||
-        normTarget.includes(normField))
-    );
+    if (!normTarget) return false;
+    return normField === normTarget || fieldParts.includes(normTarget);
   });
 };
 
@@ -29,7 +41,6 @@ export default function DestinationJournals({ destination, user, onNavigate }) {
   const placeTitle = type === 'city' ? cityName : countryName;
 
   const [journals, setJournals] = useState([]);
-  const [showingCountryFallback, setShowingCountryFallback] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -58,7 +69,6 @@ export default function DestinationJournals({ destination, user, onNavigate }) {
     const loadJournals = async () => {
       setLoading(true);
       setError('');
-      setShowingCountryFallback(false);
 
       try {
         const requests = [api.get('/journals/public')];
@@ -77,36 +87,34 @@ export default function DestinationJournals({ destination, user, onNavigate }) {
           }
         });
 
-        const allJournals = Array.from(mergedMap.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
+        const allJournals = Array.from(mergedMap.values()).sort(
+          (a, b) => (b.id || 0) - (a.id || 0)
+        );
 
         const cityTargets = [cityName, englishName].filter(Boolean);
         const countryTargets = [countryName, countryAltName].filter(Boolean);
 
         let filtered = [];
-        let fallbackUsed = false;
 
         if (type === 'city') {
-          filtered = allJournals.filter((j) => matchesAnyTarget(j.city, cityTargets));
-          if (filtered.length === 0 && countryTargets.length > 0) {
-            const countryMatches = allJournals.filter((j) =>
-              matchesAnyTarget(j.countryName, countryTargets)
-            );
-            if (countryMatches.length > 0) {
-              filtered = countryMatches;
-              fallbackUsed = true;
+          filtered = allJournals.filter((j) => {
+            const cityMatch = matchesExactTarget(j.city, cityTargets);
+            if (!cityMatch) return false;
+            // Günlükte ülke alanı doluysa aynı ülkede olduğunu doğrula
+            if (j.countryName && countryTargets.length > 0) {
+              return matchesExactTarget(j.countryName, countryTargets);
             }
-          }
+            return true;
+          });
         } else {
           filtered = allJournals.filter((j) =>
-            matchesAnyTarget(j.countryName, countryTargets)
+            matchesExactTarget(j.countryName, countryTargets)
           );
         }
 
         if (!active) return;
         setJournals(filtered);
-        setShowingCountryFallback(fallbackUsed);
 
-        // Listelenen günlüklerin yorumlarını paralel çek
         await Promise.all(filtered.map((j) => fetchCommentsForJournal(j.id)));
       } catch {
         if (active) setError('Günlükler yüklenirken bir sorun oluştu.');
@@ -160,9 +168,7 @@ export default function DestinationJournals({ destination, user, onNavigate }) {
             <span className="section-eyebrow">TOPLULUK DENEYİMLERİ & YORUMLAR</span>
             <h2 className="apple-section-title">{placeTitle} gezgin günlükleri.</h2>
             <p style={{ color: 'var(--text-secondary)', marginTop: '0.35rem', maxWidth: '640px' }}>
-              {showingCountryFallback
-                ? `${cityName} için henüz günlük paylaşılmamış; ${countryName} genelindeki gezgin notlarını inceleyip yorum bırakabilirsin.`
-                : `${placeTitle} rotasını ziyaret eden gezginlerin notlarını oku, sorularını ve yorumlarını paylaş.`}
+              {placeTitle} rotasını ziyaret eden gezginlerin notlarını oku, sorularını ve yorumlarını paylaş.
             </p>
           </div>
           <button
@@ -234,7 +240,6 @@ export default function DestinationJournals({ destination, user, onNavigate }) {
                     <h3 className="dest-journal-title">{journal.title}</h3>
                     <p className="dest-journal-notes">{journal.notes}</p>
 
-                    {/* Yorumlar Alanı */}
                     <div className="dest-comments-box">
                       <div className="dest-comments-header">
                         <strong>Yorumlar ({comments.length})</strong>
