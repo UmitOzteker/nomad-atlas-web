@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import LocationModal from './LocationModal';
 import DestinationDetail from './DestinationDetail';
-import { loadLocationLib, prefetchDestination } from '../utils/destinationService';
+import {
+  loadLocationLib,
+  getCountryCitiesOnly,
+  getDistrictsOfCity,
+  prefetchDestination,
+} from '../utils/destinationService';
 
 const getTurkishCountryName = (isoCode, fallback) => {
   try {
@@ -19,6 +24,7 @@ const FEATURED_CITIES = [
     countryName: 'Türkiye',
     countryAltName: 'Turkey',
     countryCode: 'TR',
+    stateCode: '34',
     lat: 41.0082,
     lon: 28.9784,
     image: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=700&q=80',
@@ -85,11 +91,15 @@ export default function CountryGuide({
   const [countryName, setCountryName] = useState('');
   const [countryAltName, setCountryAltName] = useState('');
   const [countryCode, setCountryCode] = useState('');
-  const [city, setCity] = useState('');
-  const [modalType, setModalType] = useState(null);
 
+  const [city, setCity] = useState('');
+  const [selectedCityObj, setSelectedCityObj] = useState(null);
+  const [district, setDistrict] = useState('');
+
+  const [modalType, setModalType] = useState(null);
   const [countryItems, setCountryItems] = useState([]);
   const [cityItems, setCityItems] = useState([]);
+  const [districtItems, setDistrictItems] = useState([]);
 
   const openCountryModal = async () => {
     setModalType('country');
@@ -113,33 +123,23 @@ export default function CountryGuide({
       return;
     }
     setModalType('city');
-    const { State, City } = await loadLocationLib();
-    const map = new Map();
+    const cities = await getCountryCitiesOnly(codeOverride);
+    setCityItems(cities);
+  };
 
-    State.getStatesOfCountry(codeOverride).forEach((s) => {
-      if (s.name && !map.has(s.name)) {
-        map.set(s.name, {
-          id: `${codeOverride}-s-${s.name}`,
-          label: s.name,
-          lat: s.latitude ? Number(s.latitude) : null,
-          lon: s.longitude ? Number(s.longitude) : null,
-        });
-      }
-    });
-    City.getCitiesOfCountry(codeOverride).forEach((c) => {
-      if (c.name && !map.has(c.name)) {
-        map.set(c.name, {
-          id: `${codeOverride}-c-${c.name}`,
-          label: c.name,
-          lat: c.latitude ? Number(c.latitude) : null,
-          lon: c.longitude ? Number(c.longitude) : null,
-        });
-      }
-    });
-
-    setCityItems(
-      Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, 'tr-TR'))
+  const openDistrictModal = async () => {
+    if (!countryCode || !selectedCityObj) {
+      openCityModal();
+      return;
+    }
+    setModalType('district');
+    const { districts } = await getDistrictsOfCity(
+      countryCode,
+      selectedCityObj.stateCode,
+      selectedCityObj.label,
+      selectedCityObj.rawName
     );
+    setDistrictItems(districts);
   };
 
   const handleSelectCountry = (item) => {
@@ -147,7 +147,10 @@ export default function CountryGuide({
     setCountryAltName(item.altLabel || item.label);
     setCountryCode(item.code || '');
     setCity('');
+    setSelectedCityObj(null);
+    setDistrict('');
     setCityItems([]);
+    setDistrictItems([]);
     setModalType(null);
     onSelectDestination({
       type: 'country',
@@ -160,14 +163,40 @@ export default function CountryGuide({
 
   const handleSelectCity = (item) => {
     setCity(item.label);
+    setSelectedCityObj(item);
+    setDistrict('');
+    setDistrictItems([]);
     setModalType(null);
     onSelectDestination({
       type: 'city',
+      isDistrict: false,
       countryName,
       countryAltName,
       countryCode,
       cityName: item.label,
-      englishName: item.label,
+      englishName: item.rawName || item.label,
+      stateCode: item.stateCode || null,
+      lat: item.lat ?? null,
+      lon: item.lon ?? null,
+    });
+  };
+
+  const handleSelectDistrict = (item) => {
+    setDistrict(item.label);
+    setModalType(null);
+    onSelectDestination({
+      type: 'city',
+      isDistrict: true,
+      countryName,
+      countryAltName,
+      countryCode,
+      cityName: item.label,
+      englishName: item.rawName || item.label,
+      stateCode: item.stateCode || selectedCityObj?.stateCode || null,
+      parentCityName: selectedCityObj?.label || city,
+      parentCityEnName: selectedCityObj?.rawName || city,
+      parentCityLat: selectedCityObj?.lat ?? null,
+      parentCityLon: selectedCityObj?.lon ?? null,
       lat: item.lat ?? null,
       lon: item.lon ?? null,
     });
@@ -182,24 +211,54 @@ export default function CountryGuide({
         onSelectCity={(chosen) => {
           const isObj = typeof chosen === 'object' && chosen !== null;
           const label = isObj ? chosen.label : chosen;
+          const nextStateCode = isObj ? chosen.stateCode || null : null;
+          setCity(label);
+          setSelectedCityObj(isObj ? chosen : { label, stateCode: nextStateCode });
+          setDistrict('');
           onSelectDestination({
-            ...selectedDestination,
             type: 'city',
+            isDistrict: false,
+            countryName: selectedDestination.countryName,
+            countryAltName: selectedDestination.countryAltName,
+            countryCode: selectedDestination.countryCode,
             cityName: label,
-            englishName: label,
+            englishName: isObj ? chosen.rawName || label : label,
+            stateCode: nextStateCode,
             lat: isObj ? chosen.lat ?? null : null,
             lon: isObj ? chosen.lon ?? null : null,
           });
         }}
-        onSelectCountry={(countryInfo) =>
+        onSelectDistrict={(chosen, parentInfo) => {
+          setDistrict(chosen.label);
+          onSelectDestination({
+            type: 'city',
+            isDistrict: true,
+            countryName: selectedDestination.countryName,
+            countryAltName: selectedDestination.countryAltName,
+            countryCode: selectedDestination.countryCode,
+            cityName: chosen.label,
+            englishName: chosen.rawName || chosen.label,
+            stateCode: chosen.stateCode || parentInfo.stateCode || null,
+            parentCityName: parentInfo.cityName,
+            parentCityEnName: parentInfo.englishName || parentInfo.cityName,
+            parentCityLat: parentInfo.lat ?? null,
+            parentCityLon: parentInfo.lon ?? null,
+            lat: chosen.lat ?? null,
+            lon: chosen.lon ?? null,
+          });
+        }}
+        onSelectCountry={(countryInfo) => {
+          setCity('');
+          setSelectedCityObj(null);
+          setDistrict('');
           onSelectDestination({
             type: 'country',
             countryName: countryInfo.countryName,
             countryAltName: countryInfo.countryAltName,
             countryCode: countryInfo.countryCode,
             cityName: '',
-          })
-        }
+          });
+        }}
         onNavigate={onNavigate}
         onQuickAction={onQuickAction}
       />
@@ -209,16 +268,22 @@ export default function CountryGuide({
   return (
     <div>
       <div className="card">
-        <h2 style={{ marginBottom: '0.35rem' }}>Ülke ve Şehir Rehberi</h2>
+        <h2 style={{ marginBottom: '0.35rem' }}>Ülke, Şehir ve İlçe Rehberi</h2>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '1rem' }}>
-          Bir ülke veya şehir seçerek canlı hava durumunu, interaktif haritayı, fotoğraflı gezilecek
-          yerleri, yöresel lezzetleri ve uçak bileti fiyatlarını keşfet.
+          Önce ülke, ardından yalnızca ana şehirleri seç; dilersen seçtiğin şehrin ilçelerini de
+          ayrıca keşfet.
         </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gap: '0.75rem',
+          }}
+        >
           <input
             type="text"
-            placeholder="Ülke seçin (250+ ülke)..."
+            placeholder="1. Ülke seçin (250+ ülke)..."
             value={countryName}
             readOnly
             onClick={openCountryModal}
@@ -226,11 +291,19 @@ export default function CountryGuide({
           />
           <input
             type="text"
-            placeholder={countryName ? `${countryName} şehri seçin...` : 'Önce ülke seçin'}
+            placeholder={countryName ? `2. ${countryName} şehri seçin...` : '2. Önce ülke seçin'}
             value={city}
             readOnly
             onClick={() => openCityModal()}
             style={{ marginBottom: 0, cursor: 'pointer', opacity: countryName ? 1 : 0.65 }}
+          />
+          <input
+            type="text"
+            placeholder={city ? `3. ${city} ilçesi seçin...` : '3. Önce şehir seçin'}
+            value={district}
+            readOnly
+            onClick={openDistrictModal}
+            style={{ marginBottom: 0, cursor: 'pointer', opacity: city ? 1 : 0.6 }}
           />
         </div>
       </div>
@@ -249,9 +322,11 @@ export default function CountryGuide({
           {FEATURED_CITIES.map((item) => {
             const payload = {
               type: 'city',
+              isDistrict: false,
               countryName: item.countryName,
               countryAltName: item.countryAltName,
               countryCode: item.countryCode,
+              stateCode: item.stateCode || null,
               cityName: item.cityName,
               englishName: item.englishName,
               lat: item.lat,
@@ -288,9 +363,17 @@ export default function CountryGuide({
 
       <LocationModal
         isOpen={modalType === 'city'}
-        title={`${countryName} - Şehir Seç`}
+        title={`${countryName} — Şehir Seç`}
         items={cityItems}
         onSelect={handleSelectCity}
+        onClose={() => setModalType(null)}
+      />
+
+      <LocationModal
+        isOpen={modalType === 'district'}
+        title={`${city} — İlçe Seç`}
+        items={districtItems}
+        onSelect={handleSelectDistrict}
         onClose={() => setModalType(null)}
       />
     </div>

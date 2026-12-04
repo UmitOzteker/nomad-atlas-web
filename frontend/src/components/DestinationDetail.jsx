@@ -4,7 +4,8 @@ import ScrollReveal from './ScrollReveal';
 import DestinationJournals from './DestinationJournals';
 import DestinationMap from './DestinationMap';
 import {
-  loadLocationLib,
+  getCountryCitiesOnly,
+  getDistrictsOfCity,
   getWeatherMeta,
   calcDistanceKm,
   fetchCountryMetaCached,
@@ -33,6 +34,13 @@ const getOffsetDate = (daysFromNow) => {
   const d = new Date();
   d.setDate(d.getDate() + daysFromNow);
   return d.toISOString().slice(0, 10);
+};
+
+const addDaysToDate = (dateStr, days) => {
+  const [y, m, d] = (dateStr || '').split('-').map(Number);
+  if (!y || !m || !d) return getOffsetDate(days);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return dt.toISOString().slice(0, 10);
 };
 
 const formatDuration = (hoursFloat) => {
@@ -84,24 +92,31 @@ export default function DestinationDetail({
   destination,
   onBack,
   onSelectCity,
+  onSelectDistrict,
   onSelectCountry,
   onNavigate,
   onQuickAction,
 }) {
   const {
     type,
+    isDistrict,
     countryName,
     countryAltName,
     countryCode,
     cityName,
     englishName,
+    stateCode,
+    parentCityName,
+    parentCityEnName,
+    parentCityLat,
+    parentCityLon,
     lat: initialLat,
     lon: initialLon,
   } = destination;
 
   const galleryRef = useRef(null);
+  const todayDate = useMemo(() => getOffsetDate(0), []);
 
-  // Aşamalı yükleme state'leri (her bölüm kendi hızında dolar)
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [weatherLoading, setWeatherLoading] = useState(true);
   const [attractionsLoading, setAttractionsLoading] = useState(true);
@@ -120,10 +135,15 @@ export default function DestinationDetail({
   const [attractions, setAttractions] = useState([]);
   const [foods, setFoods] = useState([]);
 
+  // Şehir ve İlçe modal state'leri
   const [isCityModalOpen, setIsCityModalOpen] = useState(false);
+  const [isDistrictModalOpen, setIsDistrictModalOpen] = useState(false);
   const [cityItems, setCityItems] = useState([]);
   const [featuredCities, setFeaturedCities] = useState([]);
+  const [districtItems, setDistrictItems] = useState([]);
+  const [resolvedStateCode, setResolvedStateCode] = useState(stateCode || null);
 
+  // Uçuş tarih state'leri (gidiş her zaman <= dönüş)
   const [originCode, setOriginCode] = useState('IST');
   const [departDate, setDepartDate] = useState(() => getOffsetDate(14));
   const [returnDate, setReturnDate] = useState(() => getOffsetDate(18));
@@ -132,6 +152,30 @@ export default function DestinationDetail({
 
   const [scrollProgress, setScrollProgress] = useState(0);
   const [heroParallax, setHeroParallax] = useState(0);
+
+  const handleDepartDateChange = (newDepart) => {
+    if (!newDepart) return;
+    const safeDepart = newDepart < todayDate ? todayDate : newDepart;
+    setDepartDate(safeDepart);
+    if (!returnDate || returnDate < safeDepart) {
+      setReturnDate(addDaysToDate(safeDepart, 3));
+    }
+  };
+
+  const handleReturnDateChange = (newReturn) => {
+    if (!newReturn) return;
+    setReturnDate(newReturn < departDate ? departDate : newReturn);
+  };
+
+  const handleToggleRoundTrip = () => {
+    setRoundTrip((prev) => {
+      const next = !prev;
+      if (next && (!returnDate || returnDate < departDate)) {
+        setReturnDate(addDaysToDate(departDate, 3));
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     let rafId = null;
@@ -152,57 +196,46 @@ export default function DestinationDetail({
     };
   }, []);
 
-  // Ülke sayfasındayken veya şehir modalı açıldığında şehir listesini lazy-load et
+  // Yalnızca ana şehirleri (iller/eyaletler) yükle
   useEffect(() => {
     if (!countryCode || (type !== 'country' && !isCityModalOpen)) return;
     let active = true;
 
-    loadLocationLib().then(({ State, City }) => {
+    getCountryCitiesOnly(countryCode).then((allCities) => {
       if (!active) return;
-      const map = new Map();
-      const states = State.getStatesOfCountry(countryCode);
-
-      states.forEach((s) => {
-        if (s.name && !map.has(s.name)) {
-          map.set(s.name, {
-            id: `${countryCode}-s-${s.name}`,
-            label: s.name,
-            lat: s.latitude ? Number(s.latitude) : null,
-            lon: s.longitude ? Number(s.longitude) : null,
-          });
-        }
-      });
-      City.getCitiesOfCountry(countryCode).forEach((c) => {
-        if (c.name && !map.has(c.name)) {
-          map.set(c.name, {
-            id: `${countryCode}-c-${c.name}`,
-            label: c.name,
-            lat: c.latitude ? Number(c.latitude) : null,
-            lon: c.longitude ? Number(c.longitude) : null,
-          });
-        }
-      });
-
-      const allSorted = Array.from(map.values()).sort((a, b) =>
-        a.label.localeCompare(b.label, 'tr-TR')
-      );
-      setCityItems(allSorted);
-
-      const topStates = states
-        .filter((s) => s.name)
-        .slice(0, 14)
-        .map((s) => ({
-          label: s.name,
-          lat: s.latitude ? Number(s.latitude) : null,
-          lon: s.longitude ? Number(s.longitude) : null,
-        }));
-      setFeaturedCities(topStates.length > 0 ? topStates : allSorted.slice(0, 14));
+      setCityItems(allCities);
+      setFeaturedCities(allCities.slice(0, 14));
     });
 
     return () => {
       active = false;
     };
   }, [countryCode, type, isCityModalOpen]);
+
+  // Şehir/ilçe sayfasındayken o şehrin ilçelerini yükle
+  useEffect(() => {
+    if (!countryCode || type !== 'city') {
+      setDistrictItems([]);
+      setResolvedStateCode(null);
+      return;
+    }
+    let active = true;
+
+    const baseCityTr = isDistrict ? parentCityName : cityName;
+    const baseCityEn = isDistrict ? parentCityEnName || parentCityName : englishName || cityName;
+
+    getDistrictsOfCity(countryCode, stateCode, baseCityTr, baseCityEn).then(
+      ({ stateCode: foundCode, districts }) => {
+        if (!active) return;
+        setResolvedStateCode(foundCode);
+        setDistrictItems(districts);
+      }
+    );
+
+    return () => {
+      active = false;
+    };
+  }, [countryCode, type, isDistrict, stateCode, cityName, englishName, parentCityName, parentCityEnName]);
 
   // Aşamalı, birbirini bloklamayan paralel veri yükleme
   useEffect(() => {
@@ -247,10 +280,10 @@ export default function DestinationDetail({
       setWeatherLoading(false);
     };
 
-    // 1) Yemekler koordinattan bağımsız — anında paralel başlar
     fetchFoodsCached({
       cityName: type === 'city' ? cityName : '',
       englishName: type === 'city' ? englishName || cityName : '',
+      parentCityName: isDistrict ? parentCityName : '',
       countryName,
       countryCode,
     })
@@ -261,7 +294,6 @@ export default function DestinationDetail({
         if (active) setFoodsLoading(false);
       });
 
-    // 2) Özet ve kapak fotoğrafı — anında başlar, bitince hero hemen canlanır
     const summaryPromise = fetchTurkishSummaryCached({
       trTitle: type === 'city' ? cityName : countryName,
       enTitle: type === 'city' ? englishName || cityName : countryAltName || countryName,
@@ -310,7 +342,6 @@ export default function DestinationDetail({
           });
       });
     } else {
-      // ŞEHİR: Başlangıç koordinatı varsa hava durumu + gezilecek yerler 0. ms'de başlar!
       const hasInitialCoords = initialLat != null && initialLon != null;
 
       if (hasInitialCoords) {
@@ -333,7 +364,6 @@ export default function DestinationDetail({
           });
       }
 
-      // Nüfus, saat dilimi (ve başlangıç koordinatı yoksa lat/lon) arka planda çözülür
       resolveExactCoordinatesCached({
         cityName,
         englishName,
@@ -383,7 +413,18 @@ export default function DestinationDetail({
     return () => {
       active = false;
     };
-  }, [type, countryName, countryAltName, countryCode, cityName, englishName, initialLat, initialLon]);
+  }, [
+    type,
+    isDistrict,
+    countryName,
+    countryAltName,
+    countryCode,
+    cityName,
+    englishName,
+    parentCityName,
+    initialLat,
+    initialLon,
+  ]);
 
   const scrollGallery = (direction) => {
     if (!galleryRef.current) return;
@@ -391,9 +432,10 @@ export default function DestinationDetail({
   };
 
   const placeTitle = type === 'city' ? cityName : countryName;
+  const activeParentCity = isDistrict ? parentCityName : cityName;
   const flightTargetEn =
     type === 'city'
-      ? englishName || cityName
+      ? (isDistrict ? parentCityEnName || englishName || cityName : englishName || cityName)
       : countryMeta?.capital?.[0] || countryAltName || countryName;
 
   const coverImage =
@@ -416,6 +458,18 @@ export default function DestinationDetail({
     }
   };
 
+  const handleDistrictPick = (chosenDistrict) => {
+    setIsDistrictModalOpen(false);
+    if (!onSelectDistrict) return;
+    onSelectDistrict(chosenDistrict, {
+      cityName: isDistrict ? parentCityName : cityName,
+      englishName: isDistrict ? parentCityEnName || parentCityName : englishName || cityName,
+      stateCode: resolvedStateCode || stateCode || null,
+      lat: isDistrict ? parentCityLat : geoInfo.lat ?? initialLat,
+      lon: isDistrict ? parentCityLon : geoInfo.lon ?? initialLon,
+    });
+  };
+
   const flightStats = useMemo(() => {
     const hub = DEPARTURE_HUBS.find((h) => h.code === originCode) || DEPARTURE_HUBS[0];
     if (geoInfo.lat == null || geoInfo.lon == null) return { hub, available: false };
@@ -425,6 +479,7 @@ export default function DestinationDetail({
       return { hub, available: true, tooClose: true, distanceKm };
     }
 
+    const effectiveReturn = returnDate && returnDate >= departDate ? returnDate : departDate;
     const durationText = formatDuration(distanceKm / 810 + 0.55);
     const isDomestic = countryCode?.toUpperCase() === 'TR';
 
@@ -443,13 +498,13 @@ export default function DestinationDetail({
       `https://www.google.com/travel/flights?hl=tr&curr=TRY&q=` +
       encodeURIComponent(
         `Flights from ${hub.enName} to ${flightTargetEn} on ${departDate}` +
-          (roundTrip && returnDate ? ` through ${returnDate}` : '')
+          (roundTrip && effectiveReturn ? ` through ${effectiveReturn}` : '')
       );
 
     const kiwiUrl =
       `https://www.kiwi.com/tr/search/results/${encodeURIComponent(hub.enName.toLowerCase())}/${encodeURIComponent(
         flightTargetEn.toLowerCase().replace(/\s+/g, '-')
-      )}/${departDate}/${roundTrip && returnDate ? returnDate : 'no-return'}`;
+      )}/${departDate}/${roundTrip && effectiveReturn ? effectiveReturn : 'no-return'}`;
 
     const skyscannerUrl = `https://www.skyscanner.com.tr/tasima/ucak-bileti/${hub.code.toLowerCase()}/`;
 
@@ -502,7 +557,7 @@ export default function DestinationDetail({
       </div>
 
       <div className="apple-subnav">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
           <button
             type="button"
             className="btn btn-outline"
@@ -527,7 +582,25 @@ export default function DestinationDetail({
               {countryName}
             </button>
           )}
-          <strong style={{ fontSize: '0.95rem', marginLeft: '0.25rem' }}>{placeTitle}</strong>
+          {isDistrict && parentCityName && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              style={{ padding: '0.38rem 0.85rem' }}
+              onClick={() =>
+                onSelectCity({
+                  label: parentCityName,
+                  rawName: parentCityEnName || parentCityName,
+                  stateCode: resolvedStateCode || stateCode || null,
+                  lat: parentCityLat ?? null,
+                  lon: parentCityLon ?? null,
+                })
+              }
+            >
+              {parentCityName}
+            </button>
+          )}
+          <strong style={{ fontSize: '0.95rem', marginLeft: '0.2rem' }}>{placeTitle}</strong>
         </div>
 
         <div className="apple-subnav-links">
@@ -538,6 +611,18 @@ export default function DestinationDetail({
           <a href="#bolum-yemek">Ne Yenir?</a>
           <a href="#bolum-ucus">Uçuş</a>
           <a href="#bolum-gunlukler">Günlükler</a>
+
+          {type === 'city' && districtItems.length > 0 && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              style={{ padding: '0.36rem 0.85rem', fontSize: '0.82rem', borderRadius: '999px' }}
+              onClick={() => setIsDistrictModalOpen(true)}
+            >
+              {isDistrict ? 'İlçe Değiştir' : 'İlçe Seç'}
+            </button>
+          )}
+
           {countryCode && (
             <button
               type="button"
@@ -551,7 +636,7 @@ export default function DestinationDetail({
         </div>
       </div>
 
-      {/* BÖLÜM 1: Paralaks Kapak (0ms'de açılır, özet anında dolar) */}
+      {/* BÖLÜM 1: Paralaks Kapak */}
       <section id="bolum-genel" className="apple-hero-stage">
         <div
           className="apple-hero-bg"
@@ -572,7 +657,11 @@ export default function DestinationDetail({
               />
             )}
             <span className="apple-glass-pill">
-              {type === 'city' ? `${countryName} • Şehir Keşif Rehberi` : 'Ülke Keşif Rehberi'}
+              {isDistrict
+                ? `${parentCityName}, ${countryName} • İlçe Keşif Rehberi`
+                : type === 'city'
+                ? `${countryName} • Şehir Keşif Rehberi`
+                : 'Ülke Keşif Rehberi'}
             </span>
             {weather && currentWeatherMeta && (
               <span className="apple-glass-pill weather">
@@ -644,11 +733,13 @@ export default function DestinationDetail({
           ) : (
             <>
               <div className="stat-card">
-                <div className="stat-label">Ülke</div>
-                <div className="stat-value">{countryName || '-'}</div>
+                <div className="stat-label">{isDistrict ? 'Bağlı Şehir' : 'Ülke'}</div>
+                <div className="stat-value">
+                  {isDistrict ? `${parentCityName}, ${countryName}` : countryName || '-'}
+                </div>
               </div>
               <div className="stat-card">
-                <div className="stat-label">Şehir Nüfusu</div>
+                <div className="stat-label">Nüfus</div>
                 <div className="stat-value">
                   {geoInfo.population ? geoInfo.population.toLocaleString('tr-TR') : 'Merkez Bölge'}
                 </div>
@@ -716,7 +807,7 @@ export default function DestinationDetail({
         )}
       </section>
 
-      {/* Ülke sayfasındaysa şehir seçici */}
+      {/* Ülke sayfasındaysa: Sadece Şehirler (İller) */}
       {type === 'country' && featuredCities.length > 0 && (
         <section className="apple-section">
           <ScrollReveal>
@@ -742,13 +833,54 @@ export default function DestinationDetail({
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem' }}>
                 {featuredCities.map((c) => (
                   <button
-                    key={c.label}
+                    key={c.id || c.label}
                     type="button"
                     className="klook-chip"
                     style={{ padding: '0.5rem 1rem', fontSize: '0.88rem' }}
                     onClick={() => onSelectCity(c)}
                   >
                     📍 {c.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </ScrollReveal>
+        </section>
+      )}
+
+      {/* Şehir sayfasındaysa: İlçeleri Keşfet */}
+      {type === 'city' && !isDistrict && districtItems.length > 0 && (
+        <section className="apple-section" style={{ paddingTop: '0.75rem', paddingBottom: '1.25rem' }}>
+          <ScrollReveal>
+            <div className="card" style={{ padding: '1.5rem 1.75rem' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '0.75rem',
+                  marginBottom: '0.9rem',
+                }}
+              >
+                <div>
+                  <span className="section-eyebrow">İLÇELERİ KEŞFET</span>
+                  <h2 style={{ fontSize: '1.35rem' }}>{cityName} ilçelerine göz at</h2>
+                </div>
+                <button type="button" className="btn btn-outline" onClick={() => setIsDistrictModalOpen(true)}>
+                  Tüm İlçeler ({districtItems.length})
+                </button>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                {districtItems.slice(0, 14).map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    className="klook-chip"
+                    style={{ padding: '0.45rem 0.92rem', fontSize: '0.85rem' }}
+                    onClick={() => handleDistrictPick(d)}
+                  >
+                    🧭 {d.label}
                   </button>
                 ))}
               </div>
@@ -960,8 +1092,9 @@ export default function DestinationDetail({
                 <label className="flight-label">Gidiş Tarihi</label>
                 <input
                   type="date"
+                  min={todayDate}
                   value={departDate}
-                  onChange={(e) => setDepartDate(e.target.value)}
+                  onChange={(e) => handleDepartDateChange(e.target.value)}
                   style={{ marginBottom: 0 }}
                 />
               </div>
@@ -970,9 +1103,10 @@ export default function DestinationDetail({
                 <label className="flight-label">Dönüş Tarihi</label>
                 <input
                   type="date"
+                  min={departDate}
                   value={returnDate}
                   disabled={!roundTrip}
-                  onChange={(e) => setReturnDate(e.target.value)}
+                  onChange={(e) => handleReturnDateChange(e.target.value)}
                   style={{ marginBottom: 0, opacity: roundTrip ? 1 : 0.45 }}
                 />
               </div>
@@ -995,7 +1129,7 @@ export default function DestinationDetail({
                     type="button"
                     className={`btn ${roundTrip ? '' : 'btn-outline'}`}
                     style={{ flex: 1, padding: '0.5rem 0.65rem', fontSize: '0.82rem' }}
-                    onClick={() => setRoundTrip((prev) => !prev)}
+                    onClick={handleToggleRoundTrip}
                   >
                     {roundTrip ? 'Gidiş-Dönüş' : 'Tek Yön'}
                   </button>
@@ -1127,13 +1261,21 @@ export default function DestinationDetail({
 
       <LocationModal
         isOpen={isCityModalOpen}
-        title={`${countryName} - Şehir Seç`}
+        title={`${countryName} — Şehir Seç`}
         items={cityItems}
         onSelect={(item) => {
           setIsCityModalOpen(false);
           onSelectCity(item);
         }}
         onClose={() => setIsCityModalOpen(false)}
+      />
+
+      <LocationModal
+        isOpen={isDistrictModalOpen}
+        title={`${activeParentCity} — İlçe Seç`}
+        items={districtItems}
+        onSelect={handleDistrictPick}
+        onClose={() => setIsDistrictModalOpen(false)}
       />
     </div>
   );
