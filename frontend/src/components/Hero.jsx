@@ -124,24 +124,22 @@ const formatTrShortDate = (isoDate) => {
   }
 };
 
-const AIRLINE_DEALS = [
+const OFFICIAL_CAMPAIGNS = [
   {
     id: 'pegasus-roma',
     category: 'international',
     airline: 'Pegasus',
     airlineCode: 'PC',
     airlineColor: '#b4741e',
-    badge: '%35 Kış-Bahar İndirimi',
+    badge: 'Resmi Kampanyalar',
     originCode: 'SAW',
     originEn: 'Istanbul',
     destCode: 'FCO',
-    oldPrice: '₺5.400',
-    newPrice: '₺3.490',
-    promoCode: 'KISAVRUPA35',
     departOffset: 24,
     returnOffset: 28,
+    campaignUrl: 'https://www.flypgs.com/kampanyalar',
     description:
-      'İstanbul Sabiha Gökçen çıkışlı Roma direkt uçuşlarında erken rezervasyon avantajı ve esnek tarih seçenekleri.',
+      'Pegasus’un güncel yurt dışı uçuş fırsatlarını resmi kampanya sayfasından kontrol et veya Roma için anlık fiyatları karşılaştır.',
     destination: {
       type: 'city',
       isDistrict: false,
@@ -160,17 +158,15 @@ const AIRLINE_DEALS = [
     airline: 'Türk Hava Yolları',
     airlineCode: 'TK',
     airlineColor: '#9c2c2c',
-    badge: 'Gidiş-Dönüş Fırsatı',
+    badge: 'Resmi Kampanyalar',
     originCode: 'IST',
     originEn: 'Istanbul',
     destCode: 'CDG',
-    oldPrice: '₺8.950',
-    newPrice: '₺6.390',
-    promoCode: 'TKAVRUPA',
     departOffset: 32,
     returnOffset: 36,
+    campaignUrl: 'https://www.turkishairlines.com/tr-tr/ucak-bileti/kampanyalar/',
     description:
-      'İstanbul Havalimanı’ndan Paris’e bagaj dahil direkt seferlerde sezonluk kampanya tarifesi.',
+      'Türk Hava Yolları’nın aktif Avrupa ve erken rezervasyon kampanyalarına doğrudan ulaş, Paris uçuşlarını canlı incele.',
     destination: {
       type: 'city',
       isDistrict: false,
@@ -189,17 +185,15 @@ const AIRLINE_DEALS = [
     airline: 'AJet',
     airlineCode: 'VF',
     airlineColor: '#25527a',
-    badge: '%30 Yurt İçi İndirim',
+    badge: 'Yurt İçi Fırsatlar',
     originCode: 'SAW',
     originEn: 'Istanbul',
     destCode: 'GZT',
-    oldPrice: '₺2.150',
-    newPrice: '₺1.499',
-    promoCode: 'AJETLEZZET',
     departOffset: 16,
     returnOffset: 19,
+    campaignUrl: 'https://ajet.com/tr/kampanyalar',
     description:
-      'Hafta sonu gastronomi rotası için İstanbul’dan Gaziantep’e direkt uçuşlarda indirimli koltuklar.',
+      'AJet’in güncel yurt içi indirim duyurularını takip et, hafta sonu gastronomi rotası için Gaziantep seferlerini anlık ara.',
     destination: {
       type: 'city',
       isDistrict: false,
@@ -219,17 +213,15 @@ const AIRLINE_DEALS = [
     airline: 'SunExpress',
     airlineCode: 'XQ',
     airlineColor: '#2d5c48',
-    badge: 'Erken Rezervasyon',
+    badge: 'Sezonluk Fırsatlar',
     originCode: 'ADB',
     originEn: 'Izmir',
     destCode: 'ZRH',
-    oldPrice: '₺6.800',
-    newPrice: '₺4.750',
-    promoCode: 'SUNCITY20',
     departOffset: 38,
     returnOffset: 42,
+    campaignUrl: 'https://www.sunexpress.com/tr-tr/firsatlar/',
     description:
-      'İzmir ve İstanbul bağlantılı Zürih uçuşlarında Alp rotaları için seçili tarihlerde indirimli biletler.',
+      'SunExpress’in Avrupa direkt uçuş fırsatlarını resmi sayfasından incele veya Zürih rotası için canlı bilet fiyatlarına bak.',
     destination: {
       type: 'city',
       isDistrict: false,
@@ -312,11 +304,10 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
   );
 
   const [dealFilter, setDealFilter] = useState('all');
-  const [copiedCode, setCopiedCode] = useState('');
 
   const visibleDeals = useMemo(() => {
-    if (dealFilter === 'all') return AIRLINE_DEALS;
-    return AIRLINE_DEALS.filter((d) => d.category === dealFilter);
+    if (dealFilter === 'all') return OFFICIAL_CAMPAIGNS;
+    return OFFICIAL_CAMPAIGNS.filter((d) => d.category === dealFilter);
   }, [dealFilter]);
 
   const openRoute = (item) => {
@@ -335,19 +326,9 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
     });
   };
 
-  const copyPromoCode = (code) => {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(code).catch(() => {});
-    }
-    setCopiedCode(code);
-    setTimeout(() => {
-      setCopiedCode((curr) => (curr === code ? '' : curr));
-    }, 2000);
-  };
-
   return (
     <div className="berry-wrap">
-      {/* 1. DÜNYADAN TADILMASI GEREKENLER — MUTFAK VİTRİNİ */}
+      {/* 1. DÜNYADAN TADILMASI GEREKENLER */}
       <section className="berry-chapter">
         <ScrollReveal>
           <div className="berry-chapter-head">
@@ -401,18 +382,18 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
         </ScrollReveal>
       </section>
 
-      {/* 2. HAVAYOLU KAMPANYALARI & UÇUŞ FIRSATLARI */}
+      {/* 2. RESMİ HAVAYOLU KAMPANYA VİTRİNİ & CANLI UÇUŞ TAKİBİ */}
       <section className="berry-chapter">
         <ScrollReveal>
           <div className="berry-deals-header">
             <div className="berry-chapter-head" style={{ marginBottom: 0 }}>
-              <span className="berry-kicker">Uçuş Fırsatları & Kampanyalar</span>
+              <span className="berry-kicker">Resmi Kampanya & Uçuş Takibi</span>
               <h2 className="berry-chapter-title">
-                Sezonun öne çıkan havayolu indirimleri.
+                Havayollarının resmi fırsat sayfaları tek yerde.
               </h2>
               <p className="berry-chapter-copy">
-                Yurt içi ve yurt dışı popüler rotalardaki güncel kampanya kodlarını kopyala, tek
-                tıkla canlı bilet fiyatlarını karşılaştır.
+                Güncel indirim duyurularına doğrudan havayollarının kendi kampanya sayfalarından
+                ulaş, popüler rotalar için anlık bilet fiyatlarını tek tıkla kontrol et.
               </p>
             </div>
 
@@ -484,44 +465,40 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
                     </div>
 
                     <div className="berry-deal-price-wrap">
-                      <span className="berry-deal-old-price">{deal.oldPrice}</span>
-                      <span className="berry-deal-new-price">{deal.newPrice}</span>
+                      <span style={{ fontSize: '0.74rem', color: 'var(--moss)', fontWeight: 700 }}>
+                        Canlı Tarife
+                      </span>
+                      <span style={{ display: 'block', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                        Google Flights
+                      </span>
                     </div>
                   </div>
 
                   <p className="berry-deal-desc">{deal.description}</p>
 
-                  <div className="berry-deal-meta">
-                    <span>Örnek gidiş-dönüş aralığı</span>
-                    <button
-                      type="button"
-                      className="berry-promo-pill"
-                      onClick={() => copyPromoCode(deal.promoCode)}
-                    >
-                      {copiedCode === deal.promoCode
-                        ? '✓ Kod Kopyalandı'
-                        : `Kod: ${deal.promoCode} ⧉`}
-                    </button>
-                  </div>
-
                   <div className="berry-deal-actions">
+                    <a
+                      href={deal.campaignUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn"
+                      style={{ textDecoration: 'none', padding: '0.58rem 1.2rem', fontSize: '0.84rem' }}
+                    >
+                      Resmi Kampanyalar ↗
+                    </a>
                     <a
                       href={liveFlightUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="btn"
-                      style={{
-                        textDecoration: 'none',
-                        padding: '0.58rem 1.2rem',
-                        fontSize: '0.84rem',
-                      }}
+                      className="btn btn-outline"
+                      style={{ textDecoration: 'none', padding: '0.58rem 1.15rem', fontSize: '0.84rem' }}
                     >
                       Canlı Fiyatı Gör ↗
                     </a>
                     <button
                       type="button"
                       className="btn btn-outline"
-                      style={{ padding: '0.58rem 1.15rem', fontSize: '0.84rem' }}
+                      style={{ padding: '0.58rem 1.05rem', fontSize: '0.84rem' }}
                       onClick={() => onSelectDestination?.(deal.destination)}
                     >
                       {deal.destination.cityName} Rehberi →
@@ -533,8 +510,8 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
           </div>
 
           <p className="berry-deals-footnote">
-            * Gösterilen tutarlar seçili sezon dönemleri için referans kampanya fiyatlarıdır; canlı
-            koltuk ve güncel fiyat havayolu / Google Flights ekranında netleşir.
+            * Tüm bağlantılar doğrudan ilgili havayollarının resmi kampanya sayfalarına ve canlı
+            Google Flights aramalarına yönlendirir.
           </p>
         </ScrollReveal>
       </section>
