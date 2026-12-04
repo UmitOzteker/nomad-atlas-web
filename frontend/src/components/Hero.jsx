@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import ScrollReveal from './ScrollReveal';
-import { prefetchDestination, fetchFoodsCached } from '../utils/destinationService';
+import { prefetchDestination } from '../utils/destinationService';
 
 const ORGANIC_ROUTES = [
   {
@@ -39,7 +39,6 @@ const ORGANIC_ROUTES = [
   },
 ];
 
-// Anasayfa canlı mutfak vitrini kaynak şehirleri (fetchFoodsCached ile 24 saat önbellekli)
 const CULINARY_SHOWCASE_CITIES = [
   {
     cityName: 'Gaziantep',
@@ -52,7 +51,8 @@ const CULINARY_SHOWCASE_CITIES = [
     lon: 37.3833,
     fallbackDish: {
       name: 'Gaziantep Baklavası',
-      description: 'İncecik el açması yufka, boz Antep fıstığı ve sade yağla hazırlanan coğrafi işaretli lezzet.',
+      description:
+        'İncecik el açması yufka, boz Antep fıstığı ve sade yağla hazırlanan coğrafi işaretli lezzet.',
       image:
         'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=640&q=80',
     },
@@ -67,7 +67,8 @@ const CULINARY_SHOWCASE_CITIES = [
     lon: 12.4964,
     fallbackDish: {
       name: 'Cacio e Pepe & İtalyan Mutfağı',
-      description: 'Pecorino peyniri, taze çekilmiş karabiber ve el yapımı makarnayla Roma sofralarının klasiği.',
+      description:
+        'Pecorino peyniri, taze çekilmiş karabiber ve el yapımı makarnayla Roma sofralarının klasiği.',
       image:
         'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=640&q=80',
     },
@@ -82,7 +83,8 @@ const CULINARY_SHOWCASE_CITIES = [
     lon: 2.3522,
     fallbackDish: {
       name: 'Kruvasan & Fransız Pastanesi',
-      description: 'Tereyağlı kat kat hamuruyla Paris sabahlarının vazgeçilmez fırın geleneği.',
+      description:
+        'Tereyağlı kat kat hamuruyla Paris sabahlarının vazgeçilmez fırın geleneği.',
       image:
         'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=640&q=80',
     },
@@ -97,7 +99,8 @@ const CULINARY_SHOWCASE_CITIES = [
     lon: 139.6503,
     fallbackDish: {
       name: 'Tokyo Ramen & Sokak Lezzetleri',
-      description: 'Saatlerce ağır ateşte pişen aromatik et suyu ve taze eriştelerle Japon mutfağının kalbi.',
+      description:
+        'Saatlerce ağır ateşte pişen aromatik et suyu ve taze eriştelerle Japon mutfağının kalbi.',
       image:
         'https://images.unsplash.com/photo-1557872943-16a5ac26437e?auto=format&fit=crop&w=640&q=80',
     },
@@ -296,67 +299,20 @@ export default function Hero({ user, onNavigate }) {
 }
 
 export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
-  const [homeDishes, setHomeDishes] = useState(() =>
-    CULINARY_SHOWCASE_CITIES.map((city) => ({
-      city,
-      name: city.fallbackDish.name,
-      description: city.fallbackDish.description,
-      image: city.fallbackDish.image,
-      tag: `${city.cityName} Mutfağı`,
-    }))
+  const homeDishes = useMemo(
+    () =>
+      CULINARY_SHOWCASE_CITIES.map((city) => ({
+        city,
+        name: city.fallbackDish.name,
+        description: city.fallbackDish.description,
+        image: city.fallbackDish.image,
+        tag: `${city.cityName} Mutfağı`,
+      })),
+    []
   );
 
   const [dealFilter, setDealFilter] = useState('all');
   const [copiedCode, setCopiedCode] = useState('');
-
-  // Anasayfa mutfak vitrinini gerçek canlı verilerle zenginleştir (önbellekli, arka planda)
-  useEffect(() => {
-    let active = true;
-
-    Promise.allSettled(
-      CULINARY_SHOWCASE_CITIES.map((city) =>
-        fetchFoodsCached({
-          cityName: city.cityName,
-          englishName: city.englishName,
-          countryName: city.countryName,
-          countryCode: city.countryCode,
-        })
-      )
-    ).then((results) => {
-      if (!active) return;
-      setHomeDishes(
-        CULINARY_SHOWCASE_CITIES.map((city, idx) => {
-          const res = results[idx];
-          const firstLive =
-            res.status === 'fulfilled' && Array.isArray(res.value) && res.value.length > 0
-              ? res.value[0]
-              : null;
-
-          if (firstLive?.image && firstLive?.name) {
-            return {
-              city,
-              name: firstLive.name,
-              description: firstLive.description || city.fallbackDish.description,
-              image: firstLive.image,
-              tag: firstLive.tag || `${city.cityName} Mutfağı`,
-            };
-          }
-
-          return {
-            city,
-            name: city.fallbackDish.name,
-            description: city.fallbackDish.description,
-            image: city.fallbackDish.image,
-            tag: `${city.cityName} Mutfağı`,
-          };
-        })
-      );
-    });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const visibleDeals = useMemo(() => {
     if (dealFilter === 'all') return AIRLINE_DEALS;
@@ -391,7 +347,7 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
 
   return (
     <div className="berry-wrap">
-      {/* 1. DÜNYADAN TADILMASI GEREKENLER — CANLI MUTFAK VİTRİNİ */}
+      {/* 1. DÜNYADAN TADILMASI GEREKENLER — MUTFAK VİTRİNİ */}
       <section className="berry-chapter">
         <ScrollReveal>
           <div className="berry-chapter-head">
@@ -554,7 +510,11 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
                       target="_blank"
                       rel="noreferrer"
                       className="btn"
-                      style={{ textDecoration: 'none', padding: '0.58rem 1.2rem', fontSize: '0.84rem' }}
+                      style={{
+                        textDecoration: 'none',
+                        padding: '0.58rem 1.2rem',
+                        fontSize: '0.84rem',
+                      }}
                     >
                       Canlı Fiyatı Gör ↗
                     </a>

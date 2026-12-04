@@ -1,4 +1,4 @@
-const CACHE_PREFIX = 'na_cache_v11_';
+const CACHE_PREFIX = 'na_cache_v12_';
 const WIKI_TTL_MS = 24 * 60 * 60 * 1000; // 24 saat
 const WEATHER_TTL_MS = 30 * 60 * 1000;   // 30 dakika
 
@@ -120,10 +120,48 @@ const COUNTRY_TO_MEALDB_AREA = {
   UA: 'Ukrainian',
 };
 
+// Türkçe Wikipedia kategori sıfatları ("Fransa" -> "Fransız", "İtalya" -> "İtalyan" vb.)
+const TR_COUNTRY_CUISINE_PREFIX = {
+  TR: 'Türk',
+  FR: 'Fransız',
+  IT: 'İtalyan',
+  JP: 'Japon',
+  ES: 'İspanyol',
+  DE: 'Alman',
+  GR: 'Yunan',
+  GB: 'İngiliz',
+  US: 'Amerikan',
+  CH: 'İsviçre',
+  MX: 'Meksika',
+  IN: 'Hint',
+  CN: 'Çin',
+  KR: 'Kore',
+  RU: 'Rus',
+  PT: 'Portekiz',
+  AT: 'Avusturya',
+  BE: 'Belçika',
+  NL: 'Hollanda',
+  MA: 'Fas',
+  EG: 'Mısır',
+  TH: 'Tayland',
+  VN: 'Vietnam',
+  SE: 'İsveç',
+  NO: 'Norveç',
+  PL: 'Polonya',
+  HU: 'Macar',
+  CZ: 'Çek',
+  AR: 'Arjantin',
+  BR: 'Brezilya',
+  GE: 'Gürcü',
+  AZ: 'Azerbaycan',
+  LB: 'Lübnan',
+  IR: 'İran',
+  UA: 'Ukrayna',
+};
+
 const LANDMARK_POSITIVE =
   /(müze|saray|cami|camii|kilise|katedral|bazilika|kule|kulesi|kale|kalesi|hisar|hisarı|meydan|meydanı|anıt|anıtı|anıtmezar|mozole|külliye|tapınak|park|parkı|bahçe|bahçesi|köprü|köprüsü|çeşme|çeşmesi|çarşı|çarşısı|tiyatro|opera|amfitiyatro|antik|harabe|manastır|sinagog|gökdelen|kapı|kapısı|medrese|medresesi|kümbet|kümbetler|türbe|türbesi|bedesten|bedesteni|hanı|hamam|hamamı|şelale|şelalesi|konak|konağı|köşk|köşkü|kongre|tabya|tabyası|kanyon|kanyonu|mağara|mağarası|forum|panteon|kolezyum|şato|şatosu|sarnıç|sarnıcı|akropol|agora|ada|adası|kıyı|sahil|bulvar|cadde|caddesi)/i;
 
-// "ilçesinde / mahallesinde" ifadelerini öldürmeden yalnızca ilçe/mahalle/kişi/kurum maddelerini eler
 const LANDMARK_NEGATIVE =
   /(futbol|takım|kulübü|stadyum|siyasetçi|oyuncu|şarkıcı|albüm|film|dizi|roman|kitap|istasyon|garı|havalimanı|üniversitesi$|bir üniversite|belediyesi$|belediye başkanı|bir ilçesi|ilçesi$|bir mahallesi|mahallesi$|şirket|banka|gazete|savaşı$|muharebesi$|antlaşma|seçim|listesi|mezarlığı|hastane|lisesi$|okul|otogar|metro|hattı$|köprübaşı)/i;
 
@@ -192,7 +230,6 @@ export const getCountryCitiesOnly = async (countryCode) => {
       });
     });
   } else {
-    // Eyalet/il kaydı olmayan küçük ülkelerde (Monako, Singapur vb.) şehirleri kullan
     (City.getCitiesOfCountry(countryCode) || []).forEach((c) => {
       const label = cleanPlaceName(c.name);
       const dedupe = normalizeDedupeKey(label);
@@ -346,7 +383,7 @@ const fetchTrExtractsByTitles = async (titles) => {
   const url =
     `https://tr.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(unique.join('|'))}` +
     `&redirects=1&prop=extracts&exintro=1&explaintext=1&exsentences=2&format=json&origin=*`;
-  const data = await fetchJson(url, 2800);
+  const data = await fetchJson(url, 3200);
   const map = {};
   Object.values(data?.query?.pages || {}).forEach((p) => {
     if (p.title && p.extract) {
@@ -537,7 +574,6 @@ export const fetchAttractionsCached = ({
     const targetTr = isCity ? cleanCity || cityName : countryName;
     const targetEn = isCity ? cleanEn || targetTr : countryAltName || countryName;
 
-    // 5 kaynak tamamen paralel: TR Geo + EN Geo + TR Simge Arama + EN Simge Arama + TR Kategori
     const [trGeoRes, enGeoRes, trSearchRes, enSearchRes, catSearchRes] = await Promise.all([
       hasCenter
         ? fetchJson(
@@ -580,7 +616,6 @@ export const fetchAttractionsCached = ({
       ),
     ]);
 
-    // EN GeoSearch + EN Simge Arama'dan gelen koordinatları ve Türkçe karşılıkları birleştir
     const enCoordsByTrTitle = new Map();
     const mappedTrCandidates = [];
 
@@ -667,7 +702,6 @@ export const fetchAttractionsCached = ({
 
         const coord = p.coordinates?.[0] || enCoordsByTrTitle.get(titleLower) || null;
 
-        // Şehir modunda başka şehirdeki yapıların (örn. Erzurum'da Miniatürk) sızmasını kesin engelle
         if (isCity && hasCenter) {
           if (coord) {
             if (calcDistanceKm(lat, lon, coord.lat, coord.lon) > 35) return;
@@ -753,32 +787,12 @@ export const fetchAttractionsCached = ({
 };
 
 // =========================================================================
-// YÖRESEL YEMEKLER (HIZLANDIRILMIŞ PARALEL + ÜLKE ÖNBELLEĞİ + ERKEN ÇIKIŞ)
+// YÖRESEL YEMEKLER (HIZLI TR WİKİPEDİA KATEGORİLERİ + WİKİDATA + MEALDB)
 // =========================================================================
 const WIKIDATA_FOOD_TYPES =
-  'wd:Q746549 wd:Q182940 wd:Q41415 wd:Q13276 wd:Q477248 wd:Q10943 wd:Q7802 wd:Q178 wd:Q177 wd:Q28803 wd:Q9266 wd:Q131419';
+  'wd:Q746549 wd:Q182940 wd:Q41415 wd:Q13276 wd:Q477248 wd:Q10943 wd:Q7802';
 
-const fetchExactTrCityCuisineDishes = async (cleanCityTr) => {
-  if (!cleanCityTr) return [];
-
-  const exactCategories = [
-    `Kategori:${cleanCityTr} mutfağı`,
-    `Kategori:${cleanCityTr} yemekleri`,
-    `Kategori:${cleanCityTr} tatlıları`,
-  ];
-
-  const batches = await Promise.all(
-    exactCategories.map((cat) =>
-      fetchJson(
-        `https://tr.wikipedia.org/w/api.php?action=query&generator=categorymembers` +
-          `&gcmtitle=${encodeURIComponent(cat)}&gcmtype=page&gcmlimit=35` +
-          `&prop=coordinates|categories|description|pageimages|info|pageviews&cllimit=20&colimit=35&pvipdays=7` +
-          `&inprop=url&piprop=thumbnail&pithumbsize=600&pilimit=35&format=json&origin=*`,
-        3200
-      )
-    )
-  );
-
+const parseTrCategoryDishes = (batches, fallbackTag, scoreBoost) => {
   const items = [];
   batches.forEach((data) => {
     Object.values(data?.query?.pages || {}).forEach((p) => {
@@ -799,58 +813,122 @@ const fetchExactTrCityCuisineDishes = async (cleanCityTr) => {
         id: `trcat-${p.pageid}`,
         name: title,
         trTitle: title,
-        tag: sanitizeTurkishBadge(rawDesc, `${cleanCityTr} Mutfağı`),
+        tag: sanitizeTurkishBadge(rawDesc, fallbackTag),
         trDescription: '',
         image: img,
         url: p.fullurl,
-        score: getPageViews(p) + 500000,
+        score: getPageViews(p) + scoreBoost,
       });
     });
   });
-
   return items;
 };
 
-const queryWikidataCityAndRegionDishes = async (cityQid, cleanCityTr, limit = 8) => {
+const fetchTrCategoriesDishes = async (categories, fallbackTag, scoreBoost) => {
+  const uniqueCats = Array.from(new Set(categories.filter(Boolean))).slice(0, 4);
+  if (!uniqueCats.length) return [];
+
+  const batches = await Promise.all(
+    uniqueCats.map((cat) =>
+      fetchJson(
+        `https://tr.wikipedia.org/w/api.php?action=query&generator=categorymembers` +
+          `&gcmtitle=${encodeURIComponent(cat)}&gcmtype=page&gcmlimit=40` +
+          `&prop=coordinates|categories|description|pageimages|info|pageviews&cllimit=20&colimit=40&pvipdays=7` +
+          `&inprop=url&piprop=thumbnail&pithumbsize=600&pilimit=40&format=json&origin=*`,
+        3800
+      )
+    )
+  );
+
+  return parseTrCategoryDishes(batches, fallbackTag, scoreBoost);
+};
+
+const fetchExactTrCityCuisineDishes = async (cleanCityTr) => {
+  if (!cleanCityTr) return [];
+  return fetchTrCategoriesDishes(
+    [
+      `Kategori:${cleanCityTr} mutfağı`,
+      `Kategori:${cleanCityTr} yemekleri`,
+      `Kategori:${cleanCityTr} tatlıları`,
+    ],
+    `${cleanCityTr} Mutfağı`,
+    500000
+  );
+};
+
+// Ülke düzeyinde hızlı Türkçe Wikipedia yemek/tatlı kategorileri (~300ms, 429 yok)
+const fetchTrCountryCuisineDishesCached = (countryCode, countryName) => {
+  const code = (countryCode || '').toUpperCase();
+  const prefix = TR_COUNTRY_CUISINE_PREFIX[code] || cleanPlaceName(countryName);
+  if (!prefix) return Promise.resolve([]);
+
+  return cachedFetch(`tr_ctry_food_${code || prefix}`, WIKI_TTL_MS, async () => {
+    const directCats = [
+      `Kategori:${prefix} yemekleri`,
+      `Kategori:${prefix} tatlıları`,
+      `Kategori:${prefix} mutfağı`,
+      `Kategori:${prefix} hamur işleri`,
+    ];
+
+    let items = await fetchTrCategoriesDishes(directCats, `${countryName || prefix} Mutfağı`, 50000);
+
+    // Doğrudan kategori adları tutmadıysa Türkçe Wikipedia'da dinamik kategori ara
+    if (items.length < 4 && countryName) {
+      const catSearch = await fetchJson(
+        `https://tr.wikipedia.org/w/api.php?action=query&list=search&srnamespace=14` +
+          `&srsearch=${encodeURIComponent(`"${prefix}" (yemekleri OR tatlıları OR mutfağı)`)}` +
+          `&srlimit=4&format=json&origin=*`,
+        3200
+      );
+      const foundCats = (catSearch?.query?.search || [])
+        .map((s) => s.title)
+        .filter((t) => t && !directCats.includes(t));
+
+      if (foundCats.length) {
+        const extra = await fetchTrCategoriesDishes(
+          foundCats,
+          `${countryName || prefix} Mutfağı`,
+          40000
+        );
+        items = [...items, ...extra];
+      }
+    }
+
+    return items;
+  });
+};
+
+// Şehir özelinde hafif Wikidata SPARQL (yalnızca şehir QID'si için)
+const queryWikidataCityDishes = async (cityQid, cleanCityTr, limit = 8) => {
   if (!cityQid) return [];
 
   const sparql = `
-    SELECT ?item ?itemLabel ?itemDescription ?img ?wiki ?sitelinks ?isExact WHERE {
+    SELECT ?item ?itemLabel ?itemDescription ?img ?wiki ?sitelinks WHERE {
       {
-        SELECT ?item (SAMPLE(?image) AS ?img) (SAMPLE(?trWiki) AS ?wiki) (MAX(?sl) AS ?sitelinks) (MAX(?exact) AS ?isExact) WHERE {
-          {
-            BIND(wd:${cityQid} AS ?loc)
-            BIND(1 AS ?exact)
-          } UNION {
-            wd:${cityQid} wdt:P131 ?loc .
-            FILTER NOT EXISTS { ?loc wdt:P31 wd:Q6256 }
-            BIND(0 AS ?exact)
-          }
-          ?item wdt:P495 ?loc .
+        SELECT ?item (SAMPLE(?image) AS ?img) (SAMPLE(?trWiki) AS ?wiki) (MAX(?sl) AS ?sitelinks) WHERE {
+          ?item wdt:P495 wd:${cityQid} .
           VALUES ?foodType { ${WIKIDATA_FOOD_TYPES} }
-          { ?item wdt:P31 ?foodType } UNION { ?item wdt:P279 ?foodType }
+          ?item wdt:P31 ?foodType .
           ?item wdt:P18 ?image .
           ?item wikibase:sitelinks ?sl .
           FILTER NOT EXISTS { ?item wdt:P625 ?coord }
-          FILTER NOT EXISTS { ?item wdt:P31 wd:Q5 }
-          FILTER NOT EXISTS { ?item wdt:P31 wd:Q16521 }
           OPTIONAL {
             ?trWiki schema:about ?item ;
                     schema:isPartOf <https://tr.wikipedia.org/> .
           }
         }
         GROUP BY ?item
-        ORDER BY DESC(?isExact) DESC(?sitelinks)
+        ORDER BY DESC(?sitelinks)
         LIMIT ${limit}
       }
       SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en". }
     }
-    ORDER BY DESC(?isExact) DESC(?sitelinks)
+    ORDER BY DESC(?sitelinks)
   `;
 
   const data = await fetchJson(
     `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`,
-    4200
+    3600
   );
   const rows = data?.results?.bindings || [];
 
@@ -868,27 +946,26 @@ const queryWikidataCityAndRegionDishes = async (cityQid, cleanCityTr, limit = 8)
       const trDesc = isTrDesc ? r.itemDescription.value : '';
       if (trDesc && FOOD_NEGATIVE.test(trDesc)) return null;
 
-      const isExact = Number(r.isExact?.value || 0) === 1;
-
       return {
         id: `wd-city-${r.item?.value?.split('/').pop() || name}`,
         name,
         trTitle,
-        tag: trDesc || (isExact ? `${cleanCityTr} Mutfağı` : `${cleanCityTr} Bölgesi Lezzeti`),
+        tag: trDesc || `${cleanCityTr} Mutfağı`,
         trDescription: trDesc,
         image,
         url: wikiUrl || r.item?.value,
-        score: Number(r.sitelinks?.value || 0) * 5 + (isExact ? 300000 : 100000) + (trTitle ? 2000 : 0),
+        score: Number(r.sitelinks?.value || 0) * 5 + 300000 + (trTitle ? 2000 : 0),
       };
     })
     .filter(Boolean);
 };
 
-const fetchCountryDishesCached = (countryCode, countryName) => {
+// Yalnızca Türkçe Wikipedia'da yeterli sonuç yoksa devreye giren yedek Wikidata ülke sorgusu
+const fetchCountryDishesWikidataFallback = (countryCode, countryName) => {
   if (!countryCode) return Promise.resolve([]);
   const code = countryCode.toUpperCase();
 
-  return cachedFetch(`country_food_${code}`, WIKI_TTL_MS, async () => {
+  return cachedFetch(`wd_ctry_food_${code}`, WIKI_TTL_MS, async () => {
     const sparql = `
       SELECT ?item ?itemLabel ?itemDescription ?img ?wiki ?sitelinks WHERE {
         {
@@ -896,12 +973,10 @@ const fetchCountryDishesCached = (countryCode, countryName) => {
             ?country wdt:P297 "${code}" .
             ?item wdt:P495 ?country .
             VALUES ?foodType { ${WIKIDATA_FOOD_TYPES} }
-            { ?item wdt:P31 ?foodType } UNION { ?item wdt:P279 ?foodType }
+            ?item wdt:P31 ?foodType .
             ?item wdt:P18 ?image .
             ?item wikibase:sitelinks ?sl .
             FILTER NOT EXISTS { ?item wdt:P625 ?coord }
-            FILTER NOT EXISTS { ?item wdt:P31 wd:Q5 }
-            FILTER NOT EXISTS { ?item wdt:P31 wd:Q16521 }
             OPTIONAL {
               ?trWiki schema:about ?item ;
                       schema:isPartOf <https://tr.wikipedia.org/> .
@@ -909,7 +984,7 @@ const fetchCountryDishesCached = (countryCode, countryName) => {
           }
           GROUP BY ?item
           ORDER BY DESC(?sitelinks)
-          LIMIT 12
+          LIMIT 10
         }
         SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en". }
       }
@@ -918,7 +993,7 @@ const fetchCountryDishesCached = (countryCode, countryName) => {
 
     const data = await fetchJson(
       `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`,
-      4200
+      5500
     );
     const rows = data?.results?.bindings || [];
 
@@ -956,7 +1031,7 @@ const fetchMealDbFallback = async (countryCode, countryName) => {
   if (!area) return [];
   const data = await fetchJson(
     `https://www.themealdb.com/api/json/v1/1/filter.php?a=${encodeURIComponent(area)}`,
-    3200
+    5000
   );
   const meals = data?.meals || [];
   return meals.slice(0, 6).map((m) => ({
@@ -984,37 +1059,43 @@ export const fetchFoodsCached = ({
   const key = `food_${countryCode || ''}_${cleanCityTr || countryName}_${cleanParentTr || ''}`;
 
   return cachedFetch(key, WIKI_TTL_MS, async () => {
-    const sumPromise = cleanCityTr
-      ? fetchTurkishSummaryCached({ trTitle: cleanCityTr, enTitle: cleanCityEn })
-      : Promise.resolve(null);
-
     const trCityPromise = cleanCityTr
       ? fetchExactTrCityCuisineDishes(cleanCityTr)
       : Promise.resolve([]);
 
-    // İlçe sayfasındaysa bağlı olduğu ilin mutfağını da paralel kontrol et (örn. İspir -> Erzurum)
     const trParentPromise =
       cleanParentTr && cleanParentTr !== cleanCityTr
         ? fetchExactTrCityCuisineDishes(cleanParentTr)
         : Promise.resolve([]);
 
-    const wdCountryPromise = countryCode
-      ? fetchCountryDishesCached(countryCode, countryName)
-      : Promise.resolve([]);
+    const trCountryPromise = fetchTrCountryCuisineDishesCached(countryCode, countryName);
 
-    const wdCityPromise = sumPromise.then((sum) =>
-      sum?.qid ? queryWikidataCityAndRegionDishes(sum.qid, cleanCityTr, 8) : []
-    );
+    const sumPromise = cleanCityTr
+      ? fetchTurkishSummaryCached({ trTitle: cleanCityTr, enTitle: cleanCityEn })
+      : Promise.resolve(null);
 
     const [trCityDishes, trParentDishes] = await Promise.all([trCityPromise, trParentPromise]);
     const localTrDishes = [...trCityDishes, ...trParentDishes];
     let combined = [];
 
     if (localTrDishes.length >= 5) {
+      // Şehir/il mutfağında zaten 5+ doğrulanmış yemek varsa anında çık
       combined = localTrDishes;
     } else {
-      const [wdCityDishes, countryDishes] = await Promise.all([wdCityPromise, wdCountryPromise]);
-      combined = [...localTrDishes, ...wdCityDishes, ...countryDishes];
+      const wdCityPromise = sumPromise.then((sum) =>
+        sum?.qid ? queryWikidataCityDishes(sum.qid, cleanCityTr, 6) : []
+      );
+      const [trCountryDishes, wdCityDishes] = await Promise.all([
+        trCountryPromise,
+        wdCityPromise,
+      ]);
+      combined = [...localTrDishes, ...wdCityDishes, ...trCountryDishes];
+    }
+
+    // Yalnızca Türkçe Wikipedia'da yeterli kayıt yoksa Wikidata ülke + MealDB yedeğine düş
+    if (combined.length < 4 && countryCode) {
+      const wdCountryDishes = await fetchCountryDishesWikidataFallback(countryCode, countryName);
+      combined = [...combined, ...wdCountryDishes];
     }
 
     if (combined.length < 3 && countryCode) {
