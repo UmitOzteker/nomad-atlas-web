@@ -16,9 +16,32 @@ export default function LocationModal({
   onClose,
   loading,
   emptyText = 'Sonuç bulunamadı.',
+  searchRemote,
 }) {
   const [query, setQuery] = useState('');
   const inputRef = useRef(null);
+  // Çevrimiçi arama sonuçları, hangi sorguya ait olduklarıyla birlikte tutulur
+  const [remote, setRemote] = useState({ q: '', items: [], pending: false });
+
+  useEffect(() => {
+    const q = query.trim();
+    if (!isOpen || !searchRemote || q.length < 2) return undefined;
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      setRemote({ q, items: [], pending: true });
+      searchRemote(q)
+        .then((found) => {
+          if (!cancelled) setRemote({ q, items: found || [], pending: false });
+        })
+        .catch(() => {
+          if (!cancelled) setRemote({ q, items: [], pending: false });
+        });
+    }, 350);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query, isOpen, searchRemote]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -39,13 +62,21 @@ export default function LocationModal({
     const list = items || [];
     const q = normalizeSearch(query);
     if (!q) return list;
-    return list.filter((item) => {
+    const local = list.filter((item) => {
       const labelMatch = normalizeSearch(item.label).includes(q);
       const altMatch = item.altLabel ? normalizeSearch(item.altLabel).includes(q) : false;
       const rawMatch = item.rawName ? normalizeSearch(item.rawName).includes(q) : false;
       return labelMatch || altMatch || rawMatch;
     });
-  }, [items, query]);
+    // Çevrimiçi sonuçlardan listede zaten olmayanları sona ekle
+    if (remote.q !== query.trim()) return local;
+    const known = new Set(local.map((i) => normalizeSearch(i.label)));
+    const extra = remote.items.filter((i) => !known.has(normalizeSearch(i.label)));
+    return [...local, ...extra];
+  }, [items, query, remote]);
+
+  const remoteSearching = Boolean(searchRemote) && query.trim().length >= 2 &&
+    (remote.q !== query.trim() || remote.pending);
 
   if (!isOpen) return null;
 
@@ -91,11 +122,13 @@ export default function LocationModal({
                 fontSize: '0.9rem',
               }}
             >
-              {(items || []).length === 0
-                ? loading === false
-                  ? emptyText
-                  : 'Liste hazırlanıyor...'
-                : 'Eşleşen sonuç bulunamadı.'}
+              {remoteSearching
+                ? 'İnternette aranıyor…'
+                : (items || []).length === 0 && !query
+                  ? loading === false
+                    ? emptyText
+                    : 'Liste hazırlanıyor...'
+                  : 'Eşleşen sonuç bulunamadı.'}
             </p>
           ) : (
             filtered.slice(0, 120).map((item) => (

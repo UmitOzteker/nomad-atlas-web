@@ -1,3 +1,5 @@
+import { HOME_CITIES } from '../data/homeCities';
+
 const CACHE_PREFIX = 'na_cache_v12_';
 const WIKI_TTL_MS = 24 * 60 * 60 * 1000; // 24 saat
 const WEATHER_TTL_MS = 30 * 60 * 1000;   // 30 dakika
@@ -245,7 +247,62 @@ export const getCountryCitiesOnly = async (countryCode) => {
     });
   }
 
+  // Kütüphane çoğu ülkede şehir yerine eyalet/bölge listeliyor (İspanya'da "Katalonya" var,
+  // "Barselona" yok). Havuzdaki popüler şehirleri de ekle.
+  HOME_CITIES.filter((c) => c.countryCode === countryCode).forEach((c) => {
+    const dedupe = normalizeDedupeKey(c.cityName);
+    if (map.has(dedupe) || map.has(normalizeDedupeKey(c.englishName))) return;
+    map.set(dedupe, {
+      id: `${countryCode}-pop-${c.englishName}`,
+      label: c.cityName,
+      altLabel: 'Popüler şehir',
+      rawName: c.englishName,
+      stateCode: c.stateCode || null,
+      lat: c.lat,
+      lon: c.lon,
+    });
+  });
+
   return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, 'tr-TR'));
+};
+
+/**
+ * Listede olmayan şehirler için çevrimiçi arama (Open-Meteo, ücretsiz, anahtar gerektirmez).
+ * Yalnızca yerleşim yerlerini döndürür, nüfusa göre sıralar.
+ */
+export const searchCitiesOnline = (countryCode, query) => {
+  const q = (query || '').trim();
+  if (!countryCode || q.length < 2) return Promise.resolve([]);
+  const key = `citysearch_${countryCode}_${normalizeDedupeKey(q)}`;
+  return cachedFetch(key, WIKI_TTL_MS, async () => {
+    const data = await fetchJson(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}` +
+        `&count=15&language=tr&countryCode=${countryCode}&format=json`,
+      4000
+    );
+    return (data?.results || [])
+      .filter((r) => (r.feature_code || '').startsWith('PPL') && r.feature_code !== 'PPLX')
+      .sort((a, b) => (b.population || 0) - (a.population || 0))
+      .slice(0, 8)
+      .map((r) => ({
+        id: `${countryCode}-om-${r.id}`,
+        label: r.name,
+        altLabel: [
+          r.admin1,
+          r.population >= 1e6
+            ? `${(r.population / 1e6).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} milyon kişi`
+            : r.population
+              ? `${Math.round(r.population / 1000)} bin kişi`
+              : '',
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        rawName: r.name,
+        stateCode: null,
+        lat: r.latitude,
+        lon: r.longitude,
+      }));
+  });
 };
 
 // country-state-city kütüphanesi birçok büyük yabancı şehrin ilçelerini içermiyor

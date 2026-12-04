@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import LocationModal from './LocationModal';
 import DestinationDetail from './DestinationDetail';
 import {
@@ -6,6 +6,7 @@ import {
   getCountryCitiesOnly,
   getDistrictsOfCity,
   prefetchDestination,
+  searchCitiesOnline,
 } from '../utils/destinationService';
 import { HOME_CITIES, shuffle, toDestination, fetchWikiCards } from '../data/homeCities';
 
@@ -83,6 +84,12 @@ export default function CountryGuide({
     const cities = await getCountryCitiesOnly(codeOverride);
     setCityItems(cities);
   };
+
+  // Şehir listesinde olmayan yerler için arama kutusundan çevrimiçi arama
+  const searchCityRemote = useCallback(
+    (q) => searchCitiesOnline(countryCode, q),
+    [countryCode]
+  );
 
   const openDistrictModal = async () => {
     if (!countryCode || !selectedCityObj) {
@@ -411,6 +418,7 @@ export default function CountryGuide({
         isOpen={modalType === 'city'}
         title={`${countryName} — Şehir Seç`}
         items={cityItems}
+        searchRemote={searchCityRemote}
         onSelect={handleSelectCity}
         onClose={() => setModalType(null)}
       />
