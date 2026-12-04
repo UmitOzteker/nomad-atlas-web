@@ -44,8 +44,24 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    // Sayfa içi "#bölüm" bağlantıları geçmişe kayıt eklemesin; sadece kaydırsın.
+    // Aksi halde hash değişimi state'siz bir popstate tetikliyor ve ana sayfaya dönülüyordu.
+    const handleAnchorClick = (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const link = e.target.closest?.('a[href^="#"]');
+      if (!link) return;
+      const id = decodeURIComponent(link.getAttribute('href').slice(1));
+      const target = id && document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    document.addEventListener('click', handleAnchorClick);
+
     const handlePopState = (e) => {
       const st = e.state;
+      // Yalnızca hash değişen girişler (eski #bölüm kayıtları) sayfayı değiştirmesin
+      if (!st && window.location.hash) return;
       if (st?.tab) {
         setActiveTab(st.tab);
         setSelectedDestination(st.destination || null);
@@ -55,7 +71,10 @@ export default function App() {
       }
     };
     window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    return () => {
+      document.removeEventListener('click', handleAnchorClick);
+      window.removeEventListener('popstate', handlePopState);
+    };
   }, []);
 
   const navigateTo = useCallback((tab, destination = null) => {

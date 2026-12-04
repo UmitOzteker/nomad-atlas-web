@@ -556,10 +556,119 @@ const fetchTrExtractsByTitles = async (titles) => {
 
 export const fetchCountryMetaCached = (countryCode) => {
   if (!countryCode) return Promise.resolve(null);
-  return cachedFetch(`meta_${countryCode}`, WIKI_TTL_MS, async () => {
-    const arr = await fetchJson(`https://restcountries.com/v3.1/alpha/${countryCode}`, 4200);
-    return Array.isArray(arr) ? arr[0] : arr;
+  // restcountries.com v3.1 kapatıldı; ülke bilgisi artık country-state-city +
+  // Wikidata'dan (ücretsiz, anahtarsız) derleniyor. Çıktı eski şekliyle aynı.
+  return cachedFetch(`meta_v2_${countryCode}`, WIKI_TTL_MS, async () => {
+    const cc = String(countryCode).toUpperCase();
+    const [lib, wiki] = await Promise.all([
+      loadLocationLib()
+        .then(({ Country }) => Country.getCountryByCode(cc))
+        .catch(() => null),
+      fetchWikidataCountryMeta(cc).catch(() => null),
+    ]);
+    if (!lib && !wiki) return null;
+
+    const meta = {};
+    if (lib) {
+      const lat = Number(lib.latitude);
+      const lon = Number(lib.longitude);
+      if (Number.isFinite(lat) && Number.isFinite(lon)) meta.latlng = [lat, lon];
+      const zone = lib.timezones?.[0]?.zoneName;
+      if (zone) meta.timezones = [zone];
+      if (lib.currency) {
+        meta.currencies = {
+          [lib.currency]: { name: lib.currency, symbol: currencySymbol(lib.currency) },
+        };
+      }
+    }
+    if (wiki?.capital) {
+      meta.capital = [wiki.capital];
+      if (wiki.capitalLatLng) meta.capitalInfo = { latlng: wiki.capitalLatLng };
+    }
+    if (wiki?.population) meta.population = wiki.population;
+    if (wiki?.languages && Object.keys(wiki.languages).length) meta.languages = wiki.languages;
+    return meta;
   });
+};
+
+const currencySymbol = (code) => {
+  try {
+    const part = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: code })
+      .formatToParts(0)
+      .find((p) => p.type === 'currency');
+    return part?.value || code;
+  } catch {
+    return code;
+  }
+};
+
+// Tarihsel (bitiş tarihli) ve kullanımdan kalkmış iddiaları ayıklar, "preferred" olanları öne alır
+const currentClaims = (claims) => {
+  const valid = (claims || []).filter(
+    (c) => c.rank !== 'deprecated' && !c.qualifiers?.P582 && c.mainsnak?.datavalue
+  );
+  const preferred = valid.filter((c) => c.rank === 'preferred');
+  return preferred.length ? preferred : valid;
+};
+
+const claimTime = (c) => {
+  const t = c.qualifiers?.P585?.[0]?.datavalue?.value?.time;
+  return t ? Date.parse(t.replace(/^\+/, '').replace(/-00/g, '-01')) || 0 : 0;
+};
+
+const fetchWikidataCountryMeta = async (cc) => {
+  const search = await fetchJson(
+    `https://www.wikidata.org/w/api.php?action=query&list=search&srsearch=haswbstatement:P297=${cc}` +
+      `&srlimit=1&format=json&origin=*`,
+    4500
+  );
+  const qid = search?.query?.search?.[0]?.title;
+  if (!qid || !/^Q\d+$/.test(qid)) return null;
+
+  const data = await fetchJson(
+    `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=claims&format=json&origin=*`,
+    5000
+  );
+  const claims = data?.entities?.[qid]?.claims;
+  if (!claims) return null;
+
+  const popClaims = currentClaims(claims.P1082).sort((a, b) => claimTime(b) - claimTime(a));
+  const population = Number(popClaims[0]?.mainsnak?.datavalue?.value?.amount) || null;
+
+  const capitalId = currentClaims(claims.P36)[0]?.mainsnak?.datavalue?.value?.id || null;
+  const langIds = currentClaims(claims.P37)
+    .map((c) => c.mainsnak.datavalue.value?.id)
+    .filter(Boolean)
+    .slice(0, 4);
+
+  const ids = [capitalId, ...langIds].filter(Boolean);
+  const result = { population, capital: null, capitalLatLng: null, languages: {} };
+  if (!ids.length) return result;
+
+  const details = await fetchJson(
+    `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}` +
+      `&props=labels|claims&languages=tr|en&format=json&origin=*`,
+    5000
+  );
+  const entities = details?.entities || {};
+  const labelOf = (e) => e?.labels?.tr?.value || e?.labels?.en?.value || null;
+
+  if (capitalId && entities[capitalId]) {
+    const cap = entities[capitalId];
+    result.capital = labelOf(cap);
+    const coord = cap.claims?.P625?.[0]?.mainsnak?.datavalue?.value;
+    if (coord && typeof coord.latitude === 'number') {
+      result.capitalLatLng = [coord.latitude, coord.longitude];
+    }
+  }
+  langIds.forEach((id) => {
+    const e = entities[id];
+    const label = labelOf(e);
+    if (!label) return;
+    const iso = e.claims?.P218?.[0]?.mainsnak?.datavalue?.value || id;
+    result.languages[iso] = label;
+  });
+  return result;
 };
 
 export const fetchTurkishSummaryCached = ({ trTitle, enTitle }) => {

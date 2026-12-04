@@ -3080,3 +3080,7 @@ select:focus {
     text-align: left;
   }
 }
+/* Sayfa içi bölüm bağlantıları yapışkan menünün altında kalmasın */
+[id^="bolum-"] {
+  scroll-margin-top: 150px;
+}
