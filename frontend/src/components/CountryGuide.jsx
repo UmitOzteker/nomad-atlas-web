@@ -56,6 +56,7 @@ export default function CountryGuide({
   const [countryItems, setCountryItems] = useState([]);
   const [cityItems, setCityItems] = useState([]);
   const [districtItems, setDistrictItems] = useState([]);
+  const [districtLoading, setDistrictLoading] = useState(true);
 
   const openCountryModal = async () => {
     setModalType('country');
@@ -89,13 +90,18 @@ export default function CountryGuide({
       return;
     }
     setModalType('district');
-    const { districts } = await getDistrictsOfCity(
-      countryCode,
-      selectedCityObj.stateCode,
-      selectedCityObj.label,
-      selectedCityObj.rawName
-    );
-    setDistrictItems(districts);
+    setDistrictLoading(true);
+    try {
+      const { districts } = await getDistrictsOfCity(
+        countryCode,
+        selectedCityObj.stateCode,
+        selectedCityObj.label,
+        selectedCityObj.rawName
+      );
+      setDistrictItems(districts);
+    } finally {
+      setDistrictLoading(false);
+    }
   };
 
   const handleSelectCountry = (item) => {
@@ -413,6 +419,8 @@ export default function CountryGuide({
         isOpen={modalType === 'district'}
         title={`${city} — İlçe Seç`}
         items={districtItems}
+        loading={districtLoading}
+        emptyText="Bu şehir için ilçe bilgisi yok. Şehri seçip doğrudan keşfedebilirsin."
         onSelect={handleSelectDistrict}
         onClose={() => setModalType(null)}
       />

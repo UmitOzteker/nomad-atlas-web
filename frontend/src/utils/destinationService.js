@@ -248,8 +248,109 @@ export const getCountryCitiesOnly = async (countryCode) => {
   return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, 'tr-TR'));
 };
 
+// country-state-city kütüphanesi birçok büyük yabancı şehrin ilçelerini içermiyor
+// (Paris, Roma, Barselona...). Bu şehirlerde Wikidata'daki resmi alt bölgeler
+// ("contains the administrative territorial entity", P150) kullanılır.
+const WIKIDATA_API = 'https://www.wikidata.org/w/api.php';
+const MAX_DISTRICTS = 150;
+
+const fetchWikidataDistricts = async (qid) => {
+  const cityData = await fetchJson(
+    `${WIKIDATA_API}?action=wbgetentities&ids=${qid}&props=claims&format=json&origin=*`,
+    5000
+  );
+  const ids = (cityData?.entities?.[qid]?.claims?.P150 || [])
+    .filter((c) => c.rank !== 'deprecated' && !c.qualifiers?.P582) // sona ermiş birimleri atla
+    .map((c) => c.mainsnak?.datavalue?.value?.id)
+    .filter(Boolean)
+    .slice(0, MAX_DISTRICTS);
+  if (ids.length < 2) return [];
+
+  const chunks = [];
+  for (let i = 0; i < ids.length; i += 50) chunks.push(ids.slice(i, i + 50));
+  const responses = await Promise.all(
+    chunks.map((chunk) =>
+      fetchJson(
+        `${WIKIDATA_API}?action=wbgetentities&ids=${chunk.join('|')}` +
+          `&props=labels|claims&languages=tr|en&format=json&origin=*`,
+        6000
+      )
+    )
+  );
+
+  const districts = [];
+  responses.forEach((res) => {
+    Object.entries(res?.entities || {}).forEach(([id, ent]) => {
+      const label = ent.labels?.tr?.value || ent.labels?.en?.value;
+      const coord = ent.claims?.P625?.[0]?.mainsnak?.datavalue?.value;
+      if (!label) return;
+      districts.push({
+        id: `wd-${id}`,
+        label,
+        altLabel: ent.labels?.en?.value || '',
+        rawName: ent.labels?.en?.value || label,
+        stateCode: null,
+        lat: typeof coord?.latitude === 'number' ? coord.latitude : null,
+        lon: typeof coord?.longitude === 'number' ? coord.longitude : null,
+      });
+    });
+  });
+  // Numaralı bölgeler (Paris'in 20 bölgesi, Roma'nın municipio'ları...) adları farklı yazılsa da
+  // sırayla dizilsin: önce İngilizce addaki numara, sonra alfabetik.
+  const romanToInt = (r) =>
+    [...r.toUpperCase()].reduce((acc, ch, i, arr) => {
+      const v = { I: 1, V: 5, X: 10, L: 50, C: 100 }[ch] || 0;
+      const next = { I: 1, V: 5, X: 10, L: 50, C: 100 }[arr[i + 1]] || 0;
+      return acc + (v < next ? -v : v);
+    }, 0);
+  const orderOf = (d) => {
+    const text = `${d.altLabel} ${d.label}`;
+    const arabic = text.match(/\b(\d{1,3})(?:\.|st|nd|rd|th|ᵗʰ)?\b/);
+    if (arabic) return Number(arabic[1]);
+    const roman = text.match(/\b([IVXLC]{1,6})\.?\s+Municipio\b/i);
+    return roman ? romanToInt(roman[1]) : Infinity;
+  };
+  return districts.sort(
+    (a, b) => orderOf(a) - orderOf(b) || a.label.localeCompare(b.label, 'tr-TR')
+  );
+};
+
+// Kütüphanedeki idari adları sade şehir adına indirger:
+// "Metropolitan City of Rome" -> "Rome", "Praha, Hlavní město" -> "Praha"
+const simplifyAdminName = (name) =>
+  (name || '')
+    .split(',')[0]
+    .replace(/^(Metropolitan City of|City of|Province of|Città metropolitana di|Provincia di)\s+/i, '')
+    .replace(/\s+(Province|Region|Prefecture|County|Capital)$/i, '')
+    .trim();
+
+const fetchWikidataDistrictsCached = (countryCode, cityName, englishName) => {
+  const key = `wd_districts_${countryCode}_${cleanPlaceName(englishName || cityName)}`;
+  return cachedFetch(key, WIKI_TTL_MS, async () => {
+    const attempts = [[cityName, englishName]];
+    const simpleTr = simplifyAdminName(cityName);
+    const simpleEn = simplifyAdminName(englishName);
+    if (simpleTr !== cityName || simpleEn !== englishName) attempts.push([simpleTr, simpleEn]);
+
+    for (const [trTitle, enTitle] of attempts) {
+      const summary = await fetchTurkishSummaryCached({ trTitle, enTitle });
+      if (!summary?.qid) continue;
+      const districts = await fetchWikidataDistricts(summary.qid);
+      if (districts.length >= 2) return districts;
+    }
+    return [];
+  });
+};
+
 export const getDistrictsOfCity = async (countryCode, stateCode, cityName, englishName = '') => {
   if (!countryCode) return { stateCode: null, districts: [] };
+
+  // Türkiye dışı şehirlerde önce Wikidata; sonuç yoksa kütüphaneye düşülür.
+  if (countryCode !== 'TR' && (cityName || englishName)) {
+    const wd = await fetchWikidataDistrictsCached(countryCode, cityName, englishName).catch(() => []);
+    if (wd?.length >= 2) return { stateCode: stateCode || null, districts: wd };
+  }
+
   const { State, City } = await loadLocationLib();
 
   let resolvedStateCode = stateCode || null;
@@ -285,6 +386,9 @@ export const getDistrictsOfCity = async (countryCode, stateCode, cityName, engli
       lon: d.longitude ? Number(d.longitude) : null,
     });
   });
+
+  // Çok uzun listeler ilçe değil, bütün bölgenin köy/kasabalarıdır (ör. Zürih kantonu: 373).
+  if (map.size > MAX_DISTRICTS) return { stateCode: resolvedStateCode, districts: [] };
 
   return {
     stateCode: resolvedStateCode,

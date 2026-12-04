@@ -8,7 +8,15 @@ const normalizeSearch = (val) =>
     .replace(/ı/g, 'i')
     .trim();
 
-export default function LocationModal({ isOpen, title, items, onSelect, onClose }) {
+export default function LocationModal({
+  isOpen,
+  title,
+  items,
+  onSelect,
+  onClose,
+  loading,
+  emptyText = 'Sonuç bulunamadı.',
+}) {
   const [query, setQuery] = useState('');
   const inputRef = useRef(null);
 
@@ -83,7 +91,11 @@ export default function LocationModal({ isOpen, title, items, onSelect, onClose 
                 fontSize: '0.9rem',
               }}
             >
-              {(items || []).length === 0 ? 'Liste hazırlanıyor...' : 'Eşleşen sonuç bulunamadı.'}
+              {(items || []).length === 0
+                ? loading === false
+                  ? emptyText
+                  : 'Liste hazırlanıyor...'
+                : 'Eşleşen sonuç bulunamadı.'}
             </p>
           ) : (
             filtered.slice(0, 120).map((item) => (
