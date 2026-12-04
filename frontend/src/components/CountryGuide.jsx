@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import LocationModal from './LocationModal';
 import DestinationDetail from './DestinationDetail';
 import {
@@ -7,6 +7,7 @@ import {
   getDistrictsOfCity,
   prefetchDestination,
 } from '../utils/destinationService';
+import { HOME_CITIES, shuffle, toDestination, fetchWikiCards } from '../data/homeCities';
 
 const getTurkishCountryName = (isoCode, fallback) => {
   try {
@@ -16,76 +17,6 @@ const getTurkishCountryName = (isoCode, fallback) => {
     return fallback;
   }
 };
-
-const FEATURED_CITIES = [
-  {
-    cityName: 'İstanbul',
-    englishName: 'Istanbul',
-    countryName: 'Türkiye',
-    countryAltName: 'Turkey',
-    countryCode: 'TR',
-    stateCode: '34',
-    lat: 41.0082,
-    lon: 28.9784,
-    image:
-      'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=700&q=80',
-  },
-  {
-    cityName: 'Roma',
-    englishName: 'Rome',
-    countryName: 'İtalya',
-    countryAltName: 'Italy',
-    countryCode: 'IT',
-    lat: 41.9028,
-    lon: 12.4964,
-    image:
-      'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=700&q=80',
-  },
-  {
-    cityName: 'Tokyo',
-    englishName: 'Tokyo',
-    countryName: 'Japonya',
-    countryAltName: 'Japan',
-    countryCode: 'JP',
-    lat: 35.6762,
-    lon: 139.6503,
-    image:
-      'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=700&q=80',
-  },
-  {
-    cityName: 'Paris',
-    englishName: 'Paris',
-    countryName: 'Fransa',
-    countryAltName: 'France',
-    countryCode: 'FR',
-    lat: 48.8566,
-    lon: 2.3522,
-    image:
-      'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=700&q=80',
-  },
-  {
-    cityName: 'Barselona',
-    englishName: 'Barcelona',
-    countryName: 'İspanya',
-    countryAltName: 'Spain',
-    countryCode: 'ES',
-    lat: 41.3874,
-    lon: 2.1686,
-    image:
-      'https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=700&q=80',
-  },
-  {
-    cityName: 'Zürih',
-    englishName: 'Zurich',
-    countryName: 'İsviçre',
-    countryAltName: 'Switzerland',
-    countryCode: 'CH',
-    lat: 47.3769,
-    lon: 8.5417,
-    image:
-      'https://images.unsplash.com/photo-1515488764276-beab7607c1e6?auto=format&fit=crop&w=700&q=80',
-  },
-];
 
 export default function CountryGuide({
   user,
@@ -104,6 +35,24 @@ export default function CountryGuide({
   const [selectedDistrictObj, setSelectedDistrictObj] = useState(null);
 
   const [modalType, setModalType] = useState(null);
+
+  // "Popüler şehirler": her açılışta havuzdan rastgele 6 şehir, fotoğraflar Wikipedia'dan
+  const [featuredCities] = useState(() => shuffle(HOME_CITIES).slice(0, 6));
+  const [featuredImages, setFeaturedImages] = useState({});
+  useEffect(() => {
+    let cancelled = false;
+    fetchWikiCards(featuredCities.map((c) => c.cityName), 800)
+      .then((cards) => {
+        if (cancelled) return;
+        setFeaturedImages(
+          Object.fromEntries(Object.entries(cards).map(([title, card]) => [title, card.image]))
+        );
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [featuredCities]);
   const [countryItems, setCountryItems] = useState([]);
   const [cityItems, setCityItems] = useState([]);
   const [districtItems, setDistrictItems] = useState([]);
@@ -416,30 +365,20 @@ export default function CountryGuide({
               Popüler şehirler
             </h3>
           </div>
-          <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            Üzerine gelince arka planda hazırlanır
-          </span>
         </div>
 
         <div className="berry-popular-organic">
-          {FEATURED_CITIES.map((item) => {
-            const payload = {
-              type: 'city',
-              isDistrict: false,
-              countryName: item.countryName,
-              countryAltName: item.countryAltName,
-              countryCode: item.countryCode,
-              stateCode: item.stateCode || null,
-              cityName: item.cityName,
-              englishName: item.englishName,
-              lat: item.lat,
-              lon: item.lon,
-            };
+          {featuredCities.map((item) => {
+            const payload = toDestination(item);
+            const image = featuredImages[item.cityName];
             return (
               <div
                 key={item.cityName}
                 className="popular-route-card"
-                style={{ backgroundImage: `url("${item.image}")` }}
+                style={{
+                  backgroundColor: '#3f4a40',
+                  backgroundImage: image ? `url("${image}")` : undefined,
+                }}
                 onMouseEnter={() => prefetchDestination(payload)}
                 onClick={() => onSelectDestination(payload)}
               >
