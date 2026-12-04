@@ -14,6 +14,7 @@ import {
   fetchWeatherCached,
   fetchAttractionsCached,
   fetchFoodsCached,
+  foodParamsFor,
 } from '../utils/destinationService';
 
 const DEPARTURE_HUBS = [
@@ -280,13 +281,19 @@ export default function DestinationDetail({
       setWeatherLoading(false);
     };
 
-    fetchFoodsCached({
-      cityName: type === 'city' ? cityName : '',
-      englishName: type === 'city' ? englishName || cityName : '',
-      parentCityName: isDistrict ? parentCityName : '',
-      countryName,
-      countryCode,
-    })
+    fetchFoodsCached(
+      foodParamsFor({
+        type,
+        isDistrict,
+        cityName,
+        englishName,
+        parentCityName,
+        parentCityEnName,
+        stateCode,
+        countryName,
+        countryCode,
+      })
+    )
       .then((list) => {
         if (active) setFoods(list || []);
       })
@@ -422,6 +429,8 @@ export default function DestinationDetail({
     cityName,
     englishName,
     parentCityName,
+    parentCityEnName,
+    stateCode,
     initialLat,
     initialLon,
   ]);
@@ -706,6 +715,10 @@ export default function DestinationDetail({
         <ScrollReveal>
           <span className="section-eyebrow">CANLI VERİLER & HAVA DURUMU</span>
           <h2 className="apple-section-title">Yola çıkmadan önce güncel durum.</h2>
+          <p style={{ color: 'var(--text-secondary)', maxWidth: '640px', margin: '0.4rem 0 0', fontSize: '0.98rem' }}>
+            Nüfus, saat dilimi ve para birimi gibi temel bilgilerle birlikte anlık hava durumu ve
+            önümüzdeki günlerin tahmini. Bavulunu hazırlarken buna göz atmayı unutma.
+          </p>
         </ScrollReveal>
 
         <div className="stats-grid" style={{ marginTop: '1.25rem' }}>
@@ -825,6 +838,9 @@ export default function DestinationDetail({
                 <div>
                   <span className="section-eyebrow">ŞEHİRLERİ KEŞFET</span>
                   <h2 style={{ fontSize: '1.45rem' }}>{countryName} içinde bir şehre gir</h2>
+                  <p style={{ color: 'var(--text-secondary)', margin: '0.25rem 0 0', fontSize: '0.9rem' }}>
+                    Bir şehir seçtiğinde o şehrin haritası, yemekleri ve uçuş bilgileri açılır.
+                  </p>
                 </div>
                 <button type="button" className="btn btn-outline" onClick={() => setIsCityModalOpen(true)}>
                   Tüm Şehirler ({cityItems.length})
@@ -866,6 +882,9 @@ export default function DestinationDetail({
                 <div>
                   <span className="section-eyebrow">İLÇELERİ KEŞFET</span>
                   <h2 style={{ fontSize: '1.35rem' }}>{cityName} ilçelerine göz at</h2>
+                  <p style={{ color: 'var(--text-secondary)', margin: '0.25rem 0 0', fontSize: '0.9rem' }}>
+                    Daha sakin semtleri ve şehir merkezinin dışındaki yerleri ilçe sayfalarında bulabilirsin.
+                  </p>
                 </div>
                 <button type="button" className="btn btn-outline" onClick={() => setIsDistrictModalOpen(true)}>
                   Tüm İlçeler ({districtItems.length})
@@ -896,6 +915,10 @@ export default function DestinationDetail({
             <div>
               <span className="section-eyebrow">MUTLAKA GÖRÜLMELİ</span>
               <h2 className="apple-section-title">{placeTitle} simge noktaları.</h2>
+              <p style={{ color: 'var(--text-secondary)', maxWidth: '640px', margin: '0.4rem 0 0', fontSize: '0.98rem' }}>
+                Müzeler, tarihi yapılar ve meydanlar Wikipedia'da en çok okunanlara göre sıralanır.
+                Kartları kaydırarak gez, ayrıntılar için Keşfet'e bas.
+              </p>
             </div>
 
             {attractions.length > 0 && (
@@ -974,6 +997,10 @@ export default function DestinationDetail({
           <h2 className="apple-section-title" style={{ marginBottom: '1.25rem' }}>
             {placeTitle} noktalarını haritada gör.
           </h2>
+          <p style={{ color: 'var(--text-secondary)', maxWidth: '640px', margin: '-0.6rem 0 1.25rem', fontSize: '0.98rem' }}>
+            Numaralı pinler yukarıdaki simge noktalarla aynı sırada. Birbirine yakın yerleri aynı
+            güne koyarak rotanı daha rahat planlayabilirsin.
+          </p>
         </ScrollReveal>
 
         {geoInfo.lat != null && geoInfo.lon != null ? (
@@ -996,7 +1023,8 @@ export default function DestinationDetail({
             {placeTitle} mutfağını tadıyla tanı.
           </h2>
           <p style={{ color: 'var(--text-secondary)', maxWidth: '620px', marginBottom: '2rem', fontSize: '1rem' }}>
-            Bölgeye özgü geleneksel yemekler, sokak lezzetleri ve yerel tatlılar.
+            Önce bu şehre özgü yemekler, ardından bağlı olduğu bölgenin ve ülkenin en bilinen
+            lezzetleri gelir. Her kartın üzerindeki etiket yemeğin nereden geldiğini gösterir.
           </p>
         </ScrollReveal>
 
@@ -1207,6 +1235,10 @@ export default function DestinationDetail({
           <h2 className="apple-section-title" style={{ marginBottom: '1.5rem' }}>
             {placeTitle} için 24 saatlik ideal rota.
           </h2>
+          <p style={{ color: 'var(--text-secondary)', maxWidth: '640px', margin: '-0.9rem 0 1.5rem', fontSize: '0.98rem' }}>
+            İlk kez gidenler için örnek bir gün planı. Saatleri kendi hızına göre
+            değiştirebilir, planını Planlarım sayfasına kaydedebilirsin.
+          </p>
         </ScrollReveal>
 
         <div className="timeline-grid">

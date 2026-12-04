@@ -377,6 +377,10 @@ export default function CountryGuide({
             <h3 style={{ fontSize: '1.55rem', color: 'var(--text-primary)' }}>
               Popüler şehirler
             </h3>
+            <p style={{ margin: '0.3rem 0 0', fontSize: '0.92rem', color: 'var(--text-muted)' }}>
+              Nereye gideceğine karar veremediysen buradan başla. Her sayfayı açtığında farklı
+              şehirler önerilir.
+            </p>
           </div>
         </div>
 
@@ -397,6 +401,19 @@ export default function CountryGuide({
               >
                 <span className="popular-route-glass-tag">{item.countryName}</span>
                 <h3 style={{ fontSize: '1.38rem', color: '#faf8f3' }}>{item.cityName}</h3>
+                {item.blurb && (
+                  <p
+                    style={{
+                      margin: '0.15rem 0 0.35rem',
+                      fontSize: '0.86rem',
+                      lineHeight: 1.45,
+                      color: 'rgba(250, 248, 243, 0.92)',
+                      textShadow: '0 1px 3px rgba(0, 0, 0, 0.55)',
+                    }}
+                  >
+                    {item.blurb}
+                  </p>
+                )}
                 <span style={{ fontSize: '0.82rem', color: 'rgba(244, 241, 234, 0.85)' }}>
                   Harita, yemekler & uçuşlar →
                 </span>

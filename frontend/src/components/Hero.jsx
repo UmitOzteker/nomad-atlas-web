@@ -433,6 +433,18 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
                     <strong>{item.cityName}</strong>
                     <span>{item.countryName} →</span>
                   </div>
+                  {item.blurb && (
+                    <p
+                      style={{
+                        margin: '0.35rem 0 0',
+                        fontSize: '0.86rem',
+                        lineHeight: 1.5,
+                        color: 'var(--text-muted)',
+                      }}
+                    >
+                      {item.blurb}
+                    </p>
+                  )}
                 </div>
               );
             })}
