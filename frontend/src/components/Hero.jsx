@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import ScrollReveal from './ScrollReveal';
-import { prefetchDestination } from '../utils/destinationService';
+import { prefetchDestination, fetchFoodsCached } from '../utils/destinationService';
 
 const ORGANIC_ROUTES = [
   {
@@ -39,15 +39,215 @@ const ORGANIC_ROUTES = [
   },
 ];
 
+// Anasayfa canlı mutfak vitrini kaynak şehirleri (fetchFoodsCached ile 24 saat önbellekli)
+const CULINARY_SHOWCASE_CITIES = [
+  {
+    cityName: 'Gaziantep',
+    englishName: 'Gaziantep',
+    countryName: 'Türkiye',
+    countryAltName: 'Turkey',
+    countryCode: 'TR',
+    stateCode: '27',
+    lat: 37.0662,
+    lon: 37.3833,
+    fallbackDish: {
+      name: 'Gaziantep Baklavası',
+      description: 'İncecik el açması yufka, boz Antep fıstığı ve sade yağla hazırlanan coğrafi işaretli lezzet.',
+      image:
+        'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=640&q=80',
+    },
+  },
+  {
+    cityName: 'Roma',
+    englishName: 'Rome',
+    countryName: 'İtalya',
+    countryAltName: 'Italy',
+    countryCode: 'IT',
+    lat: 41.9028,
+    lon: 12.4964,
+    fallbackDish: {
+      name: 'Cacio e Pepe & İtalyan Mutfağı',
+      description: 'Pecorino peyniri, taze çekilmiş karabiber ve el yapımı makarnayla Roma sofralarının klasiği.',
+      image:
+        'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=640&q=80',
+    },
+  },
+  {
+    cityName: 'Paris',
+    englishName: 'Paris',
+    countryName: 'Fransa',
+    countryAltName: 'France',
+    countryCode: 'FR',
+    lat: 48.8566,
+    lon: 2.3522,
+    fallbackDish: {
+      name: 'Kruvasan & Fransız Pastanesi',
+      description: 'Tereyağlı kat kat hamuruyla Paris sabahlarının vazgeçilmez fırın geleneği.',
+      image:
+        'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=640&q=80',
+    },
+  },
+  {
+    cityName: 'Tokyo',
+    englishName: 'Tokyo',
+    countryName: 'Japonya',
+    countryAltName: 'Japan',
+    countryCode: 'JP',
+    lat: 35.6762,
+    lon: 139.6503,
+    fallbackDish: {
+      name: 'Tokyo Ramen & Sokak Lezzetleri',
+      description: 'Saatlerce ağır ateşte pişen aromatik et suyu ve taze eriştelerle Japon mutfağının kalbi.',
+      image:
+        'https://images.unsplash.com/photo-1557872943-16a5ac26437e?auto=format&fit=crop&w=640&q=80',
+    },
+  },
+];
+
+const getOffsetDate = (daysFromNow) => {
+  const d = new Date();
+  d.setDate(d.getDate() + daysFromNow);
+  return d.toISOString().slice(0, 10);
+};
+
+const formatTrShortDate = (isoDate) => {
+  try {
+    return new Date(`${isoDate}T00:00:00`).toLocaleDateString('tr-TR', {
+      day: 'numeric',
+      month: 'short',
+    });
+  } catch {
+    return isoDate;
+  }
+};
+
+const AIRLINE_DEALS = [
+  {
+    id: 'pegasus-roma',
+    category: 'international',
+    airline: 'Pegasus',
+    airlineCode: 'PC',
+    airlineColor: '#b4741e',
+    badge: '%35 Kış-Bahar İndirimi',
+    originCode: 'SAW',
+    originEn: 'Istanbul',
+    destCode: 'FCO',
+    oldPrice: '₺5.400',
+    newPrice: '₺3.490',
+    promoCode: 'KISAVRUPA35',
+    departOffset: 24,
+    returnOffset: 28,
+    description:
+      'İstanbul Sabiha Gökçen çıkışlı Roma direkt uçuşlarında erken rezervasyon avantajı ve esnek tarih seçenekleri.',
+    destination: {
+      type: 'city',
+      isDistrict: false,
+      cityName: 'Roma',
+      englishName: 'Rome',
+      countryName: 'İtalya',
+      countryAltName: 'Italy',
+      countryCode: 'IT',
+      lat: 41.9028,
+      lon: 12.4964,
+    },
+  },
+  {
+    id: 'thy-paris',
+    category: 'international',
+    airline: 'Türk Hava Yolları',
+    airlineCode: 'TK',
+    airlineColor: '#9c2c2c',
+    badge: 'Gidiş-Dönüş Fırsatı',
+    originCode: 'IST',
+    originEn: 'Istanbul',
+    destCode: 'CDG',
+    oldPrice: '₺8.950',
+    newPrice: '₺6.390',
+    promoCode: 'TKAVRUPA',
+    departOffset: 32,
+    returnOffset: 36,
+    description:
+      'İstanbul Havalimanı’ndan Paris’e bagaj dahil direkt seferlerde sezonluk kampanya tarifesi.',
+    destination: {
+      type: 'city',
+      isDistrict: false,
+      cityName: 'Paris',
+      englishName: 'Paris',
+      countryName: 'Fransa',
+      countryAltName: 'France',
+      countryCode: 'FR',
+      lat: 48.8566,
+      lon: 2.3522,
+    },
+  },
+  {
+    id: 'ajet-gaziantep',
+    category: 'domestic',
+    airline: 'AJet',
+    airlineCode: 'VF',
+    airlineColor: '#25527a',
+    badge: '%30 Yurt İçi İndirim',
+    originCode: 'SAW',
+    originEn: 'Istanbul',
+    destCode: 'GZT',
+    oldPrice: '₺2.150',
+    newPrice: '₺1.499',
+    promoCode: 'AJETLEZZET',
+    departOffset: 16,
+    returnOffset: 19,
+    description:
+      'Hafta sonu gastronomi rotası için İstanbul’dan Gaziantep’e direkt uçuşlarda indirimli koltuklar.',
+    destination: {
+      type: 'city',
+      isDistrict: false,
+      cityName: 'Gaziantep',
+      englishName: 'Gaziantep',
+      countryName: 'Türkiye',
+      countryAltName: 'Turkey',
+      countryCode: 'TR',
+      stateCode: '27',
+      lat: 37.0662,
+      lon: 37.3833,
+    },
+  },
+  {
+    id: 'sunexpress-zurih',
+    category: 'international',
+    airline: 'SunExpress',
+    airlineCode: 'XQ',
+    airlineColor: '#2d5c48',
+    badge: 'Erken Rezervasyon',
+    originCode: 'ADB',
+    originEn: 'Izmir',
+    destCode: 'ZRH',
+    oldPrice: '₺6.800',
+    newPrice: '₺4.750',
+    promoCode: 'SUNCITY20',
+    departOffset: 38,
+    returnOffset: 42,
+    description:
+      'İzmir ve İstanbul bağlantılı Zürih uçuşlarında Alp rotaları için seçili tarihlerde indirimli biletler.',
+    destination: {
+      type: 'city',
+      isDistrict: false,
+      cityName: 'Zürih',
+      englishName: 'Zurich',
+      countryName: 'İsviçre',
+      countryAltName: 'Switzerland',
+      countryCode: 'CH',
+      lat: 47.3769,
+      lon: 8.5417,
+    },
+  },
+];
+
 export default function Hero({ user, onNavigate }) {
   const [videoFailed, setVideoFailed] = useState(false);
 
   return (
     <section className="forest-hero">
-      {/* Her zaman çalışan, rüzgârda salınan orman katmanı */}
       <div className="forest-canopy-layer" aria-hidden="true" />
 
-      {/* İsteğe bağlı gerçek video: frontend/public/forest.mp4 eklersen otomatik oynar */}
       {!videoFailed && (
         <video
           className="forest-video-layer"
@@ -61,7 +261,6 @@ export default function Hero({ user, onNavigate }) {
         </video>
       )}
 
-      {/* Süzülen güneş ışığı ve yumuşak sis geçişi */}
       <div className="forest-sunbeams" aria-hidden="true" />
       <div className="forest-mist" aria-hidden="true" />
 
@@ -97,6 +296,73 @@ export default function Hero({ user, onNavigate }) {
 }
 
 export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
+  const [homeDishes, setHomeDishes] = useState(() =>
+    CULINARY_SHOWCASE_CITIES.map((city) => ({
+      city,
+      name: city.fallbackDish.name,
+      description: city.fallbackDish.description,
+      image: city.fallbackDish.image,
+      tag: `${city.cityName} Mutfağı`,
+    }))
+  );
+
+  const [dealFilter, setDealFilter] = useState('all');
+  const [copiedCode, setCopiedCode] = useState('');
+
+  // Anasayfa mutfak vitrinini gerçek canlı verilerle zenginleştir (önbellekli, arka planda)
+  useEffect(() => {
+    let active = true;
+
+    Promise.allSettled(
+      CULINARY_SHOWCASE_CITIES.map((city) =>
+        fetchFoodsCached({
+          cityName: city.cityName,
+          englishName: city.englishName,
+          countryName: city.countryName,
+          countryCode: city.countryCode,
+        })
+      )
+    ).then((results) => {
+      if (!active) return;
+      setHomeDishes(
+        CULINARY_SHOWCASE_CITIES.map((city, idx) => {
+          const res = results[idx];
+          const firstLive =
+            res.status === 'fulfilled' && Array.isArray(res.value) && res.value.length > 0
+              ? res.value[0]
+              : null;
+
+          if (firstLive?.image && firstLive?.name) {
+            return {
+              city,
+              name: firstLive.name,
+              description: firstLive.description || city.fallbackDish.description,
+              image: firstLive.image,
+              tag: firstLive.tag || `${city.cityName} Mutfağı`,
+            };
+          }
+
+          return {
+            city,
+            name: city.fallbackDish.name,
+            description: city.fallbackDish.description,
+            image: city.fallbackDish.image,
+            tag: `${city.cityName} Mutfağı`,
+          };
+        })
+      );
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const visibleDeals = useMemo(() => {
+    if (dealFilter === 'all') return AIRLINE_DEALS;
+    return AIRLINE_DEALS.filter((d) => d.category === dealFilter);
+  }, [dealFilter]);
+
   const openRoute = (item) => {
     if (!onSelectDestination) return;
     onSelectDestination({
@@ -113,9 +379,207 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
     });
   };
 
+  const copyPromoCode = (code) => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(code).catch(() => {});
+    }
+    setCopiedCode(code);
+    setTimeout(() => {
+      setCopiedCode((curr) => (curr === code ? '' : curr));
+    }, 2000);
+  };
+
   return (
     <div className="berry-wrap">
-      {/* 1. Organik formlu (kemer + daire) kutusuz rota galerisi */}
+      {/* 1. DÜNYADAN TADILMASI GEREKENLER — CANLI MUTFAK VİTRİNİ */}
+      <section className="berry-chapter">
+        <ScrollReveal>
+          <div className="berry-chapter-head">
+            <span className="berry-kicker">Gastronomi Vitrini</span>
+            <h2 className="berry-chapter-title">
+              Yola çıkmadan önce tadılacak lezzetleri keşfet.
+            </h2>
+            <p className="berry-chapter-copy">
+              Her şehrin öne çıkan yöresel yemeğini doğrudan anasayfadan gör; beğendiğin lezzete
+              tıklayarak o şehrin tüm mutfağını, haritasını ve rehberini aç.
+            </p>
+          </div>
+
+          <div className="berry-home-food-grid">
+            {homeDishes.map((dish) => {
+              const payload = {
+                type: 'city',
+                isDistrict: false,
+                countryName: dish.city.countryName,
+                countryAltName: dish.city.countryAltName,
+                countryCode: dish.city.countryCode,
+                stateCode: dish.city.stateCode || null,
+                cityName: dish.city.cityName,
+                englishName: dish.city.englishName,
+                lat: dish.city.lat,
+                lon: dish.city.lon,
+              };
+
+              return (
+                <article
+                  key={dish.city.cityName}
+                  className="berry-home-dish"
+                  onMouseEnter={() => prefetchDestination(payload)}
+                  onClick={() => openRoute(dish.city)}
+                >
+                  <div className="berry-home-dish-plate">
+                    <img src={dish.image} alt={dish.name} loading="lazy" />
+                  </div>
+                  <span className="berry-home-dish-city">
+                    🍽️ {dish.city.cityName}, {dish.city.countryName}
+                  </span>
+                  <h3>{dish.name}</h3>
+                  <p>{dish.description}</p>
+                  <span className="berry-home-dish-cta">
+                    {dish.city.cityName} mutfağını gör →
+                  </span>
+                </article>
+              );
+            })}
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* 2. HAVAYOLU KAMPANYALARI & UÇUŞ FIRSATLARI */}
+      <section className="berry-chapter">
+        <ScrollReveal>
+          <div className="berry-deals-header">
+            <div className="berry-chapter-head" style={{ marginBottom: 0 }}>
+              <span className="berry-kicker">Uçuş Fırsatları & Kampanyalar</span>
+              <h2 className="berry-chapter-title">
+                Sezonun öne çıkan havayolu indirimleri.
+              </h2>
+              <p className="berry-chapter-copy">
+                Yurt içi ve yurt dışı popüler rotalardaki güncel kampanya kodlarını kopyala, tek
+                tıkla canlı bilet fiyatlarını karşılaştır.
+              </p>
+            </div>
+
+            <div className="berry-segmented" role="tablist" aria-label="Kampanya filtresi">
+              <button
+                type="button"
+                className={`berry-seg-btn ${dealFilter === 'all' ? 'active' : ''}`}
+                onClick={() => setDealFilter('all')}
+              >
+                Tümü
+              </button>
+              <button
+                type="button"
+                className={`berry-seg-btn ${dealFilter === 'international' ? 'active' : ''}`}
+                onClick={() => setDealFilter('international')}
+              >
+                Yurt Dışı
+              </button>
+              <button
+                type="button"
+                className={`berry-seg-btn ${dealFilter === 'domestic' ? 'active' : ''}`}
+                onClick={() => setDealFilter('domestic')}
+              >
+                Yurt İçi
+              </button>
+            </div>
+          </div>
+
+          <div className="berry-deals-grid">
+            {visibleDeals.map((deal) => {
+              const depDate = getOffsetDate(deal.departOffset);
+              const retDate = getOffsetDate(deal.returnOffset);
+              const liveFlightUrl =
+                `https://www.google.com/travel/flights?hl=tr&curr=TRY&q=` +
+                encodeURIComponent(
+                  `Flights from ${deal.originEn} to ${deal.destination.englishName} on ${depDate} through ${retDate}`
+                );
+
+              return (
+                <article
+                  key={deal.id}
+                  className="berry-deal-card"
+                  onMouseEnter={() => prefetchDestination(deal.destination)}
+                >
+                  <div className="berry-deal-top">
+                    <span className="berry-deal-airline">
+                      <span
+                        className="berry-airline-dot"
+                        style={{ backgroundColor: deal.airlineColor }}
+                      >
+                        {deal.airlineCode}
+                      </span>
+                      {deal.airline}
+                    </span>
+                    <span className="berry-deal-badge">{deal.badge}</span>
+                  </div>
+
+                  <div className="berry-deal-route-row">
+                    <div>
+                      <div className="berry-deal-route-codes">
+                        <span>{deal.originCode}</span>
+                        <span className="berry-deal-route-line">── ✈ ──</span>
+                        <span>{deal.destCode}</span>
+                      </div>
+                      <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                        {deal.destination.cityName}, {deal.destination.countryName} ·{' '}
+                        {formatTrShortDate(depDate)} – {formatTrShortDate(retDate)}
+                      </span>
+                    </div>
+
+                    <div className="berry-deal-price-wrap">
+                      <span className="berry-deal-old-price">{deal.oldPrice}</span>
+                      <span className="berry-deal-new-price">{deal.newPrice}</span>
+                    </div>
+                  </div>
+
+                  <p className="berry-deal-desc">{deal.description}</p>
+
+                  <div className="berry-deal-meta">
+                    <span>Örnek gidiş-dönüş aralığı</span>
+                    <button
+                      type="button"
+                      className="berry-promo-pill"
+                      onClick={() => copyPromoCode(deal.promoCode)}
+                    >
+                      {copiedCode === deal.promoCode
+                        ? '✓ Kod Kopyalandı'
+                        : `Kod: ${deal.promoCode} ⧉`}
+                    </button>
+                  </div>
+
+                  <div className="berry-deal-actions">
+                    <a
+                      href={liveFlightUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn"
+                      style={{ textDecoration: 'none', padding: '0.58rem 1.2rem', fontSize: '0.84rem' }}
+                    >
+                      Canlı Fiyatı Gör ↗
+                    </a>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      style={{ padding: '0.58rem 1.15rem', fontSize: '0.84rem' }}
+                      onClick={() => onSelectDestination?.(deal.destination)}
+                    >
+                      {deal.destination.cityName} Rehberi →
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <p className="berry-deals-footnote">
+            * Gösterilen tutarlar seçili sezon dönemleri için referans kampanya fiyatlarıdır; canlı
+            koltuk ve güncel fiyat havayolu / Google Flights ekranında netleşir.
+          </p>
+        </ScrollReveal>
+      </section>
+
+      {/* 3. Organik formlu (kemer + daire) rota galerisi */}
       <section className="berry-chapter">
         <ScrollReveal>
           <div className="berry-chapter-head">
@@ -153,7 +617,7 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
         </ScrollReveal>
       </section>
 
-      {/* 2. Kutusuz, yalnızca ince çizgilerle ayrılmış 3 temel özellik */}
+      {/* 4. Kutusuz 3 temel özellik */}
       <section className="berry-chapter">
         <ScrollReveal>
           <div className="berry-chapter-head">
@@ -165,7 +629,7 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
 
           <div className="berry-notes-row">
             <div className="berry-note-item">
-              <h3>Harita &amp; Simge Noktalar</h3>
+              <h3>Harita & Simge Noktalar</h3>
               <p>
                 Şehir merkezinden ilçelere kadar gezilecek tüm yapıları numaralı harita pinleriyle
                 gör, tek tıkla detaylarına ulaş.
@@ -179,7 +643,7 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
               </p>
             </div>
             <div className="berry-note-item">
-              <h3>Kişisel Pasaport &amp; Plan</h3>
+              <h3>Kişisel Pasaport & Plan</h3>
               <p>
                 Beğendiğin şehri tek tıkla seyahat planına aktar, hazırlık listeni işaretle ve
                 döndüğünde günlüğünü paylaş.
@@ -189,7 +653,7 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
         </ScrollReveal>
       </section>
 
-      {/* 3. Okuma & gezi notu atmosferi */}
+      {/* 5. Okuma & gezi notu atmosferi */}
       <section className="berry-chapter">
         <ScrollReveal>
           <div className="berry-ambient-strip">
@@ -206,7 +670,7 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
                 olur.”
               </blockquote>
               <p className="berry-chapter-copy" style={{ marginBottom: '1.5rem' }}>
-                Yukarıdaki ton seçiciden <strong>Kağıt</strong>, <strong>Alacakaranlık</strong> veya{' '}
+                Yukarıdaki ton seçiciden <strong>Kağıt</strong>, <strong>Loş</strong> veya{' '}
                 <strong>Mürekkep</strong> görünümüne geçerek günün saatine uygun sakin bir okuma
                 ekranı seçebilirsin.
               </p>
