@@ -250,6 +250,7 @@ export default function DestinationDetail({
     // 1) Yemekler koordinattan bağımsız — anında paralel başlar
     fetchFoodsCached({
       cityName: type === 'city' ? cityName : '',
+      englishName: type === 'city' ? englishName || cityName : '',
       countryName,
       countryCode,
     })

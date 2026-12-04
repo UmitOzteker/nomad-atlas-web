@@ -1,4 +1,4 @@
-const CACHE_PREFIX = 'na_cache_v5_';
+const CACHE_PREFIX = 'na_cache_v9_';
 const WIKI_TTL_MS = 24 * 60 * 60 * 1000; // 24 saat
 const WEATHER_TTL_MS = 30 * 60 * 1000;   // 30 dakika
 
@@ -88,34 +88,67 @@ export const WEATHER_INFO = {
 export const getWeatherMeta = (code) =>
   WEATHER_INFO[code] || { label: 'Parçalı Bulutlu', icon: '🌤️' };
 
+const COUNTRY_TO_MEALDB_AREA = {
+  TR: 'Turkish',
+  IT: 'Italian',
+  FR: 'French',
+  JP: 'Japanese',
+  ES: 'Spanish',
+  GR: 'Greek',
+  MX: 'Mexican',
+  IN: 'Indian',
+  TH: 'Thai',
+  CN: 'Chinese',
+  US: 'American',
+  GB: 'British',
+  MA: 'Moroccan',
+  PT: 'Portuguese',
+  PL: 'Polish',
+  RU: 'Russian',
+  VN: 'Vietnamese',
+  CA: 'Canadian',
+  NL: 'Dutch',
+  EG: 'Egyptian',
+  IE: 'Irish',
+  MY: 'Malaysian',
+  TN: 'Tunisian',
+  HR: 'Croatian',
+  PH: 'Filipino',
+  JM: 'Jamaican',
+  KE: 'Kenyan',
+  UA: 'Ukrainian',
+};
+
 const LANDMARK_POSITIVE =
   /(müze|saray|cami|camii|kilise|katedral|bazilika|kule|kulesi|kale|kalesi|hisar|hisarı|meydan|meydanı|anıt|anıtı|tapınak|park|parkı|bahçe|bahçesi|köprü|köprüsü|çeşme|çeşmesi|çarşı|çarşısı|tiyatro|opera|amfitiyatro|antik|harabe|manastır|sinagog|gökdelen|kapı|kapısı|medrese|medresesi|kümbet|kümbetler|türbe|türbesi|bedesten|bedesteni|hanı|hamam|hamamı|şelale|şelalesi|konak|konağı|köşk|köşkü|kongre|tabya|tabyası|kanyon|kanyonu|mağara|mağarası|forum|panteon|kolezyum|şato|şatosu|köyü|ada|adası|kıyı|sahil)/i;
 
 const LANDMARK_NEGATIVE =
   /(futbol|takım|kulübü|stadyum|siyasetçi|oyuncu|şarkıcı|albüm|film|dizi|roman|kitap|istasyon|garı|havalimanı|üniversite|belediye|ilçesi|mahallesi|şirket|banka|gazete|savaş|antlaşma|seçim|listesi|mezarlığı|hastane|lisesi|okul|otogar|metro|hattı|köprübaşı)/i;
 
-const FOOD_POSITIVE =
-  /(yemek|yemeği|tatlı|tatlısı|çorba|çorbası|ekmek|ekmeği|hamur|börek|böreği|kebap|kebabı|pilav|pilavı|meze|peynir|peyniri|makarna|salata|salatası|pasta|pastası|kurabiye|helva|helvası|pide|pidesi|lahmacun|mantı|mantısı|köfte|köftesi|dolma|dolması|sarma|sarması|dondurma|aşı|kavurma|kadayıf|baklava|künefe|simit|sucuk|pastırma|lokum|tantuni|kokoreç|güveç|yahni|tava|sütlaç|keşkek|tarhana|cağ|kete|ketesi|hıngel|çörek|çöreği|poğaça|gözleme|krep|sufle|ekler|profiterol|makaron|kruvasan|baget|tart|turta|kiş|ratatuy|pizza|risotto|lazanya|tiramisu|suşi|ramen|tempura|moçi|udon|soba|paella|fondü|rösti|tapas|churros|gelato|omlet|sote|puding|bisküvi|şekerleme|çikolata|aşure|kazandibi|tulumba|revani|civil|lor|sos|sosu|sandviç|döner|iskender|dürüm|taco|burrito|köri|erişte|eriştesi|kızartma|haşlama|ızgara|şerbetli)/i;
-
 const FOOD_NEGATIVE =
-  /(mutfağı$|cuisine$|listesi|list of|tarihi|history|tablo|tablosu|ressam|heykel|film|filmi|dizi|dizisi|roman|kitap|şarkı|albüm|tiyatro|opera|müze|müzesi|saray|kilise|cami|restoran|lokanta|bistro|kafe|rehber|rehberi|şef|aşçı|meslek|unvan|şirket|marka|festival|kültür|gelenek|bölgesi|ilçesi|ili$|şehri|köyü|imparatorluğu|kurumu|derneği|üniversitesi|bakanlığı|sofrası|kültürü|mutfak eşyası|tencere|bıçak|çatal|kaşık|fırın$|ocak$|tarım|hayvancılık|ekonomi|^(su|tuz|un|şeker|yağ|et|süt|yumurta|soğan|sarımsak|domates|biber|patates|pirinç|buğday|tereyağı|zeytinyağı|yoğurt|bal|ekmek|şarap|bira|baharat|peynir|kahve|çay)$)/i;
-
-const FOOD_CATEGORY_POSITIVE =
-  /(mutfağı|mutfakları|yemekleri|yemekler|tatlıları|tatlılar|çorbaları|çorbalar|börekleri|börekler|kebapları|kebaplar|peynirleri|peynirler|ekmekleri|ekmekler|hamur işleri|makarnaları|makarnalar|pizzalar|salataları|mezeleri|pastaları|kurabiyeleri|helvaları|köfteleri|dolmaları|sarmaları|pilavları|et yemekleri|sebze yemekleri|sokak yemekleri|dondurmalar|sosları|soslar)/i;
+  /(mutfağı$|cuisine$|listesi|list of|tarihi|history|stadyum|stade|arena|kort|tenis|futbol|spor|anıt|anıtı|takı$|parkı$|kule|kulesi|kale|kalesi|köprü|tablo|tablosu|ressam|heykel|film|filmi|dizi|dizisi|roman|kitap|şarkı|albüm|tiyatro|opera|müze|müzesi|saray|kilise|cami|restoran|lokanta|bistro|kafe|rehber|rehberi|şef|aşçı|meslek|unvan|şirket|marka|festival|kültür|gelenek|bölgesi|ilçesi|ili$|şehri|köyü|imparatorluğu|kurumu|derneği|üniversitesi|bakanlığı|sofrası|kültürü|mutfak eşyası|tencere|bıçak|çatal|kaşık|fırın$|ocak$|tarım|hayvancılık|ekonomi|^(su|tuz|un|şeker|yağ|et|süt|yumurta|soğan|sarımsak|domates|biber|patates|pirinç|buğday|tereyağı|zeytinyağı|yoğurt|bal|ekmek|şarap|bira|baharat|peynir|kahve|çay)$)/i;
 
 const FOOD_CATEGORY_NEGATIVE =
-  /(tablolar|resimler|filmler|romanlar|kitaplar|müzeler|yapılar|kişiler|ressamlar|şarkılar|albümler|diziler|oyunlar|futbolcular|yazarlar|şirketler|restoranlar|lokantalar|aşçılar|şefler)/i;
-
-const DISH_SUBCAT_ALLOW =
-  /(yemek|tatlı|çorba|ekmek|hamur|peynir|kebap|makarna|börek|salata|meze|pasta|kurabiye|pizza|pilav|dolma|sarma|köfte|dondurma|sos)/i;
-
-const DISH_SUBCAT_BLOCK =
-  /(şirket|restoran|lokanta|aşçı|şef|kitap|tarih|şarap|bira|alkol|içki|marka|taslak|kişi|kültür|liste)/i;
-
-const CUISINE_BLOCKED = /(antik|orta çağ|bizans|osmanlı|tarihi|listesi|fast food|vejetaryen|vegan)/i;
+  /(tablolar|resimler|filmler|romanlar|kitaplar|müzeler|yapılar|anıtlar|stadyumlar|spor|tenis|futbol|parklar|binalar|kişiler|ressamlar|şarkılar|albümler|diziler|oyunlar|futbolcular|yazarlar|şirketler|restoranlar|lokantalar|aşçılar|şefler|yerleşim|ilçeler|köyler|mahalleler)/i;
 
 const ENGLISH_BADGE_HINT =
   /\b(the|and|with|from|in|of|dish|food|cheese|bread|dessert|pastry|cake|soup|meat|museum|palace|church|temple|shrine|monument|tower|castle|square|park|bridge|historic|located|traditional|type of|made with|italian|japanese|turkish|french|spanish|american|swiss|roman|building|landmark)\b/i;
+
+const cleanPlaceName = (name) =>
+  (name || '')
+    .replace(
+      /\s+(Province|Prefecture|Governorate|Region|Municipality|District|State|Oblast|County|İli|Vilayeti)$/i,
+      ''
+    )
+    .trim();
+
+const normalizeDedupeKey = (text) =>
+  (text || '')
+    .toLocaleLowerCase('tr-TR')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ı/g, 'i')
+    .replace(/[^a-z0-9]/g, '');
 
 const sanitizeTurkishBadge = (text, fallback) => {
   if (!text) return fallback;
@@ -136,13 +169,6 @@ export const calcDistanceKm = (lat1, lon1, lat2, lon2) => {
 const getPageViews = (p) =>
   Object.values(p?.pageviews || {}).reduce((sum, v) => sum + (Number(v) || 0), 0);
 
-const hasValidFoodCategories = (categories) => {
-  const names = (categories || []).map((c) => c.title || '');
-  if (!names.length) return false;
-  if (names.some((n) => FOOD_CATEGORY_NEGATIVE.test(n))) return false;
-  return names.some((n) => FOOD_CATEGORY_POSITIVE.test(n));
-};
-
 const isInvalidImage = (url) => {
   if (!url) return true;
   const lower = url.toLowerCase();
@@ -159,7 +185,13 @@ const isInvalidImage = (url) => {
   );
 };
 
-const fetchJson = async (url, timeoutMs = 4500) => {
+const toCommonsThumb = (rawUrl) => {
+  if (!rawUrl || isInvalidImage(rawUrl)) return null;
+  const httpsUrl = rawUrl.replace(/^http:\/\//i, 'https://');
+  return httpsUrl.includes('?') ? httpsUrl : `${httpsUrl}?width=700`;
+};
+
+const fetchJson = async (url, timeoutMs = 5500) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -200,6 +232,22 @@ const fetchTrExtractsByIds = async (pageIds) => {
   return map;
 };
 
+const fetchTrExtractsByTitles = async (titles) => {
+  const unique = Array.from(new Set(titles.filter(Boolean))).slice(0, 12);
+  if (!unique.length) return {};
+  const url =
+    `https://tr.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(unique.join('|'))}` +
+    `&redirects=1&prop=extracts&exintro=1&explaintext=1&exsentences=2&format=json&origin=*`;
+  const data = await fetchJson(url, 4200);
+  const map = {};
+  Object.values(data?.query?.pages || {}).forEach((p) => {
+    if (p.title && p.extract) {
+      map[normalizeDedupeKey(p.title)] = p.extract;
+    }
+  });
+  return map;
+};
+
 export const fetchCountryMetaCached = (countryCode) => {
   if (!countryCode) return Promise.resolve(null);
   return cachedFetch(`meta_${countryCode}`, WIKI_TTL_MS, async () => {
@@ -209,36 +257,42 @@ export const fetchCountryMetaCached = (countryCode) => {
 };
 
 export const fetchTurkishSummaryCached = ({ trTitle, enTitle }) => {
-  const key = `sum_${trTitle || ''}_${enTitle || ''}`;
+  const cleanTr = cleanPlaceName(trTitle);
+  const cleanEn = cleanPlaceName(enTitle || trTitle);
+  const key = `sum_${cleanTr}_${cleanEn}`;
+
   return cachedFetch(key, WIKI_TTL_MS, async () => {
     const [trData, enData] = await Promise.all([
-      trTitle
+      cleanTr
         ? fetchJson(
-            `https://tr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(trTitle)}`,
+            `https://tr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanTr)}`,
             4000
           )
         : Promise.resolve(null),
-      enTitle
+      cleanEn
         ? fetchJson(
-            `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(enTitle)}`,
+            `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanEn)}`,
             4000
           )
         : Promise.resolve(null),
     ]);
 
     const validTr = trData?.extract && trData.type !== 'disambiguation' ? trData : null;
+    const validEn = enData?.type !== 'disambiguation' ? enData : null;
+
     const coverImage =
       validTr?.originalimage?.source ||
       validTr?.thumbnail?.source ||
-      enData?.originalimage?.source ||
-      enData?.thumbnail?.source ||
+      validEn?.originalimage?.source ||
+      validEn?.thumbnail?.source ||
       null;
 
     return {
       extract: validTr?.extract || null,
       coverImage,
-      coordinates: validTr?.coordinates || enData?.coordinates || null,
+      coordinates: validTr?.coordinates || validEn?.coordinates || null,
       pageUrl: validTr?.content_urls?.desktop?.page || null,
+      qid: validTr?.wikibase_item || validEn?.wikibase_item || null,
     };
   });
 };
@@ -250,7 +304,10 @@ export const resolveExactCoordinatesCached = ({
   initialLat,
   initialLon,
 }) => {
-  const key = `geo_${countryCode || ''}_${cityName || ''}_${englishName || ''}`;
+  const cleanCity = cleanPlaceName(cityName);
+  const cleanEn = cleanPlaceName(englishName);
+  const key = `geo_${countryCode || ''}_${cleanCity}_${cleanEn}`;
+
   return cachedFetch(key, WIKI_TTL_MS, async () => {
     let lat = initialLat ?? null;
     let lon = initialLon ?? null;
@@ -258,9 +315,9 @@ export const resolveExactCoordinatesCached = ({
     let timezone = null;
 
     const queries = [];
-    if (englishName) queries.push({ q: englishName, lang: 'en' });
-    if (cityName && cityName !== englishName) queries.push({ q: cityName, lang: 'tr' });
-    if (queries.length === 0 && cityName) queries.push({ q: cityName, lang: 'en' });
+    if (cleanEn) queries.push({ q: cleanEn, lang: 'en' });
+    if (cleanCity && cleanCity !== cleanEn) queries.push({ q: cleanCity, lang: 'tr' });
+    if (queries.length === 0 && cleanCity) queries.push({ q: cleanCity, lang: 'en' });
 
     const responses = await Promise.all(
       queries.map((item) =>
@@ -343,6 +400,9 @@ export const fetchWeatherCached = (lat, lon) => {
   });
 };
 
+// =========================================================================
+// GEZİLECEK YERLER (COĞRAFİ DOĞRULAMALI + %100 TÜRKÇE)
+// =========================================================================
 export const fetchAttractionsCached = ({
   type,
   lat,
@@ -353,17 +413,19 @@ export const fetchAttractionsCached = ({
   countryAltName,
   countryCode,
 }) => {
-  const key = `att_${type}_${countryCode || ''}_${cityName || countryName}`;
+  const cleanCity = cleanPlaceName(cityName);
+  const key = `att_${type}_${countryCode || ''}_${cleanCity || countryName}`;
+
   return cachedFetch(key, WIKI_TTL_MS, async () => {
     const excludeSet = new Set(
-      [cityName, englishName, countryName, countryAltName]
+      [cityName, cleanCity, englishName, countryName, countryAltName]
         .filter(Boolean)
         .map((s) => s.toLocaleLowerCase('tr-TR'))
     );
 
     const isCity = type === 'city';
     const hasCenter = lat != null && lon != null;
-    const targetTr = isCity ? cityName : countryName;
+    const targetTr = isCity ? cleanCity || cityName : countryName;
 
     const [trGeoRes, catSearchRes, enGeoRes] = await Promise.all([
       hasCenter
@@ -477,8 +539,8 @@ export const fetchAttractionsCached = ({
 
     for (const item of candidates) {
       if (selected.length >= 8) break;
-      const key = item.title.toLocaleLowerCase('tr-TR');
-      if (seenIds.has(item.pageid) || seenTitles.has(key)) continue;
+      const k = item.title.toLocaleLowerCase('tr-TR');
+      if (seenIds.has(item.pageid) || seenTitles.has(k)) continue;
 
       if (item.coordLat != null && item.coordLon != null) {
         const tooClose = selected.some(
@@ -490,7 +552,7 @@ export const fetchAttractionsCached = ({
       }
 
       seenIds.add(item.pageid);
-      seenTitles.add(key);
+      seenTitles.add(k);
       selected.push(item);
     }
 
@@ -505,203 +567,333 @@ export const fetchAttractionsCached = ({
   });
 };
 
-const fetchTrCategoryDishes = async (catTitle, priorityBoost = 0, strictPositiveCheck = false) => {
-  if (!catTitle) return [];
-  const data = await fetchJson(
-    `https://tr.wikipedia.org/w/api.php?action=query&generator=categorymembers` +
-      `&gcmtitle=${encodeURIComponent(catTitle)}&gcmtype=page&gcmlimit=45` +
-      `&prop=categories|description|pageimages|info|pageviews&cllimit=20&pvipdays=7` +
-      `&inprop=url&piprop=thumbnail&pithumbsize=600&pilimit=45&format=json&origin=*`,
-    4500
+// =========================================================================
+// YÖRESEL YEMEKLER (SIFIR YAPI/STADYUM SIZINTISI — KOORDİNAT YASAKLI)
+// =========================================================================
+// Doğrulanmış 8 yemek sınıfı: yemek, tatlı, çorba, kek/pasta, hamur işi, peynir, ekmek, makarna
+const WIKIDATA_FOOD_TYPES =
+  'wd:Q746549 wd:Q182940 wd:Q41415 wd:Q13276 wd:Q477248 wd:Q10943 wd:Q7802 wd:Q178';
+
+// Katman 1: SADECE birebir şehir mutfağı kategorileri (arama yok — asla genel şehir kategorisine düşmez)
+const fetchExactTrCityCuisineDishes = async (cleanCityTr) => {
+  if (!cleanCityTr) return [];
+
+  const exactCategories = [
+    `Kategori:${cleanCityTr} mutfağı`,
+    `Kategori:${cleanCityTr} yemekleri`,
+    `Kategori:${cleanCityTr} tatlıları`,
+  ];
+
+  const batches = await Promise.all(
+    exactCategories.map((cat) =>
+      fetchJson(
+        `https://tr.wikipedia.org/w/api.php?action=query&generator=categorymembers` +
+          `&gcmtitle=${encodeURIComponent(cat)}&gcmtype=page&gcmlimit=35` +
+          `&prop=coordinates|categories|description|pageimages|info|pageviews&cllimit=20&colimit=35&pvipdays=7` +
+          `&inprop=url&piprop=thumbnail&pithumbsize=600&pilimit=35&format=json&origin=*`,
+        4500
+      )
+    )
   );
 
   const items = [];
-  Object.values(data?.query?.pages || {}).forEach((p) => {
-    if (p.missing !== undefined) return;
-    const img = p.thumbnail?.source;
-    if (isInvalidImage(img)) return;
+  batches.forEach((data) => {
+    Object.values(data?.query?.pages || {}).forEach((p) => {
+      if (p.missing !== undefined) return;
+      // GPS koordinatı olan hiçbir madde (bina, anıt, stadyum, restoran) yemek olamaz
+      if (p.coordinates?.length) return;
 
-    const title = (p.title || '').trim();
-    const rawDesc = p.description || '';
-    if (!title || FOOD_NEGATIVE.test(title) || FOOD_NEGATIVE.test(rawDesc)) return;
+      const img = p.thumbnail?.source;
+      if (isInvalidImage(img)) return;
 
-    const catNames = (p.categories || []).map((c) => c.title || '');
-    if (catNames.some((n) => FOOD_CATEGORY_NEGATIVE.test(n))) return;
-    if (strictPositiveCheck && !FOOD_POSITIVE.test(`${title} ${rawDesc}`)) return;
+      const title = (p.title || '').trim();
+      const rawDesc = p.description || '';
+      if (!title || FOOD_NEGATIVE.test(title) || FOOD_NEGATIVE.test(rawDesc)) return;
 
-    items.push({
-      id: `tr-food-${p.pageid}`,
-      pageid: p.pageid,
-      name: title,
-      tag: sanitizeTurkishBadge(rawDesc, 'Yöresel Lezzet'),
-      image: img,
-      url: p.fullurl,
-      score: getPageViews(p) + priorityBoost,
+      const catNames = (p.categories || []).map((c) => c.title || '');
+      if (catNames.some((n) => FOOD_CATEGORY_NEGATIVE.test(n))) return;
+
+      items.push({
+        id: `trcat-${p.pageid}`,
+        name: title,
+        trTitle: title,
+        tag: sanitizeTurkishBadge(rawDesc, `${cleanCityTr} Mutfağı`),
+        trDescription: '',
+        image: img,
+        url: p.fullurl,
+        score: getPageViews(p) + 500000,
+      });
     });
   });
 
   return items;
 };
 
-const fetchCuisineSubcategories = async (rootCategory) => {
-  if (!rootCategory) return [];
+// Katman 2: Wikidata SPARQL — Şehir + Bağlı Bölge/Eyalet (GPS koordinatı ve yapılar kesin yasak)
+const queryWikidataCityAndRegionDishes = async (cityQid, cleanCityTr, limit = 10) => {
+  if (!cityQid) return [];
+
+  const sparql = `
+    SELECT ?item ?itemLabel ?itemDescription ?img ?wiki ?sitelinks ?isExact WHERE {
+      {
+        SELECT ?item (SAMPLE(?image) AS ?img) (SAMPLE(?trWiki) AS ?wiki) (MAX(?sl) AS ?sitelinks) (MAX(?exact) AS ?isExact) WHERE {
+          {
+            BIND(wd:${cityQid} AS ?loc)
+            BIND(1 AS ?exact)
+          } UNION {
+            wd:${cityQid} wdt:P131 ?loc .
+            FILTER NOT EXISTS { ?loc wdt:P31 wd:Q6256 }
+            BIND(0 AS ?exact)
+          }
+          {
+            ?item wdt:P495 ?loc .
+          } UNION {
+            ?cuisine wdt:P495|wdt:P276|wdt:P131 ?loc .
+            ?cuisine wdt:P31/wdt:P279? wd:Q1778821 .
+            ?item wdt:P361 ?cuisine .
+          }
+          VALUES ?foodType { ${WIKIDATA_FOOD_TYPES} }
+          ?item (wdt:P31|wdt:P279)/wdt:P279? ?foodType .
+          ?item wdt:P18 ?image .
+          ?item wikibase:sitelinks ?sl .
+          FILTER NOT EXISTS { ?item wdt:P625 ?coord }
+          FILTER NOT EXISTS { ?item wdt:P31/wdt:P279? wd:Q41176 }
+          FILTER NOT EXISTS { ?item wdt:P31/wdt:P279? wd:Q811979 }
+          FILTER NOT EXISTS { ?item wdt:P31/wdt:P279? wd:Q838948 }
+          FILTER NOT EXISTS { ?item wdt:P31/wdt:P279? wd:Q43229 }
+          FILTER NOT EXISTS { ?item wdt:P31 wd:Q5 }
+          FILTER NOT EXISTS { ?item wdt:P31 wd:Q16521 }
+          OPTIONAL {
+            ?trWiki schema:about ?item ;
+                    schema:isPartOf <https://tr.wikipedia.org/> .
+          }
+        }
+        GROUP BY ?item
+        ORDER BY DESC(?isExact) DESC(?sitelinks)
+        LIMIT ${limit}
+      }
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en". }
+    }
+    ORDER BY DESC(?isExact) DESC(?sitelinks)
+  `;
+
   const data = await fetchJson(
-    `https://tr.wikipedia.org/w/api.php?action=query&list=categorymembers` +
-      `&cmtitle=${encodeURIComponent(rootCategory)}&cmtype=subcat&cmlimit=20&format=json&origin=*`,
-    4000
+    `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`,
+    7500
   );
-  return (data?.query?.categorymembers || [])
-    .map((m) => m.title)
-    .filter((t) => t && DISH_SUBCAT_ALLOW.test(t) && !DISH_SUBCAT_BLOCK.test(t))
-    .slice(0, 5);
+  const rows = data?.results?.bindings || [];
+
+  return rows
+    .map((r) => {
+      const name = (r.itemLabel?.value || '').trim();
+      const image = toCommonsThumb(r.img?.value);
+      if (!name || /^Q\d+$/.test(name) || !image || FOOD_NEGATIVE.test(name)) return null;
+
+      const wikiUrl = r.wiki?.value || null;
+      const trTitle = wikiUrl
+        ? decodeURIComponent(wikiUrl.split('/wiki/')[1] || '').replace(/_/g, ' ')
+        : null;
+      const isTrDesc = r.itemDescription?.['xml:lang'] === 'tr';
+      const trDesc = isTrDesc ? r.itemDescription.value : '';
+      if (trDesc && FOOD_NEGATIVE.test(trDesc)) return null;
+
+      const isExact = Number(r.isExact?.value || 0) === 1;
+
+      return {
+        id: `wd-city-${r.item?.value?.split('/').pop() || name}`,
+        name,
+        trTitle,
+        tag: trDesc || (isExact ? `${cleanCityTr} Mutfağı` : `${cleanCityTr} Bölgesi Lezzeti`),
+        trDescription: trDesc,
+        image,
+        url: wikiUrl || r.item?.value,
+        score: Number(r.sitelinks?.value || 0) * 5 + (isExact ? 300000 : 100000) + (trTitle ? 2000 : 0),
+      };
+    })
+    .filter(Boolean);
 };
 
-export const fetchFoodsCached = ({ cityName, countryName, countryCode }) => {
-  const key = `food_${countryCode || ''}_${cityName || countryName}`;
+// Katman 3: Wikidata SPARQL — Ülke Menşeli Yemekler (GPS koordinatı ve yapılar kesin yasak)
+const queryWikidataCountryDishes = async (countryCode, countryName, limit = 14) => {
+  if (!countryCode) return [];
+
+  const sparql = `
+    SELECT ?item ?itemLabel ?itemDescription ?img ?wiki ?sitelinks WHERE {
+      {
+        SELECT ?item (SAMPLE(?image) AS ?img) (SAMPLE(?trWiki) AS ?wiki) (MAX(?sl) AS ?sitelinks) WHERE {
+          ?country wdt:P297 "${countryCode.toUpperCase()}" .
+          ?item wdt:P495 ?country .
+          VALUES ?foodType { ${WIKIDATA_FOOD_TYPES} }
+          ?item (wdt:P31|wdt:P279)/wdt:P279? ?foodType .
+          ?item wdt:P18 ?image .
+          ?item wikibase:sitelinks ?sl .
+          FILTER NOT EXISTS { ?item wdt:P625 ?coord }
+          FILTER NOT EXISTS { ?item wdt:P31/wdt:P279? wd:Q41176 }
+          FILTER NOT EXISTS { ?item wdt:P31/wdt:P279? wd:Q811979 }
+          FILTER NOT EXISTS { ?item wdt:P31/wdt:P279? wd:Q838948 }
+          FILTER NOT EXISTS { ?item wdt:P31/wdt:P279? wd:Q43229 }
+          FILTER NOT EXISTS { ?item wdt:P31 wd:Q5 }
+          FILTER NOT EXISTS { ?item wdt:P31 wd:Q16521 }
+          OPTIONAL {
+            ?trWiki schema:about ?item ;
+                    schema:isPartOf <https://tr.wikipedia.org/> .
+          }
+        }
+        GROUP BY ?item
+        ORDER BY DESC(?sitelinks)
+        LIMIT ${limit}
+      }
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en". }
+    }
+    ORDER BY DESC(?sitelinks)
+  `;
+
+  const data = await fetchJson(
+    `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`,
+    7500
+  );
+  const rows = data?.results?.bindings || [];
+
+  return rows
+    .map((r) => {
+      const name = (r.itemLabel?.value || '').trim();
+      const image = toCommonsThumb(r.img?.value);
+      if (!name || /^Q\d+$/.test(name) || !image || FOOD_NEGATIVE.test(name)) return null;
+
+      const wikiUrl = r.wiki?.value || null;
+      const trTitle = wikiUrl
+        ? decodeURIComponent(wikiUrl.split('/wiki/')[1] || '').replace(/_/g, ' ')
+        : null;
+      const isTrDesc = r.itemDescription?.['xml:lang'] === 'tr';
+      const trDesc = isTrDesc ? r.itemDescription.value : '';
+      if (trDesc && FOOD_NEGATIVE.test(trDesc)) return null;
+
+      return {
+        id: `wd-ctry-${r.item?.value?.split('/').pop() || name}`,
+        name,
+        trTitle,
+        tag: trDesc || `${countryName} Mutfağı`,
+        trDescription: trDesc,
+        image,
+        url: wikiUrl || r.item?.value,
+        score: Number(r.sitelinks?.value || 0) * 5 + (trTitle ? 2000 : 0),
+      };
+    })
+    .filter(Boolean);
+};
+
+// Katman 4: TheMealDB Yedeği (Wikidata yetersiz kalırsa %100 gerçek yemek veritabanı)
+const fetchMealDbFallback = async (countryCode, countryName) => {
+  const area = COUNTRY_TO_MEALDB_AREA[(countryCode || '').toUpperCase()];
+  if (!area) return [];
+  const data = await fetchJson(
+    `https://www.themealdb.com/api/json/v1/1/filter.php?a=${encodeURIComponent(area)}`,
+    4500
+  );
+  const meals = data?.meals || [];
+  return meals.slice(0, 6).map((m) => ({
+    id: `mealdb-${m.idMeal}`,
+    name: m.strMeal,
+    trTitle: null,
+    tag: `${countryName} Mutfağı`,
+    trDescription: `${countryName} mutfağının öne çıkan geleneksel yemeklerinden biri.`,
+    image: m.strMealThumb,
+    url: `https://www.themealdb.com/meal/${m.idMeal}`,
+    score: 1,
+  }));
+};
+
+export const fetchFoodsCached = ({ cityName, englishName, countryName, countryCode }) => {
+  const cleanCityTr = cleanPlaceName(cityName);
+  const cleanCityEn = cleanPlaceName(englishName || cityName);
+  const key = `food_${countryCode || ''}_${cleanCityTr || countryName}`;
+
   return cachedFetch(key, WIKI_TTL_MS, async () => {
-    const cityLower = (cityName || '').toLocaleLowerCase('tr-TR');
-    const cityPrefix = cityLower.slice(0, Math.min(4, cityLower.length));
+    const sumPromise = cleanCityTr
+      ? fetchTurkishSummaryCached({ trTitle: cleanCityTr, enTitle: cleanCityEn })
+      : Promise.resolve(null);
 
-    const [cityCatSearch, cityDishSearch, countryCatSearch, countryArticleSearch] = await Promise.all([
-      cityName
-        ? fetchJson(
-            `https://tr.wikipedia.org/w/api.php?action=query&list=search&srnamespace=14` +
-              `&srsearch=${encodeURIComponent(`"${cityName}" (mutfağı OR yemekleri OR tatlıları)`)}&srlimit=5&format=json&origin=*`,
-            4000
-          )
-        : Promise.resolve(null),
-      cityName
-        ? fetchJson(
-            `https://tr.wikipedia.org/w/api.php?action=query&generator=search` +
-              `&gsrsearch=${encodeURIComponent(
-                `"${cityName}" (kebabı OR dolması OR böreği OR çorbası OR tatlısı OR peyniri OR ketesi OR köftesi OR pidesi OR helvası OR mantısı)`
-              )}&gsrlimit=15&prop=categories|description|pageimages|extracts|info|pageviews&cllimit=20&pvipdays=7` +
-              `&inprop=url&piprop=thumbnail&pithumbsize=600&pilimit=15&exintro=1&explaintext=1&exsentences=2&exlimit=15&format=json&origin=*`,
-            4500
-          )
-        : Promise.resolve(null),
-      fetchJson(
-        `https://tr.wikipedia.org/w/api.php?action=query&list=search&srnamespace=14` +
-          `&srsearch=${encodeURIComponent(`intitle:mutfağı ${countryName}`)}&srlimit=6&format=json&origin=*`,
-        4000
-      ),
-      fetchJson(
-        `https://tr.wikipedia.org/w/api.php?action=query&list=search&srnamespace=0` +
-          `&srsearch=${encodeURIComponent(`${countryName} mutfağı`)}&srlimit=5&format=json&origin=*`,
-        4000
-      ),
+    const [summary, trCityDishes, countryDishes] = await Promise.all([
+      sumPromise,
+      cleanCityTr ? fetchExactTrCityCuisineDishes(cleanCityTr) : Promise.resolve([]),
+      countryCode ? queryWikidataCountryDishes(countryCode, countryName, 14) : Promise.resolve([]),
     ]);
 
-    const cityCategories = (cityCatSearch?.query?.search || [])
-      .map((h) => h.title)
-      .filter((t) => t && !CUISINE_BLOCKED.test(t) && t.toLocaleLowerCase('tr-TR').includes(cityPrefix))
-      .slice(0, 2);
+    const cityQid = summary?.qid || null;
+    const wdCityDishes = cityQid
+      ? await queryWikidataCityAndRegionDishes(cityQid, cleanCityTr, 10)
+      : [];
 
-    const foundRootCat = (countryCatSearch?.query?.search || [])
-      .map((h) => h.title)
-      .find((t) => t && /mutfağı$/i.test(t) && !CUISINE_BLOCKED.test(t));
+    let combined = [...trCityDishes, ...wdCityDishes, ...countryDishes];
 
-    const fallbackArticleTitle = (countryArticleSearch?.query?.search || [])
-      .map((h) => h.title)
-      .find((t) => t && /mutfağı$/i.test(t) && !CUISINE_BLOCKED.test(t));
+    if (combined.length < 3 && countryCode) {
+      const mealDbItems = await fetchMealDbFallback(countryCode, countryName);
+      combined = [...combined, ...mealDbItems];
+    }
 
-    const rootCountryCat =
-      foundRootCat || (fallbackArticleTitle ? `Kategori:${fallbackArticleTitle}` : null);
-    const demonymStem = (rootCountryCat || '')
-      .replace(/^Kategori:/i, '')
-      .replace(/\s+mutfağı$/i, '')
-      .trim();
-
-    const discoveredSubcats = await fetchCuisineSubcategories(rootCountryCat);
-    const dishSubcats = Array.from(
-      new Set([
-        ...discoveredSubcats,
-        ...(demonymStem ? [`Kategori:${demonymStem} yemekleri`, `Kategori:${demonymStem} tatlıları`] : []),
-      ])
-    ).slice(0, 5);
-
-    const [cityCatLists, subcatLists, rootList] = await Promise.all([
-      Promise.all(cityCategories.map((cat) => fetchTrCategoryDishes(cat, 1000000, false))),
-      Promise.all(dishSubcats.map((cat) => fetchTrCategoryDishes(cat, 500, false))),
-      rootCountryCat ? fetchTrCategoryDishes(rootCountryCat, 0, true) : Promise.resolve([]),
-    ]);
-
-    const allCandidates = [...cityCatLists.flat(), ...subcatLists.flat(), ...rootList];
-    const preloadedExtracts = {};
-
-    Object.values(cityDishSearch?.query?.pages || {}).forEach((p) => {
-      if (p.missing !== undefined) return;
-      const img = p.thumbnail?.source;
-      if (isInvalidImage(img)) return;
-
-      const title = (p.title || '').trim();
-      const rawDesc = p.description || '';
-      const extract = p.extract || '';
-      if (!title || FOOD_NEGATIVE.test(title) || FOOD_NEGATIVE.test(rawDesc)) return;
-      if (!hasValidFoodCategories(p.categories)) return;
-      if (!FOOD_POSITIVE.test(`${title} ${rawDesc} ${extract}`)) return;
-
-      const haystack = `${title} ${rawDesc} ${extract}`.toLocaleLowerCase('tr-TR');
-      if (cityLower && !haystack.includes(cityLower)) return;
-
-      if (extract) preloadedExtracts[p.pageid] = extract;
-      allCandidates.push({
-        id: `tr-food-${p.pageid}`,
-        pageid: p.pageid,
-        name: title,
-        tag: sanitizeTurkishBadge(rawDesc, `${cityName} Mutfağı`),
-        image: img,
-        url: p.fullurl,
-        score: getPageViews(p) + 1200000,
-      });
-    });
-
-    allCandidates.sort((a, b) => b.score - a.score);
+    combined.sort((a, b) => b.score - a.score);
 
     const selected = [];
-    const seenIds = new Set();
-    const seenNames = new Set();
-
-    for (const dish of allCandidates) {
+    const seen = new Set();
+    for (const dish of combined) {
       if (selected.length >= 5) break;
-      const k = dish.name.toLocaleLowerCase('tr-TR');
-      if (seenIds.has(dish.pageid) || seenNames.has(k)) continue;
-      seenIds.add(dish.pageid);
-      seenNames.add(k);
+      const dedupe = normalizeDedupeKey(dish.trTitle || dish.name);
+      if (!dedupe || seen.has(dedupe)) continue;
+      seen.add(dedupe);
       selected.push(dish);
     }
 
-    const missingExtractIds = selected
-      .filter((d) => !preloadedExtracts[d.pageid])
-      .map((d) => d.pageid);
-    const fetchedExtracts = await fetchTrExtractsByIds(missingExtractIds);
+    const trTitles = selected.map((d) => d.trTitle).filter(Boolean);
+    const extractsMap = await fetchTrExtractsByTitles(trTitles);
 
-    return selected.map((dish) => ({
-      ...dish,
-      description:
-        preloadedExtracts[dish.pageid] ||
-        fetchedExtracts[dish.pageid] ||
-        `${cityName || countryName} mutfağına özgü geleneksel lezzet.`,
-    }));
+    return selected.map((dish) => {
+      const lookupKey = normalizeDedupeKey(dish.trTitle || dish.name);
+      const wikiExtract = extractsMap[lookupKey] || null;
+      return {
+        id: dish.id,
+        name: dish.trTitle || dish.name,
+        tag: dish.tag,
+        description:
+          wikiExtract ||
+          dish.trDescription ||
+          `${cleanCityTr || countryName} yöresine özgü geleneksel lezzet.`,
+        image: dish.image,
+        url: dish.url,
+      };
+    });
   });
 };
 
-// Hover anında arka planda tüm şehir verilerini ısıt (tıklayınca 0ms açılış)
 export const prefetchDestination = (dest) => {
   if (!dest) return;
   const { type, countryName, countryAltName, countryCode, cityName, englishName, lat, lon } = dest;
 
   if (type === 'city') {
     fetchTurkishSummaryCached({ trTitle: cityName, enTitle: englishName || cityName });
-    fetchFoodsCached({ cityName, countryName, countryCode });
-    resolveExactCoordinatesCached({ cityName, englishName, countryCode, initialLat: lat, initialLon: lon });
+    fetchFoodsCached({ cityName, englishName, countryName, countryCode });
+    resolveExactCoordinatesCached({
+      cityName,
+      englishName,
+      countryCode,
+      initialLat: lat,
+      initialLon: lon,
+    });
     if (lat != null && lon != null) {
       fetchWeatherCached(lat, lon);
-      fetchAttractionsCached({ type, lat, lon, cityName, englishName, countryName, countryAltName, countryCode });
+      fetchAttractionsCached({
+        type,
+        lat,
+        lon,
+        cityName,
+        englishName,
+        countryName,
+        countryAltName,
+        countryCode,
+      });
     }
   } else {
     fetchCountryMetaCached(countryCode);
     fetchTurkishSummaryCached({ trTitle: countryName, enTitle: countryAltName || countryName });
-    fetchFoodsCached({ cityName: '', countryName, countryCode });
+    fetchFoodsCached({ cityName: '', englishName: '', countryName, countryCode });
   }
 };
