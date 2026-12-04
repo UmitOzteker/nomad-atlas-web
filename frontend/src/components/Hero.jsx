@@ -1,5 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import ScrollReveal from './ScrollReveal';
+import api from '../api';
 import { prefetchDestination } from '../utils/destinationService';
 
 const ORGANIC_ROUTES = [
@@ -123,6 +124,13 @@ const formatTrShortDate = (isoDate) => {
     return isoDate;
   }
 };
+
+const formatTry = (amount) =>
+  new Intl.NumberFormat('tr-TR', {
+    style: 'currency',
+    currency: 'TRY',
+    maximumFractionDigits: 0,
+  }).format(amount);
 
 const OFFICIAL_CAMPAIGNS = [
   {
@@ -310,6 +318,38 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
     return OFFICIAL_CAMPAIGNS.filter((d) => d.category === dealFilter);
   }, [dealFilter]);
 
+  // Kart id'si -> { status: 'ok' | 'none', price, airline, departureAt, bookingUrl }
+  // Anahtar yoksa / servis hata verirse kart eski "Google Flights" görünümünde kalır.
+  const [livePrices, setLivePrices] = useState({});
+
+  useEffect(() => {
+    let cancelled = false;
+    OFFICIAL_CAMPAIGNS.forEach((deal) => {
+      api
+        .get('/flights/cheapest', {
+          params: {
+            origin: deal.originCode,
+            destination: deal.destCode,
+            departureMonth: getOffsetDate(deal.departOffset).slice(0, 7),
+            returnMonth: getOffsetDate(deal.returnOffset).slice(0, 7),
+          },
+        })
+        .then((res) => {
+          if (cancelled) return;
+          setLivePrices((prev) => ({
+            ...prev,
+            [deal.id]: res.status === 200 ? { status: 'ok', ...res.data } : { status: 'none' },
+          }));
+        })
+        .catch(() => {
+          if (!cancelled) setLivePrices((prev) => ({ ...prev, [deal.id]: { status: 'none' } }));
+        });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const openRoute = (item) => {
     if (!onSelectDestination) return;
     onSelectDestination({
@@ -426,6 +466,7 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
             {visibleDeals.map((deal) => {
               const depDate = getOffsetDate(deal.departOffset);
               const retDate = getOffsetDate(deal.returnOffset);
+              const livePrice = livePrices[deal.id];
               const liveFlightUrl =
                 `https://www.google.com/travel/flights?hl=tr&curr=TRY&q=` +
                 encodeURIComponent(
@@ -465,12 +506,33 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
                     </div>
 
                     <div className="berry-deal-price-wrap">
-                      <span style={{ fontSize: '0.74rem', color: 'var(--moss)', fontWeight: 700 }}>
-                        Canlı Tarife
-                      </span>
-                      <span style={{ display: 'block', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                        Google Flights
-                      </span>
+                      {livePrice?.status === 'ok' ? (
+                        <>
+                          <span style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                            gidiş-dönüş, en düşük
+                          </span>
+                          <span className="berry-deal-new-price">
+                            {formatTry(livePrice.price)}
+                          </span>
+                          <span style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                            {[
+                              livePrice.airline,
+                              livePrice.departureAt && formatTrShortDate(livePrice.departureAt.slice(0, 10)),
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span style={{ fontSize: '0.74rem', color: 'var(--moss)', fontWeight: 700 }}>
+                            {livePrice ? 'Canlı Tarife' : 'Fiyat aranıyor…'}
+                          </span>
+                          <span style={{ display: 'block', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                            Google Flights
+                          </span>
+                        </>
+                      )}
                     </div>
                   </div>
 
@@ -510,8 +572,10 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
           </div>
 
           <p className="berry-deals-footnote">
-            * Tüm bağlantılar doğrudan ilgili havayollarının resmi kampanya sayfalarına ve canlı
-            Google Flights aramalarına yönlendirir.
+            * Fiyatlar Aviasales kullanıcılarının son 48 saatteki aramalarından gelen, o aydaki en
+            düşük gidiş-dönüş fiyatıdır; havayolu farklı olabilir ve anlık rezervasyon fiyatı
+            değildir. Bağlantılar havayollarının resmi kampanya sayfalarına ve canlı Google
+            Flights aramalarına yönlendirir.
           </p>
         </ScrollReveal>
       </section>
