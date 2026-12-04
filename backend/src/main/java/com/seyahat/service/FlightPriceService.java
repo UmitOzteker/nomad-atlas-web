@@ -77,6 +77,8 @@ public class FlightPriceService {
             out.put("price", first.path("price").asLong());
             out.put("currency", "TRY");
             out.put("airline", first.path("airline").asText(""));
+            out.put("originAirport", first.path("origin_airport").asText(""));
+            out.put("destinationAirport", first.path("destination_airport").asText(""));
             out.put("departureAt", first.path("departure_at").asText(""));
             out.put("returnAt", first.path("return_at").asText(""));
             out.put("transfers", first.path("transfers").asInt(0));

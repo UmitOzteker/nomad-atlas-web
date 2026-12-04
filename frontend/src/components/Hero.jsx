@@ -2,111 +2,13 @@ import { useState, useMemo, useEffect } from 'react';
 import ScrollReveal from './ScrollReveal';
 import api from '../api';
 import { prefetchDestination } from '../utils/destinationService';
-
-const ORGANIC_ROUTES = [
-  {
-    cityName: 'İstanbul',
-    englishName: 'Istanbul',
-    countryName: 'Türkiye',
-    countryAltName: 'Turkey',
-    countryCode: 'TR',
-    stateCode: '34',
-    lat: 41.0082,
-    lon: 28.9784,
-    image:
-      'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=900&q=80',
-  },
-  {
-    cityName: 'Roma',
-    englishName: 'Rome',
-    countryName: 'İtalya',
-    countryAltName: 'Italy',
-    countryCode: 'IT',
-    lat: 41.9028,
-    lon: 12.4964,
-    image:
-      'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=900&q=80',
-  },
-  {
-    cityName: 'Zürih',
-    englishName: 'Zurich',
-    countryName: 'İsviçre',
-    countryAltName: 'Switzerland',
-    countryCode: 'CH',
-    lat: 47.3769,
-    lon: 8.5417,
-    image:
-      'https://images.unsplash.com/photo-1515488764276-beab7607c1e6?auto=format&fit=crop&w=900&q=80',
-  },
-];
-
-const CULINARY_SHOWCASE_CITIES = [
-  {
-    cityName: 'Gaziantep',
-    englishName: 'Gaziantep',
-    countryName: 'Türkiye',
-    countryAltName: 'Turkey',
-    countryCode: 'TR',
-    stateCode: '27',
-    lat: 37.0662,
-    lon: 37.3833,
-    fallbackDish: {
-      name: 'Gaziantep Baklavası',
-      description:
-        'İncecik el açması yufka, boz Antep fıstığı ve sade yağla hazırlanan coğrafi işaretli lezzet.',
-      image:
-        'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=640&q=80',
-    },
-  },
-  {
-    cityName: 'Roma',
-    englishName: 'Rome',
-    countryName: 'İtalya',
-    countryAltName: 'Italy',
-    countryCode: 'IT',
-    lat: 41.9028,
-    lon: 12.4964,
-    fallbackDish: {
-      name: 'Cacio e Pepe & İtalyan Mutfağı',
-      description:
-        'Pecorino peyniri, taze çekilmiş karabiber ve el yapımı makarnayla Roma sofralarının klasiği.',
-      image:
-        'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=640&q=80',
-    },
-  },
-  {
-    cityName: 'Paris',
-    englishName: 'Paris',
-    countryName: 'Fransa',
-    countryAltName: 'France',
-    countryCode: 'FR',
-    lat: 48.8566,
-    lon: 2.3522,
-    fallbackDish: {
-      name: 'Kruvasan & Fransız Pastanesi',
-      description:
-        'Tereyağlı kat kat hamuruyla Paris sabahlarının vazgeçilmez fırın geleneği.',
-      image:
-        'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=640&q=80',
-    },
-  },
-  {
-    cityName: 'Tokyo',
-    englishName: 'Tokyo',
-    countryName: 'Japonya',
-    countryAltName: 'Japan',
-    countryCode: 'JP',
-    lat: 35.6762,
-    lon: 139.6503,
-    fallbackDish: {
-      name: 'Tokyo Ramen & Sokak Lezzetleri',
-      description:
-        'Saatlerce ağır ateşte pişen aromatik et suyu ve taze eriştelerle Japon mutfağının kalbi.',
-      image:
-        'https://images.unsplash.com/photo-1557872943-16a5ac26437e?auto=format&fit=crop&w=640&q=80',
-    },
-  },
-];
+import {
+  HOME_CITIES,
+  FLIGHT_ORIGIN,
+  shuffle,
+  toDestination,
+  fetchWikiCards,
+} from '../data/homeCities';
 
 const getOffsetDate = (daysFromNow) => {
   const d = new Date();
@@ -140,109 +42,16 @@ const AIRLINES = {
   XQ: { name: 'SunExpress', code: 'XQ', color: '#2d5c48' },
 };
 
-const FLIGHT_ROUTES = [
-  {
-    id: 'pegasus-roma',
-    category: 'international',
-    airline: 'Pegasus',
-    airlineCode: 'PC',
-    airlineColor: '#b4741e',
-    originCode: 'SAW',
-    originEn: 'Istanbul',
-    destCode: 'FCO',
-    departOffset: 24,
-    returnOffset: 28,
-    description:
-      'Kolezyum, Vatikan ve trattoria’lar; kısa bir Avrupa kaçamağı için ideal.',
-    destination: {
-      type: 'city',
-      isDistrict: false,
-      cityName: 'Roma',
-      englishName: 'Rome',
-      countryName: 'İtalya',
-      countryAltName: 'Italy',
-      countryCode: 'IT',
-      lat: 41.9028,
-      lon: 12.4964,
-    },
-  },
-  {
-    id: 'thy-paris',
-    category: 'international',
-    airline: 'Türk Hava Yolları',
-    airlineCode: 'TK',
-    airlineColor: '#9c2c2c',
-    originCode: 'IST',
-    originEn: 'Istanbul',
-    destCode: 'CDG',
-    departOffset: 32,
-    returnOffset: 36,
-    description:
-      'Müzeler, Seine kıyısı ve kafeler; her mevsim gidilecek bir klasik.',
-    destination: {
-      type: 'city',
-      isDistrict: false,
-      cityName: 'Paris',
-      englishName: 'Paris',
-      countryName: 'Fransa',
-      countryAltName: 'France',
-      countryCode: 'FR',
-      lat: 48.8566,
-      lon: 2.3522,
-    },
-  },
-  {
-    id: 'ajet-gaziantep',
-    category: 'domestic',
-    airline: 'AJet',
-    airlineCode: 'VF',
-    airlineColor: '#25527a',
-    originCode: 'SAW',
-    originEn: 'Istanbul',
-    destCode: 'GZT',
-    departOffset: 16,
-    returnOffset: 19,
-    description:
-      'Baklava, beyran ve katmer; kısa bir gastronomi kaçamağı.',
-    destination: {
-      type: 'city',
-      isDistrict: false,
-      cityName: 'Gaziantep',
-      englishName: 'Gaziantep',
-      countryName: 'Türkiye',
-      countryAltName: 'Turkey',
-      countryCode: 'TR',
-      stateCode: '27',
-      lat: 37.0662,
-      lon: 37.3833,
-    },
-  },
-  {
-    id: 'sunexpress-zurih',
-    category: 'international',
-    airline: 'SunExpress',
-    airlineCode: 'XQ',
-    airlineColor: '#2d5c48',
-    originCode: 'ADB',
-    originEn: 'Izmir',
-    destCode: 'ZRH',
-    departOffset: 38,
-    returnOffset: 42,
-    description:
-      'Göl kıyısı, eski şehir ve Alplere açılan kapı.',
-    destination: {
-      type: 'city',
-      isDistrict: false,
-      cityName: 'Zürih',
-      englishName: 'Zurich',
-      countryName: 'İsviçre',
-      countryAltName: 'Switzerland',
-      countryCode: 'CH',
-      lat: 47.3769,
-      lon: 8.5417,
-    },
-  },
-];
+// Rastgele rotalarda sık çıkan diğer havayolları (yalnızca isim)
+const AIRLINE_NAMES = {
+  W6: 'Wizz Air', FR: 'Ryanair', U2: 'easyJet', VY: 'Vueling', LH: 'Lufthansa',
+  AF: 'Air France', KL: 'KLM', BA: 'British Airways', IB: 'Iberia', AZ: 'ITA Airways',
+  TP: 'TAP Air Portugal', LX: 'Swiss', OS: 'Austrian', LO: 'LOT', A3: 'Aegean',
+  J2: 'AZAL', A9: 'Georgian Airways', JA: 'Air Montenegro', QR: 'Qatar Airways',
+  EK: 'Emirates', EY: 'Etihad', KE: 'Korean Air', JL: 'Japan Airlines', NH: 'ANA',
+  KC: 'Air Astana', HY: 'Uzbekistan Airways', MS: 'EgyptAir', SV: 'Saudia',
+  GQ: 'Sky Express', '4U': 'Eurowings', EW: 'Eurowings', DY: 'Norwegian', SK: 'SAS',
+};
 
 export default function Hero({ user, onNavigate }) {
   const [videoFailed, setVideoFailed] = useState(false);
@@ -299,71 +108,96 @@ export default function Hero({ user, onNavigate }) {
 }
 
 export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
-  const homeDishes = useMemo(
-    () =>
-      CULINARY_SHOWCASE_CITIES.map((city) => ({
-        city,
-        name: city.fallbackDish.name,
-        description: city.fallbackDish.description,
-        image: city.fallbackDish.image,
-        tag: `${city.cityName} Mutfağı`,
-      })),
-    []
-  );
+  // Her sayfa açılışında havuzdan yeni bir seçim yapılır.
+  const [picks] = useState(() => {
+    const withDish = shuffle(HOME_CITIES.filter((c) => c.dish));
+    const intl = shuffle(HOME_CITIES.filter((c) => c.iata && c.category === 'international'));
+    const dom = shuffle(HOME_CITIES.filter((c) => c.iata && c.category === 'domestic'));
+    return {
+      dishes: withDish.slice(0, 4),
+      gallery: shuffle(HOME_CITIES).slice(0, 3),
+      // Fiyatı çıkmayan rotalar elenir; o yüzden gösterilecekten fazla aday sorulur.
+      flightCandidates: [...intl.slice(0, 5), ...dom.slice(0, 3)].map((city) => {
+        const depOffset = 14 + Math.floor(Math.random() * 31);
+        return { city, depOffset, retOffset: depOffset + 3 + Math.floor(Math.random() * 4) };
+      }),
+    };
+  });
+
+  // Wikipedia'dan yemek ve şehir görselleri / kısa açıklamalar
+  const [wiki, setWiki] = useState({});
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      fetchWikiCards(picks.dishes.map((c) => c.dish.wikiTitle), 500),
+      fetchWikiCards(picks.gallery.map((c) => c.cityName), 900),
+    ])
+      .then(([dishCards, cityCards]) => {
+        if (!cancelled) setWiki({ ...dishCards, ...cityCards });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [picks]);
 
   const [dealFilter, setDealFilter] = useState('all');
 
-  const visibleDeals = useMemo(() => {
-    if (dealFilter === 'all') return FLIGHT_ROUTES;
-    return FLIGHT_ROUTES.filter((d) => d.category === dealFilter);
-  }, [dealFilter]);
-
-  // Kart id'si -> { status: 'ok' | 'none', price, airline, departureAt, bookingUrl }
-  // Anahtar yoksa / servis hata verirse kart eski "Google Flights" görünümünde kalır.
+  // Aday rota anahtarı -> { status: 'ok' | 'none', price, airline, departureAt, returnAt, transfers, bookingUrl }
   const [livePrices, setLivePrices] = useState({});
 
   useEffect(() => {
     let cancelled = false;
-    FLIGHT_ROUTES.forEach((deal) => {
+    picks.flightCandidates.forEach(({ city, depOffset, retOffset }) => {
       api
         .get('/flights/cheapest', {
           params: {
-            origin: deal.originCode,
-            destination: deal.destCode,
-            departureMonth: getOffsetDate(deal.departOffset).slice(0, 7),
-            returnMonth: getOffsetDate(deal.returnOffset).slice(0, 7),
+            origin: FLIGHT_ORIGIN.code,
+            destination: city.iata,
+            departureMonth: getOffsetDate(depOffset).slice(0, 7),
+            returnMonth: getOffsetDate(retOffset).slice(0, 7),
           },
         })
         .then((res) => {
           if (cancelled) return;
+          // Önbellekteki eski kayıtlar geçmiş/çok yakın tarihli olabilir; en erken yarın kalkanlar
+          const departsAt = Date.parse(res.data?.departureAt || '');
+          const usable = res.status === 200 && departsAt > Date.now() + 24 * 60 * 60 * 1000;
           setLivePrices((prev) => ({
             ...prev,
-            [deal.id]: res.status === 200 ? { status: 'ok', ...res.data } : { status: 'none' },
+            [city.iata]: usable ? { status: 'ok', ...res.data } : { status: 'none' },
           }));
         })
         .catch(() => {
-          if (!cancelled) setLivePrices((prev) => ({ ...prev, [deal.id]: { status: 'none' } }));
+          if (!cancelled) setLivePrices((prev) => ({ ...prev, [city.iata]: { status: 'none' } }));
         });
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [picks]);
 
-  const openRoute = (item) => {
-    if (!onSelectDestination) return;
-    onSelectDestination({
-      type: 'city',
-      isDistrict: false,
-      countryName: item.countryName,
-      countryAltName: item.countryAltName,
-      countryCode: item.countryCode,
-      stateCode: item.stateCode || null,
-      cityName: item.cityName,
-      englishName: item.englishName,
-      lat: item.lat,
-      lon: item.lon,
-    });
+  // Tüm adaylar cevaplanınca fiyatı bulunanlardan en fazla 4 kart gösterilir
+  // (varsa en az bir yurt içi). Hiçbirinde fiyat yoksa ilk 4 aday Google Flights bağlantısıyla kalır.
+  const deals = useMemo(() => {
+    const all = picks.flightCandidates;
+    const settled = all.every((d) => livePrices[d.city.iata]);
+    if (!settled) return all.slice(0, 4);
+    const priced = all.filter((d) => livePrices[d.city.iata]?.status === 'ok');
+    if (!priced.length) return all.slice(0, 4);
+    const pricedDom = priced.filter((d) => d.city.category === 'domestic');
+    const pricedIntl = priced.filter((d) => d.city.category !== 'domestic');
+    const domCount = Math.min(pricedDom.length, Math.max(1, 4 - pricedIntl.length));
+    return [...pricedIntl.slice(0, 4 - domCount), ...pricedDom.slice(0, domCount)];
+  }, [picks, livePrices]);
+
+  const visibleDeals = useMemo(
+    () => (dealFilter === 'all' ? deals : deals.filter((d) => d.city.category === dealFilter)),
+    [deals, dealFilter]
+  );
+
+  const openRoute = (city) => {
+    onSelectDestination?.(toDestination(city));
   };
 
   return (
@@ -383,38 +217,24 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
           </div>
 
           <div className="berry-home-food-grid">
-            {homeDishes.map((dish) => {
-              const payload = {
-                type: 'city',
-                isDistrict: false,
-                countryName: dish.city.countryName,
-                countryAltName: dish.city.countryAltName,
-                countryCode: dish.city.countryCode,
-                stateCode: dish.city.stateCode || null,
-                cityName: dish.city.cityName,
-                englishName: dish.city.englishName,
-                lat: dish.city.lat,
-                lon: dish.city.lon,
-              };
-
+            {picks.dishes.map((city) => {
+              const card = wiki[city.dish.wikiTitle];
               return (
                 <article
-                  key={dish.city.cityName}
+                  key={city.cityName}
                   className="berry-home-dish"
-                  onMouseEnter={() => prefetchDestination(payload)}
-                  onClick={() => openRoute(dish.city)}
+                  onMouseEnter={() => prefetchDestination(toDestination(city))}
+                  onClick={() => openRoute(city)}
                 >
                   <div className="berry-home-dish-plate">
-                    <img src={dish.image} alt={dish.name} loading="lazy" />
+                    {card?.image && <img src={card.image} alt={city.dish.name} loading="lazy" />}
                   </div>
                   <span className="berry-home-dish-city">
-                    🍽️ {dish.city.cityName}, {dish.city.countryName}
+                    🍽️ {city.cityName}, {city.countryName}
                   </span>
-                  <h3>{dish.name}</h3>
-                  <p>{dish.description}</p>
-                  <span className="berry-home-dish-cta">
-                    {dish.city.cityName} mutfağını gör →
-                  </span>
+                  <h3>{city.dish.name}</h3>
+                  <p>{card ? card.extract || `${city.cityName} mutfağının sevilen lezzeti.` : '…'}</p>
+                  <span className="berry-home-dish-cta">{city.cityName} mutfağını gör →</span>
                 </article>
               );
             })}
@@ -461,31 +281,37 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
 
           <div className="berry-deals-grid">
             {visibleDeals.map((deal) => {
-              const depDate = getOffsetDate(deal.departOffset);
-              const retDate = getOffsetDate(deal.returnOffset);
-              const livePrice = livePrices[deal.id];
+              const { city } = deal;
+              const destination = toDestination(city);
+              const depDate = getOffsetDate(deal.depOffset);
+              const retDate = getOffsetDate(deal.retOffset);
+              const livePrice = livePrices[city.iata];
               // Fiyatı bulunan uçuşun Aviasales'teki arama sayfası (o bilet işaretli açılır)
               const hasLive = livePrice?.status === 'ok';
               const ticketUrl = hasLive ? livePrice.bookingUrl : '';
               // Fiyat bulunduysa kartta o biletin havayolu ve tarihleri gösterilir
               const airline = (hasLive && AIRLINES[livePrice.airline]) || {
-                name: hasLive && livePrice.airline ? livePrice.airline : deal.airline,
-                code: hasLive && livePrice.airline ? livePrice.airline : deal.airlineCode,
-                color: hasLive ? 'var(--text-muted)' : deal.airlineColor,
+                name: hasLive && AIRLINE_NAMES[livePrice.airline]
+                  ? AIRLINE_NAMES[livePrice.airline]
+                  : hasLive && livePrice.airline
+                    ? `Havayolu ${livePrice.airline}`
+                    : 'Uçuş',
+                code: hasLive && livePrice.airline ? livePrice.airline : '✈',
+                color: 'var(--text-muted)',
               };
               const shownDep = hasLive && livePrice.departureAt ? livePrice.departureAt.slice(0, 10) : depDate;
               const shownRet = hasLive && livePrice.returnAt ? livePrice.returnAt.slice(0, 10) : retDate;
               const liveFlightUrl =
                 `https://www.google.com/travel/flights?hl=tr&curr=TRY&q=` +
                 encodeURIComponent(
-                  `Flights from ${deal.originEn} to ${deal.destination.englishName} on ${depDate} through ${retDate}`
+                  `Flights from ${FLIGHT_ORIGIN.englishName} to ${city.englishName} on ${depDate} through ${retDate}`
                 );
 
               return (
                 <article
-                  key={deal.id}
+                  key={city.iata}
                   className="berry-deal-card"
-                  onMouseEnter={() => prefetchDestination(deal.destination)}
+                  onMouseEnter={() => prefetchDestination(destination)}
                 >
                   <div className="berry-deal-top">
                     <span className="berry-deal-airline">
@@ -498,19 +324,19 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
                       {airline.name}
                     </span>
                     <span className="berry-deal-badge">
-                      {deal.category === 'domestic' ? 'Yurt İçi' : 'Yurt Dışı'}
+                      {city.category === 'domestic' ? 'Yurt İçi' : 'Yurt Dışı'}
                     </span>
                   </div>
 
                   <div className="berry-deal-route-row">
                     <div>
                       <div className="berry-deal-route-codes">
-                        <span>{deal.originCode}</span>
+                        <span>{(hasLive && livePrice.originAirport) || FLIGHT_ORIGIN.code}</span>
                         <span className="berry-deal-route-line">── ✈ ──</span>
-                        <span>{deal.destCode}</span>
+                        <span>{(hasLive && livePrice.destinationAirport) || city.iata}</span>
                       </div>
                       <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                        {deal.destination.cityName}, {deal.destination.countryName} ·{' '}
+                        {city.cityName}, {city.countryName} ·{' '}
                         {formatTrShortDate(shownDep)} – {formatTrShortDate(shownRet)}
                       </span>
                     </div>
@@ -543,7 +369,7 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
                     </div>
                   </div>
 
-                  <p className="berry-deal-desc">{deal.description}</p>
+                  <p className="berry-deal-desc">{city.blurb}</p>
 
                   <div className="berry-deal-actions">
                     <a
@@ -559,9 +385,9 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
                       type="button"
                       className="btn btn-outline"
                       style={{ padding: '0.58rem 1.05rem', fontSize: '0.84rem' }}
-                      onClick={() => onSelectDestination?.(deal.destination)}
+                      onClick={() => openRoute(city)}
                     >
-                      {deal.destination.cityName} Rehberi →
+                      {city.cityName} Rehberi →
                     </button>
                   </div>
                 </article>
@@ -591,17 +417,17 @@ export function EpicEditorialSections({ onSelectDestination, onNavigate }) {
           </div>
 
           <div className="berry-organic-gallery">
-            {ORGANIC_ROUTES.map((item) => {
-              const payload = { type: 'city', isDistrict: false, ...item };
+            {picks.gallery.map((item) => {
+              const image = wiki[item.cityName]?.image;
               return (
                 <div
                   key={item.cityName}
                   className="berry-arch-card"
-                  onMouseEnter={() => prefetchDestination(payload)}
+                  onMouseEnter={() => prefetchDestination(toDestination(item))}
                   onClick={() => openRoute(item)}
                 >
                   <div className="berry-arch-media">
-                    <img src={item.image} alt={item.cityName} loading="lazy" />
+                    {image && <img src={image} alt={item.cityName} loading="lazy" />}
                   </div>
                   <div className="berry-arch-meta">
                     <strong>{item.cityName}</strong>
