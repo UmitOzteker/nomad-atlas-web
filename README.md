@@ -2,8 +2,6 @@
 
 Gezginlerin ülke ve şehirleri keşfettiği, gezi günlüğü tutup toplulukla paylaştığı, seyahat planı ve hazırlık listesi oluşturduğu bir web uygulaması.
 
-> **Ders:** BLM22441 — Web Programlama · **Konu:** #14 Seyahat Günlüğü ve Ülke Rehberi · **Öğrenci No:** 2221221020
->
 > **Canlı adres:** http://13.61.176.176 · Thymeleaf vitrini: http://13.61.176.176/vitrin
 
 ---
@@ -380,17 +378,3 @@ frontend/
     ├── components/    Journals, Plans, Profile, Admin, CountryGuide, DestinationDetail ...
     └── utils/         destinationService.js (dış API'ler ve önbellek)
 ```
-
----
-
-## Ödev Kriterleri
-
-| Kriter | Karşılığı |
-|---|---|
-| **Veritabanı** (≥ 5 tablo, ilişkiler, CRUD) | 6 tablo; bire-çok ve çoka-çok (`journal_likes`) ilişkiler; günlük, plan, madde ve yorum için tam CRUD |
-| **Spring Boot** (JDK 19+, Controller/Service) | Spring Boot 3.3, Java 21; Controller → Service → Repository katmanları |
-| **React + Thymeleaf** | React SPA (Keşfet, Günlükler, Planlar, Profil, Yönetim) + Thymeleaf vitrin ve günlük detay sayfaları |
-| **API entegrasyonu** | Open-Meteo, Wikipedia/Wikidata, Travelpayouts, MyMemory, OpenStreetMap |
-| **Güvenlik / yetkilendirme** | JWT, BCrypt, rol tabanlı erişim (USER/ADMIN), servis katmanında sahiplik kontrolü |
-| **Bulut** | http://13.61.176.176 — AWS EC2 (eu-north-1) üzerinde Docker Compose (MySQL + Spring Boot + Nginx/React) — bkz. [Canlıya Alma](#canlıya-alma-aws) |
-| **Git** | Anlamlı, İngilizce commit mesajlarıyla ilerleyen geçmiş |
