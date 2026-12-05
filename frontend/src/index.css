@@ -3135,3 +3135,257 @@ select:focus {
 [id^="bolum-"] {
   scroll-margin-top: 150px;
 }
+
+/* ---------- Beğeni ve paylaşım ---------- */
+.berry-journal-social {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.berry-like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.berry-like-btn span {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.berry-like-btn:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.berry-like-btn.liked {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  color: var(--danger);
+}
+
+.berry-like-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.berry-share-link {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.berry-share-link:hover {
+  color: var(--accent-primary);
+  text-decoration: underline;
+}
+
+/* ---------- Yönetim paneli ---------- */
+.admin-stats,
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+}
+
+.admin-stat,
+.profile-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1rem 1.2rem;
+  border-radius: 22px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-edge);
+}
+
+.admin-stat strong,
+.profile-stat strong {
+  font-size: 1.7rem;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.admin-stat span,
+.profile-stat span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+  border-radius: 24px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-edge);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 0.8rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.admin-table th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-table tbody tr:hover {
+  background: color-mix(in srgb, var(--accent-primary) 4%, transparent);
+}
+
+.admin-actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.admin-actions {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+/* Dar ekranda e-posta sütunu gizlenir, işlem butonları görünür kalır */
+@media (max-width: 860px) {
+  .admin-table-users th:nth-child(2),
+  .admin-table-users td:nth-child(2) {
+    display: none;
+  }
+}
+
+.admin-actions .btn {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.76rem;
+}
+
+.admin-role {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+.admin-role.is-admin {
+  background: var(--accent-primary);
+  color: var(--bg-canvas);
+}
+
+.admin-you {
+  margin-left: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.admin-comment {
+  max-width: 360px;
+}
+
+/* ---------- Profil ---------- */
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.profile-card {
+  padding: 1.5rem;
+  border-radius: 32px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-edge);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.profile-muted {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-top: 0.4rem;
+}
+
+.profile-next-title {
+  font-size: 1.3rem;
+  margin-top: 0.3rem;
+}
+
+.profile-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.profile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.profile-chip small {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.profile-pw-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.75rem;
+}
+
+.profile-pw-form input {
+  margin-bottom: 0;
+}
+
+.profile-pw-msg {
+  font-size: 0.84rem;
+  margin: 0;
+}
+
+.profile-pw-msg.ok {
+  color: var(--accent-primary);
+}
+
+.profile-pw-msg.error {
+  color: var(--danger);
+}

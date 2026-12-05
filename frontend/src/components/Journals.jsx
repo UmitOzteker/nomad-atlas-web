@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import api from '../api';
+import api, { BACKEND_ORIGIN } from '../api';
 import LocationModal from './LocationModal';
 import { loadLocationLib, getCountryCitiesOnly } from '../utils/destinationService';
 
@@ -28,6 +28,8 @@ export default function Journals({ user, prefillLocation, onClearPrefill }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortMode, setSortMode] = useState('new'); // 'new' | 'liked'
+  const [likePendingId, setLikePendingId] = useState(null);
 
   // Yazma / Düzenleme stüdyosu
   const [composerOpen, setComposerOpen] = useState(false);
@@ -176,10 +178,11 @@ export default function Journals({ user, prefillLocation, onClearPrefill }) {
   const loadComments = async (journalId) => {
     try {
       const res = await api.get(`/comments/journal/${journalId}`);
-      setCommentsByJournal((prev) => ({
-        ...prev,
-        [journalId]: Array.isArray(res.data) ? res.data : [],
-      }));
+      const list = Array.isArray(res.data) ? res.data : [];
+      setCommentsByJournal((prev) => ({ ...prev, [journalId]: list }));
+      setJournals((prev) =>
+        prev.map((j) => (j.id === journalId ? { ...j, commentCount: list.length } : j))
+      );
     } catch {
       setCommentsByJournal((prev) => ({
         ...prev,
@@ -225,15 +228,43 @@ export default function Journals({ user, prefillLocation, onClearPrefill }) {
     }
   };
 
+  // Beğen / beğeniyi geri al: sunucunun döndürdüğü sayıyla kartı günceller
+  const handleToggleLike = async (journalId) => {
+    if (!user?.id) {
+      setError('Günlükleri beğenmek için giriş yapmalısın.');
+      return;
+    }
+    setLikePendingId(journalId);
+    try {
+      const res = await api.post(`/journals/${journalId}/like`);
+      setJournals((prev) =>
+        prev.map((j) =>
+          j.id === journalId
+            ? { ...j, likedByMe: res.data.liked, likeCount: res.data.likeCount }
+            : j
+        )
+      );
+    } catch {
+      setError('Beğeni kaydedilemedi.');
+    } finally {
+      setLikePendingId(null);
+    }
+  };
+
   const filteredJournals = useMemo(() => {
     const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
-    if (!q) return journals;
-    return journals.filter((j) =>
-      [j.title, j.city, j.countryName, j.notes, j.user?.username]
-        .filter(Boolean)
-        .some((val) => String(val).toLocaleLowerCase('tr-TR').includes(q))
-    );
-  }, [journals, searchQuery]);
+    const list = !q
+      ? [...journals]
+      : journals.filter((j) =>
+          [j.title, j.city, j.countryName, j.notes, j.user?.username]
+            .filter(Boolean)
+            .some((val) => String(val).toLocaleLowerCase('tr-TR').includes(q))
+        );
+    if (sortMode === 'liked') {
+      list.sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0) || (b.id || 0) - (a.id || 0));
+    }
+    return list;
+  }, [journals, searchQuery, sortMode]);
 
   const uniqueCountryCount = useMemo(
     () => new Set(journals.map((j) => j.countryName).filter(Boolean)).size,
@@ -426,6 +457,23 @@ export default function Journals({ user, prefillLocation, onClearPrefill }) {
           )}
         </div>
 
+        <div className="berry-segmented" role="group" aria-label="Sıralama">
+          <button
+            type="button"
+            className={`berry-seg-btn ${sortMode === 'new' ? 'active' : ''}`}
+            onClick={() => setSortMode('new')}
+          >
+            En Yeni
+          </button>
+          <button
+            type="button"
+            className={`berry-seg-btn ${sortMode === 'liked' ? 'active' : ''}`}
+            onClick={() => setSortMode('liked')}
+          >
+            ♥ En Beğenilen
+          </button>
+        </div>
+
         <input
           type="search"
           className="berry-search-pill"
@@ -501,16 +549,40 @@ export default function Journals({ user, prefillLocation, onClearPrefill }) {
                     <p className="dest-journal-notes">{journal.notes}</p>
 
                     <div className="berry-journal-actions">
-                      <button
-                        type="button"
-                        className="btn btn-outline"
-                        style={{ padding: '0.45rem 1.05rem', fontSize: '0.82rem' }}
-                        onClick={() => toggleComments(journal.id)}
-                      >
-                        {commentsOpen
-                          ? `Yorumları Gizle (${comments.length})`
-                          : `Yorumlar${commentsByJournal[journal.id] ? ` (${comments.length})` : ''}`}
-                      </button>
+                      <div className="berry-journal-social">
+                        <button
+                          type="button"
+                          className={`berry-like-btn ${journal.likedByMe ? 'liked' : ''}`}
+                          aria-pressed={Boolean(journal.likedByMe)}
+                          title={user ? (journal.likedByMe ? 'Beğeniyi geri al' : 'Beğen') : 'Beğenmek için giriş yap'}
+                          disabled={likePendingId === journal.id}
+                          onClick={() => handleToggleLike(journal.id)}
+                        >
+                          <span aria-hidden="true">{journal.likedByMe ? '♥' : '♡'}</span>
+                          {journal.likeCount || 0}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline"
+                          style={{ padding: '0.45rem 1.05rem', fontSize: '0.82rem' }}
+                          onClick={() => toggleComments(journal.id)}
+                        >
+                          {commentsOpen
+                            ? `Yorumları Gizle (${comments.length})`
+                            : `Yorumlar (${journal.commentCount ?? comments.length})`}
+                        </button>
+                        {isPublic && (
+                          <a
+                            className="berry-share-link"
+                            href={`${BACKEND_ORIGIN}/gunluk/${journal.id}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            title="Sunucu tarafında render edilen, paylaşılabilir sayfa"
+                          >
+                            Paylaşılabilir sayfa ↗
+                          </a>
+                        )}
+                      </div>
 
                       {isOwner && (
                         <div style={{ display: 'flex', gap: '0.45rem' }}>

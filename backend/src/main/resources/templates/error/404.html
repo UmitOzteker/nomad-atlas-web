@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sayfa bulunamadı — NomadAtlas</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}" />
+</head>
+<body>
+  <main class="detail">
+    <div class="empty-card">
+      <h1 style="font-size: 1.6rem; margin-bottom: 0.5rem;">Aradığın sayfa bulunamadı</h1>
+      <p style="margin-bottom: 1.25rem;">Günlük silinmiş ya da sahibi onu gizli yapmış olabilir.</p>
+      <a th:href="@{/}" class="btn">Vitrine dön</a>
+    </div>
+  </main>
+</body>
+</html>

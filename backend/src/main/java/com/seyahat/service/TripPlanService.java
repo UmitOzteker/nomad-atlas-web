@@ -48,8 +48,8 @@ public class TripPlanService {
     }
 
     public TripPlan update(AuthUser me, Long id, TripPlan updated) {
+        TripPlan plan = findOwned(me, id); // önce sahiplik (403), sonra içerik (400)
         validate(updated);
-        TripPlan plan = findOwned(me, id);
         plan.setTitle(updated.getTitle().trim());
         plan.setTargetCountry(updated.getTargetCountry().trim());
         plan.setPlannedDate(updated.getPlannedDate());

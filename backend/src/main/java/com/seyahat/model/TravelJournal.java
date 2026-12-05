@@ -1,5 +1,6 @@
 package com.seyahat.model;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
@@ -30,6 +31,14 @@ public class TravelJournal {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    // Veritabanında sütun değil; listelenirken servis katmanı doldurur
+    @Transient
+    private long likeCount;
+    @Transient
+    private boolean likedByMe;
+    @Transient
+    private long commentCount;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getTitle() { return title; }
@@ -45,7 +54,15 @@ public class TravelJournal {
     public LocalDate getVisitDate() { return visitDate; }
     public void setVisitDate(LocalDate visitDate) { this.visitDate = visitDate; }
     public boolean isPublic() { return isPublic; }
+    // React "isPublic" gönderir, JSON çıktısındaki ad "public"; ikisi de kabul edilir
+    @JsonAlias("isPublic")
     public void setPublic(boolean aPublic) { isPublic = aPublic; }
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
+    public long getLikeCount() { return likeCount; }
+    public void setLikeCount(long likeCount) { this.likeCount = likeCount; }
+    public boolean isLikedByMe() { return likedByMe; }
+    public void setLikedByMe(boolean likedByMe) { this.likedByMe = likedByMe; }
+    public long getCommentCount() { return commentCount; }
+    public void setCommentCount(long commentCount) { this.commentCount = commentCount; }
 }

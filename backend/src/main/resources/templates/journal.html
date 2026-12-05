@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="|${journal.title} — NomadAtlas|">Günlük — NomadAtlas</title>
+  <meta name="description" th:content="${#strings.abbreviate(journal.notes, 155)}" />
+  <!-- Paylaşılınca bağlantı önizlemesi (Open Graph) -->
+  <meta property="og:title" th:content="${journal.title}" />
+  <meta property="og:description" th:content="${#strings.abbreviate(journal.notes, 155)}" />
+  <meta property="og:image" th:if="${journal.photoUrl != null and !#strings.isEmpty(journal.photoUrl)}"
+        th:content="${journal.photoUrl}" />
+  <link rel="stylesheet" th:href="@{/css/site.css}" />
+</head>
+<body>
+  <header th:replace="~{fragments/layout :: header(${frontendUrl})}"></header>
+
+  <main class="detail">
+    <a th:href="@{/}" class="back-link">← Tüm günlüklere dön</a>
+
+    <article class="detail-card">
+      <img
+        th:if="${journal.photoUrl != null and !#strings.isEmpty(journal.photoUrl)}"
+        th:src="${journal.photoUrl}"
+        th:alt="${journal.title}"
+        class="detail-img"
+      />
+      <div class="detail-body">
+        <div class="meta">
+          <strong>
+            📍 <span th:if="${journal.city != null and !#strings.isEmpty(journal.city)}"><span th:text="${journal.city}">Şehir</span>,</span>
+            <span th:text="${journal.countryName}">Ülke</span>
+          </strong>
+          <span th:if="${journal.visitDate != null}">
+            • <span th:text="${#temporals.format(journal.visitDate, 'dd MMMM yyyy', new java.util.Locale('tr'))}">1 Ocak 2026</span>
+          </span>
+          <span class="author-chip" th:if="${journal.user != null}">
+            @<span th:text="${journal.user.username}">gezgin</span>
+          </span>
+        </div>
+
+        <h1 th:text="${journal.title}">Günlük Başlığı</h1>
+        <p class="detail-notes" th:text="${journal.notes}">Gezi notları...</p>
+
+        <div class="detail-stats">
+          <span th:text="|♥ ${journal.likeCount} beğeni|">♥ 0 beğeni</span>
+          <span th:text="|💬 ${journal.commentCount} yorum|">💬 0 yorum</span>
+        </div>
+      </div>
+    </article>
+
+    <section class="comments">
+      <h2>Yorumlar</h2>
+      <p th:if="${#lists.isEmpty(comments)}" style="color: var(--text-muted);">
+        Bu günlüğe henüz yorum yazılmamış.
+      </p>
+      <div class="comment" th:each="c : ${comments}">
+        <div class="comment-meta">
+          <strong th:text="|@${c.user.username}|">@gezgin</strong>
+          • <span th:text="${#temporals.format(c.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2026 12:00</span>
+        </div>
+        <p th:text="${c.content}">Yorum metni</p>
+      </div>
+    </section>
+
+    <div class="cta-row">
+      <a th:href="${frontendUrl}" class="btn">Beğenmek ve yorum yazmak için uygulamayı aç →</a>
+    </div>
+  </main>
+
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

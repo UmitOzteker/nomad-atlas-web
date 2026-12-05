@@ -50,14 +50,17 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 // Herkese açık: Thymeleaf vitrini, giriş/kayıt ve salt okunur keşif verileri
-                .requestMatchers("/", "/error", "/css/**", "/js/**", "/images/**").permitAll()
+                .requestMatchers("/", "/gunluk/**", "/error", "/css/**", "/js/**", "/images/**").permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/auth/me").authenticated()
                 .requestMatchers("/api/auth/**").permitAll()
+                // Yönetim paneli: sadece ADMIN rolü (diğer herkes 403 alır)
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET,
                         "/api/countries/**",
                         "/api/flights/**",
                         "/api/journals/public",
+                        "/api/journals/popular",
                         "/api/comments/journal/**").permitAll()
                 // Geri kalan her şey giriş gerektirir
                 .anyRequest().authenticated()

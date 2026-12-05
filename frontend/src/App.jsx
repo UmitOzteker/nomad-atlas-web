@@ -1,11 +1,13 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import Hero, { EpicEditorialSections } from './components/Hero';
 import CountryGuide from './components/CountryGuide';
-import { loadSession, saveSession, clearSession } from './api';
+import api, { loadSession, saveSession, clearSession, updateSessionUser, BACKEND_ORIGIN } from './api';
 // Ana sayfada gerekmeyen sayfalar ancak açıldıklarında indirilir
 const Journals = lazy(() => import('./components/Journals'));
 const Plans = lazy(() => import('./components/Plans'));
 const Auth = lazy(() => import('./components/Auth'));
+const Profile = lazy(() => import('./components/Profile'));
+const Admin = lazy(() => import('./components/Admin'));
 
 const PageFallback = () => (
   <div style={{ padding: '4rem 1rem', textAlign: 'center', color: 'var(--text-muted)' }}>Yükleniyor…</div>
@@ -112,6 +114,24 @@ export default function App() {
     navigateTo('countries', null);
   };
 
+  // Açılışta kullanıcıyı sunucudan doğrula: rolü değişmişse (ör. yönetici yapıldıysa) menü güncellensin.
+  // Token geçersizse api.js 401'i yakalayıp oturumu kapatır.
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    api
+      .get('/auth/me')
+      .then((res) => {
+        setUser((prev) => {
+          if (!prev || (prev.role === res.data.role && prev.username === res.data.username)) return prev;
+          const updated = { ...prev, role: res.data.role, username: res.data.username };
+          updateSessionUser(updated);
+          return updated;
+        });
+      })
+      .catch(() => {});
+  }, [userId]);
+
   // Token süresi dolarsa (backend 401 döner) oturumu kapatıp giriş sayfasını aç
   useEffect(() => {
     const onExpired = () => {
@@ -161,8 +181,17 @@ export default function App() {
             >
               Planlarım
             </button>
+            {user?.role === 'ADMIN' && (
+              <button
+                type="button"
+                className={`berry-nav-link ${activeTab === 'admin' ? 'active' : ''}`}
+                onClick={() => navigateTo('admin', null)}
+              >
+                Yönetim
+              </button>
+            )}
             <a
-              href="http://localhost:8081"
+              href={BACKEND_ORIGIN}
               target="_blank"
               rel="noreferrer"
               className="berry-nav-link"
@@ -185,9 +214,14 @@ export default function App() {
 
             {user ? (
               <>
-                <span className="berry-nav-link" style={{ cursor: 'default', opacity: 0.85 }}>
+                <button
+                  type="button"
+                  className={`berry-nav-link ${activeTab === 'profile' ? 'active' : ''}`}
+                  onClick={() => navigateTo('profile', null)}
+                  title="Profilim"
+                >
                   @{user.username}
-                </span>
+                </button>
                 <button type="button" className="berry-nav-link" onClick={handleLogout}>
                   Çıkış
                 </button>
@@ -241,6 +275,10 @@ export default function App() {
           )}
 
           {activeTab === 'auth' && <Auth onLogin={handleLogin} />}
+
+          {activeTab === 'profile' && <Profile user={user} onNavigate={navigateTo} />}
+
+          {activeTab === 'admin' && <Admin user={user} />}
           </Suspense>
         </main>
 

@@ -19,10 +19,17 @@ public class TravelJournalController {
         this.journalService = journalService;
     }
 
-    // Herkese açık günlükler (giriş gerekmez) — READ
+    // Herkese açık günlükler (giriş gerekmez; giriş yapılmışsa "beğendim" bilgisi de gelir) — READ
     @GetMapping("/public")
-    public List<TravelJournal> getPublicJournals() {
-        return journalService.publicJournals();
+    public List<TravelJournal> getPublicJournals(@AuthenticationPrincipal AuthUser me) {
+        return journalService.publicJournals(me);
+    }
+
+    // En çok beğenilen herkese açık günlükler — READ
+    @GetMapping("/popular")
+    public List<TravelJournal> getPopularJournals(@AuthenticationPrincipal AuthUser me,
+                                                  @RequestParam(defaultValue = "5") int limit) {
+        return journalService.popular(me, limit);
     }
 
     // Giriş yapan kullanıcının kendi günlükleri (gizliler dahil) — READ
@@ -44,10 +51,16 @@ public class TravelJournalController {
         return journalService.update(me, id, updated);
     }
 
-    // Günlüğü sil — DELETE (sadece sahibi)
+    // Günlüğü sil — DELETE (sadece sahibi ya da yönetici)
     @DeleteMapping("/{id}")
     public Map<String, String> deleteJournal(@AuthenticationPrincipal AuthUser me, @PathVariable Long id) {
         journalService.delete(me, id);
         return Map.of("message", "Günlük silindi.");
+    }
+
+    // Beğen / beğeniyi geri al
+    @PostMapping("/{id}/like")
+    public Map<String, Object> toggleLike(@AuthenticationPrincipal AuthUser me, @PathVariable Long id) {
+        return journalService.toggleLike(me, id);
     }
 }

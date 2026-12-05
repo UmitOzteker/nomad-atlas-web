@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <!-- Ortak üst menü: her Thymeleaf sayfası th:replace ile kullanır -->
+  <header th:fragment="header(frontendUrl)">
+    <nav class="nav">
+      <a th:href="@{/}" class="brand">
+        <span class="brand-mark">N</span>
+        <span class="brand-title">NomadAtlas</span>
+      </a>
+      <div class="nav-actions">
+        <span class="pill-badge">Thymeleaf SSR</span>
+        <a th:href="@{/api/journals/public}" class="btn btn-outline">JSON API</a>
+        <a th:href="${frontendUrl}" class="btn">React Uygulamasını Aç ↗</a>
+      </div>
+    </nav>
+  </header>
+
+  <footer th:fragment="footer">
+    NomadAtlas • Spring Boot + Thymeleaf SSR + React + MySQL
+  </footer>
+</body>
+</html>
