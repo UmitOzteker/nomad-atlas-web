@@ -1,9 +1,14 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import Hero, { EpicEditorialSections } from './components/Hero';
 import CountryGuide from './components/CountryGuide';
-import Journals from './components/Journals';
-import Plans from './components/Plans';
-import Auth from './components/Auth';
+// Ana sayfada gerekmeyen sayfalar ancak açıldıklarında indirilir
+const Journals = lazy(() => import('./components/Journals'));
+const Plans = lazy(() => import('./components/Plans'));
+const Auth = lazy(() => import('./components/Auth'));
+
+const PageFallback = () => (
+  <div style={{ padding: '4rem 1rem', textAlign: 'center', color: 'var(--text-muted)' }}>Yükleniyor…</div>
+);
 import CtaBanner from './components/CtaBanner';
 import Footer from './components/Footer';
 
@@ -212,6 +217,7 @@ export default function App() {
             />
           )}
 
+          <Suspense fallback={<PageFallback />}>
           {activeTab === 'journals' && (
             <Journals
               user={user}
@@ -229,6 +235,7 @@ export default function App() {
           )}
 
           {activeTab === 'auth' && <Auth onLogin={handleLogin} />}
+          </Suspense>
         </main>
 
         {isLandingHome && (

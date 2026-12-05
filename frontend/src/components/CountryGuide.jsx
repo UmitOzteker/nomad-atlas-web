@@ -1,6 +1,8 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, lazy, Suspense } from 'react';
 import LocationModal from './LocationModal';
-import DestinationDetail from './DestinationDetail';
+// Detay sayfası (harita kütüphanesiyle birlikte) ilk kez bir rota açıldığında indirilir
+const loadDestinationDetail = () => import('./DestinationDetail');
+const DestinationDetail = lazy(loadDestinationDetail);
 import {
   loadLocationLib,
   getCountryCitiesOnly,
@@ -26,6 +28,16 @@ export default function CountryGuide({
   onNavigate,
   onQuickAction,
 }) {
+  // Sayfa boşa çıkınca detay sayfasının kodunu arka planda indir; ilk tıklamada bekleme olmasın
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1500));
+    const cancel = window.cancelIdleCallback || clearTimeout;
+    const handle = idle(() => {
+      loadDestinationDetail().catch(() => {});
+    });
+    return () => cancel(handle);
+  }, []);
+
   const [countryName, setCountryName] = useState('');
   const [countryAltName, setCountryAltName] = useState('');
   const [countryCode, setCountryCode] = useState('');
@@ -214,6 +226,11 @@ export default function CountryGuide({
 
   if (selectedDestination) {
     return (
+      <Suspense
+        fallback={
+          <div style={{ padding: '4rem 1rem', textAlign: 'center', color: 'var(--text-muted)' }}>Yükleniyor…</div>
+        }
+      >
       <DestinationDetail
         user={user}
         destination={selectedDestination}
@@ -275,6 +292,7 @@ export default function CountryGuide({
         onNavigate={onNavigate}
         onQuickAction={onQuickAction}
       />
+      </Suspense>
     );
   }
 

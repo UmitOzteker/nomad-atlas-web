@@ -22,3 +22,5 @@ backend/src/main/resources/application-secrets.properties
 # İşletim Sistemi
 .DS_Store
 Thumbs.db
+# Ülke ülke bölünmüş şehir verisi (npm run dev/build sırasında üretilir)
+frontend/public/geo/

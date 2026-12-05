@@ -7,10 +7,51 @@ const WEATHER_TTL_MS = 30 * 60 * 1000;   // 30 dakika
 const memCache = new Map();
 const inFlight = new Map();
 let locationLibPromise = null;
+const cityFileCache = new Map();
 
+// 8 MB'lık şehir listesi yerine yalnızca ilgili ülkenin dosyası indirilir (public/geo/cities/XX.json,
+// scripts/split-cities.mjs üretir). Satır biçimi: [ad, eyaletKodu, enlem, boylam]
+const loadCountryCities = (countryCode) => {
+  const cc = String(countryCode || '').toUpperCase();
+  if (!/^[A-Z]{2}$/.test(cc)) return Promise.resolve([]);
+  if (!cityFileCache.has(cc)) {
+    const promise = fetch(`${import.meta.env.BASE_URL}geo/cities/${cc}.json`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((rows) =>
+        rows.map(([name, stateCode, latitude, longitude]) => ({
+          name,
+          countryCode: cc,
+          stateCode,
+          latitude,
+          longitude,
+        }))
+      )
+      .catch(() => {
+        cityFileCache.delete(cc);
+        return [];
+      });
+    cityFileCache.set(cc, promise);
+  }
+  return cityFileCache.get(cc);
+};
+
+const City = {
+  getCitiesOfCountry: (countryCode) => loadCountryCities(countryCode),
+  getCitiesOfState: async (countryCode, stateCode) =>
+    stateCode ? (await loadCountryCities(countryCode)).filter((c) => c.stateCode === stateCode) : [],
+};
+
+// Ülke (~100 KB) ve eyalet (~550 KB) listeleri ayrı parçalar olarak yüklenir; City artık asenkron
 export const loadLocationLib = () => {
   if (!locationLibPromise) {
-    locationLibPromise = import('country-state-city');
+    locationLibPromise = Promise.all([
+      import('country-state-city/lib/country.js'),
+      import('country-state-city/lib/state.js'),
+    ]).then(([countryMod, stateMod]) => ({
+      Country: countryMod.default,
+      State: stateMod.default,
+      City,
+    }));
   }
   return locationLibPromise;
 };
@@ -45,7 +86,8 @@ const writeCache = (key, data) => {
   }
 };
 
-const cachedFetch = async (key, ttlMs, fetcher) => {
+// shouldCache: sonuç eksikse (ör. çeviri zaman aşımı) önbelleğe yazmamak için
+const cachedFetch = async (key, ttlMs, fetcher, shouldCache = () => true) => {
   const hit = readCache(key, ttlMs);
   if (hit !== null) return hit;
 
@@ -55,7 +97,7 @@ const cachedFetch = async (key, ttlMs, fetcher) => {
     try {
       const result = await fetcher();
       const isEmptyArray = Array.isArray(result) && result.length === 0;
-      if (result !== null && result !== undefined && !isEmptyArray) {
+      if (result !== null && result !== undefined && !isEmptyArray && shouldCache(result)) {
         writeCache(key, result);
       }
       return result;
@@ -162,7 +204,7 @@ export const getCountryCitiesOnly = async (countryCode) => {
       });
     });
   } else {
-    (City.getCitiesOfCountry(countryCode) || []).forEach((c) => {
+    ((await City.getCitiesOfCountry(countryCode)) || []).forEach((c) => {
       const label = cleanPlaceName(c.name);
       const dedupe = normalizeDedupeKey(label);
       if (!label || map.has(dedupe)) return;
@@ -357,7 +399,7 @@ export const getDistrictsOfCity = async (countryCode, stateCode, cityName, engli
   if (!resolvedStateCode) return { stateCode: null, districts: [] };
 
   const parentKey = normalizeDedupeKey(cleanPlaceName(cityName || englishName));
-  const rawList = City.getCitiesOfState(countryCode, resolvedStateCode) || [];
+  const rawList = (await City.getCitiesOfState(countryCode, resolvedStateCode)) || [];
   const map = new Map();
 
   rawList.forEach((d) => {
@@ -692,7 +734,7 @@ export const resolveExactCoordinatesCached = ({
       };
       const found =
         State.getStatesOfCountry(countryCode).find(matchFn) ||
-        City.getCitiesOfCountry(countryCode).find(matchFn);
+        (await City.getCitiesOfCountry(countryCode)).find(matchFn);
       if (found?.latitude && found?.longitude) {
         lat = Number(found.latitude);
         lon = Number(found.longitude);
@@ -1089,7 +1131,7 @@ const searchEnDishesByPlace = (placeName, fields, levelBoost, firstOnly = false)
   const term = (placeName || '').trim();
   if (term.length < 3) return Promise.resolve([]);
 
-  return cachedFetch(`enfood_${firstOnly ? 'c' : 'r'}_${term}`, WIKI_TTL_MS, async () => {
+  return cachedFetch(`enfood2_${firstOnly ? 'c' : 'r'}_${term}`, WIKI_TTL_MS, async () => {
     const url =
       'https://en.wikipedia.org/w/api.php?' +
       new URLSearchParams({
@@ -1097,7 +1139,11 @@ const searchEnDishesByPlace = (placeName, fields, levelBoost, firstOnly = false)
         generator: 'search',
         gsrsearch: `hastemplate:"Infobox food" "${term}"`,
         gsrlimit: '40',
-        prop: 'revisions|pageimages|langlinks|pageviews',
+        prop: 'revisions|pageimages|langlinks|pageviews|extracts',
+        exintro: '1',
+        explaintext: '1',
+        exsentences: '1',
+        exlimit: '20',
         rvprop: 'content',
         rvslots: 'main',
         rvsection: '0',
@@ -1125,6 +1171,7 @@ const searchEnDishesByPlace = (placeName, fields, levelBoost, firstOnly = false)
           id: `en-${p.pageid}`,
           enTitle: p.title,
           trTitle,
+          enExtract: p.extract ? p.extract.replace(/\s*\([^)]*\)/g, '').trim() : '',
           image,
           url: trTitle
             ? `https://tr.wikipedia.org/wiki/${encodeURIComponent(trTitle.replace(/ /g, '_'))}`
@@ -1164,12 +1211,16 @@ const fetchEnExtracts = async (titles) => {
 };
 
 // Ücretsiz MyMemory çevirisi (anahtarsız). Sonuç uzun süre önbellekte tutulur.
+// frontend/.env.local içinde VITE_MYMEMORY_EMAIL tanımlıysa günlük kota 5.000'den 50.000 karaktere çıkar.
+const MYMEMORY_EMAIL = (import.meta.env.VITE_MYMEMORY_EMAIL || '').trim();
+const MYMEMORY_EMAIL_PARAM = MYMEMORY_EMAIL ? `&de=${encodeURIComponent(MYMEMORY_EMAIL)}` : '';
+
 const translateToTurkish = (text) => {
   const clean = (text || '').slice(0, 450);
   if (!clean) return Promise.resolve('');
   return cachedFetch(`tr_${clean.slice(0, 80)}`, 30 * 24 * 60 * 60 * 1000, async () => {
     const data = await fetchJson(
-      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|tr`,
+      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=en|tr${MYMEMORY_EMAIL_PARAM}`,
       5000
     );
     const out = data?.responseData?.translatedText || '';
@@ -1222,48 +1273,68 @@ export const fetchFoodsCached = ({
   const cleanParentEn = cleanPlaceName(parentCityEnName || parentCityName);
   const key = `food2_${countryCode || ''}_${cleanCityEn || countryName}_${cleanParentEn || ''}_${stateCode || ''}`;
 
+  // Yavaş bir çeviri yüzünden sayfa beklemesin: 1,5 sn'yi aşan çeviri arka planda bitip
+  // önbelleğe yazılır, bu arada kartta kısa bir açıklama görünür ve liste önbelleğe alınmaz.
+  let partial = false;
+  const translateQuick = (text) =>
+    Promise.race([
+      translateToTurkish(text),
+      new Promise((resolve) => setTimeout(() => resolve(null), 1500)),
+    ]).then((out) => {
+      // Zaman aşımı ya da kota dolu: listeyi önbelleğe alma, sonraki ziyarette yeniden denensin
+      if (!out) partial = true;
+      return out || '';
+    });
+
   return cachedFetch(key, WIKI_TTL_MS, async () => {
     const code = (countryCode || '').toUpperCase();
-    const [{ country: countryEn, state: stateEn }, adminEn] = await Promise.all([
-      lookupStateAndCountry(code, stateCode),
-      fetchAdminRegionEn(cleanParentEn || cleanCityEn, code).catch(() => ''),
-    ]);
-
+    const cityLabel = cleanCityTr || cleanParentTr;
     const cityTerms = Array.from(new Set([cleanCityEn, cleanParentEn].filter(Boolean)));
     const cityKeys = cityTerms.map(foldText);
-    const regionTerms = Array.from(
-      new Set([adminEn, stateEn].map(simplifyRegionName).filter((r) => r && r !== countryEn))
-    )
-      .filter((r) => !cityKeys.includes(foldText(r)))
-      .slice(0, 2);
+    const safe = (promise) => promise.catch(() => []);
 
-    const cityLabel = cleanCityTr || cleanParentTr;
-    const regionLabels = await Promise.all(
-      regionTerms.map((r) => translateToTurkish(r).then((tr) => tr || r))
-    );
-    const levels = [
+    // Şehir aramaları, bölge tespiti ve ülke adı aynı anda başlar
+    const cityLevel = Promise.all([
       ...cityTerms.map((t) =>
-        searchEnDishesByPlace(t, REGION_FIELDS, 3_000_000).then((list) =>
+        safe(searchEnDishesByPlace(t, REGION_FIELDS, 3_000_000)).then((list) =>
           list.map((d) => ({ ...d, tag: `${cityLabel || t} yöresi` }))
         )
       ),
-      code === 'TR' && cleanCityTr ? fetchExactTrCityCuisineDishes(cleanCityTr) : Promise.resolve([]),
+      code === 'TR' && cleanCityTr ? safe(fetchExactTrCityCuisineDishes(cleanCityTr)) : [],
       code === 'TR' && cleanParentTr && cleanParentTr !== cleanCityTr
-        ? fetchExactTrCityCuisineDishes(cleanParentTr)
-        : Promise.resolve([]),
-      ...regionTerms.map((r, i) =>
-        searchEnDishesByPlace(r, REGION_FIELDS, 2_000_000).then((list) =>
-          list.map((d) => ({ ...d, tag: `${regionLabels[i]} bölgesi` }))
+        ? safe(fetchExactTrCityCuisineDishes(cleanParentTr))
+        : [],
+    ]);
+    const placeInfo = Promise.all([
+      lookupStateAndCountry(code, stateCode),
+      fetchAdminRegionEn(cleanParentEn || cleanCityEn, code).catch(() => ''),
+    ]);
+    // Ülke mutfağı yedeği de beklemeden başlar; sadece gerekirse kullanılır
+    const countryLevel = placeInfo.then(([{ country }]) =>
+      country
+        ? safe(searchEnDishesByPlace(country, COUNTRY_FIELDS, 0, true)).then((list) =>
+            list.map((d) => ({ ...d, tag: `${countryName} mutfağı` }))
+          )
+        : []
+    );
+    const regionLevel = placeInfo.then(([{ country: countryEn, state: stateEn }, adminEn]) => {
+      const regionTerms = Array.from(
+        new Set([adminEn, stateEn].map(simplifyRegionName).filter((r) => r && r !== countryEn))
+      )
+        .filter((r) => !cityKeys.includes(foldText(r)))
+        .slice(0, 2);
+      return Promise.all(
+        regionTerms.map((r) =>
+          Promise.all([
+            safe(searchEnDishesByPlace(r, REGION_FIELDS, 2_000_000)),
+            translateToTurkish(r).then((tr) => tr || r),
+          ]).then(([list, label]) => list.map((d) => ({ ...d, tag: `${label} bölgesi` })))
         )
-      ),
-    ];
-    let combined = (await Promise.all(levels.map((p) => p.catch(() => [])))).flat();
+      );
+    });
 
-    // Şehir ve bölgede yeterince yemek çıkmadıysa ülke mutfağının en bilinenleriyle tamamla
-    if (combined.length < 6 && countryEn) {
-      const countryDishes = await searchEnDishesByPlace(countryEn, COUNTRY_FIELDS, 0, true).catch(() => []);
-      combined = [...combined, ...countryDishes.map((d) => ({ ...d, tag: `${countryName} mutfağı` }))];
-    }
+    let combined = [...(await cityLevel).flat(), ...(await regionLevel).flat()];
+    if (combined.length < 6) combined = [...combined, ...(await countryLevel)];
 
     combined.sort((a, b) => b.score - a.score);
     const selected = [];
@@ -1277,30 +1348,35 @@ export const fetchFoodsCached = ({
       selected.push(dish);
     }
 
-    const [trExtracts, enExtracts] = await Promise.all([
-      fetchTrExtractsByTitles(selected.map((d) => d.trTitle)),
-      fetchEnExtracts(selected.filter((d) => d.enTitle).map((d) => d.enTitle)),
-    ]);
+    // Türkçe özetler ve çeviriler aynı anda; özeti aramada gelmeyenler için tek toplu istek
+    const trExtractsPromise = fetchTrExtractsByTitles(selected.map((d) => d.trTitle)).catch(() => ({}));
+    const missingEn = selected.filter((d) => !d.enExtract && d.enTitle).map((d) => d.enTitle);
+    const enExtractsPromise = missingEn.length
+      ? fetchEnExtracts(missingEn).catch(() => ({}))
+      : Promise.resolve({});
+
+    const describe = async (dish) => {
+      if (dish.trTitle) {
+        const tr = (await trExtractsPromise)[normalizeDedupeKey(dish.trTitle)];
+        if (tr) return tr;
+      }
+      const enText = dish.enExtract || (await enExtractsPromise)[dish.enTitle];
+      return enText ? translateQuick(firstSentence(enText)) : '';
+    };
 
     return Promise.all(
-      selected.map(async (dish) => {
-        let description = dish.trTitle ? trExtracts[normalizeDedupeKey(dish.trTitle)] : '';
-        if (!description && dish.enTitle && enExtracts[dish.enTitle]) {
-          description = await translateToTurkish(firstSentence(enExtracts[dish.enTitle]));
-        }
-        return {
-          id: dish.id,
-          name: (dish.trTitle || dish.enTitle).replace(/\s*\([^)]*\)$/, ''),
-          tag: dish.tag,
-          description:
-            description ||
-            `${cityLabel || countryName} mutfağının geleneksel lezzetlerinden biri.`,
-          image: dish.image,
-          url: dish.url,
-        };
-      })
+      selected.map(async (dish) => ({
+        id: dish.id,
+        name: (dish.trTitle || dish.enTitle).replace(/\s*\([^)]*\)$/, ''),
+        tag: dish.tag,
+        description:
+          (await describe(dish)) ||
+          `${cityLabel || countryName} mutfağının geleneksel lezzetlerinden biri.`,
+        image: dish.image,
+        url: dish.url,
+      }))
     );
-  });
+  }, () => !partial);
 };
 
 // Detay sayfası ve ön yükleme aynı parametreleri (dolayısıyla aynı önbellek anahtarını) kullanır
