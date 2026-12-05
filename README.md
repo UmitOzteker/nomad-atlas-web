@@ -2,8 +2,6 @@
 
 Gezginlerin ülke ve şehirleri keşfettiği, gezi günlüğü tutup toplulukla paylaştığı, seyahat planı ve hazırlık listesi oluşturduğu bir web uygulaması.
 
-> **Ders:** BLM22441 — Web Programlama · **Konu:** #14 Seyahat Günlüğü ve Ülke Rehberi · **Öğrenci No:** 2221221020
->
 > **Canlı adres:** http://13.61.176.176 · Thymeleaf vitrini: http://13.61.176.176/vitrin
 
 ---
