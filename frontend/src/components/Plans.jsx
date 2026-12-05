@@ -68,7 +68,7 @@ export default function Plans({ user, prefillLocation, onClearPrefill }) {
     setLoading(true);
     setError('');
     try {
-      const res = await api.get(`/plans/user/${user.id}`);
+      const res = await api.get('/plans/me');
       const list = Array.isArray(res.data) ? res.data : [];
       list.sort((a, b) => (b.id || 0) - (a.id || 0));
       setPlans(list);
@@ -120,7 +120,7 @@ export default function Plans({ user, prefillLocation, onClearPrefill }) {
     setCreating(true);
     setError('');
     try {
-      await api.post(`/plans?userId=${user.id}`, {
+      await api.post('/plans', {
         title: title.trim(),
         targetCountry: targetCountry.trim(),
         plannedDate: plannedDate || null,

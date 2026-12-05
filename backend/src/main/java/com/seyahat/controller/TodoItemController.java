@@ -1,10 +1,9 @@
 package com.seyahat.controller;
 
 import com.seyahat.model.TodoItem;
-import com.seyahat.model.TripPlan;
-import com.seyahat.repository.TodoItemRepository;
-import com.seyahat.repository.TripPlanRepository;
-import org.springframework.http.ResponseEntity;
+import com.seyahat.security.AuthUser;
+import com.seyahat.service.TripPlanService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,49 +13,35 @@ import java.util.Map;
 @RequestMapping("/api/todos")
 public class TodoItemController {
 
-    private final TodoItemRepository todoRepository;
-    private final TripPlanRepository tripPlanRepository;
+    private final TripPlanService planService;
 
-    public TodoItemController(TodoItemRepository todoRepository, TripPlanRepository tripPlanRepository) {
-        this.todoRepository = todoRepository;
-        this.tripPlanRepository = tripPlanRepository;
+    public TodoItemController(TripPlanService planService) {
+        this.planService = planService;
     }
 
-    // Bir seyahat planına ait yapılacakları getir
+    // Plana ait yapılacaklar (sadece planın sahibi)
     @GetMapping("/plan/{planId}")
-    public List<TodoItem> getTodosByPlan(@PathVariable Long planId) {
-        return todoRepository.findByTripPlanId(planId);
+    public List<TodoItem> getTodosByPlan(@AuthenticationPrincipal AuthUser me, @PathVariable Long planId) {
+        return planService.todos(me, planId);
     }
 
-    // Plana yeni yapılacak madde ekle
+    // Plana madde ekle
     @PostMapping
-    public ResponseEntity<?> addTodo(@RequestParam Long planId, @RequestBody Map<String, String> body) {
-        TripPlan plan = tripPlanRepository.findById(planId).orElse(null);
-        if (plan == null) {
-            return ResponseEntity.status(404).body(Map.of("error", "Seyahat planı bulunamadı."));
-        }
-        TodoItem item = new TodoItem();
-        item.setTask(body.get("task"));
-        item.setTripPlan(plan);
-        return ResponseEntity.ok(todoRepository.save(item));
+    public TodoItem addTodo(@AuthenticationPrincipal AuthUser me, @RequestParam Long planId,
+                            @RequestBody Map<String, String> body) {
+        return planService.addTodo(me, planId, body.get("task"));
     }
 
-    // Yapıldı / Yapılmadı durumunu tersine çevir (Toggle)
+    // Yapıldı / yapılmadı
     @PutMapping("/{id}/toggle")
-    public ResponseEntity<?> toggleTodo(@PathVariable Long id) {
-        return todoRepository.findById(id).map(item -> {
-            item.setCompleted(!item.isCompleted());
-            return ResponseEntity.ok(todoRepository.save(item));
-        }).orElse(ResponseEntity.notFound().build());
+    public TodoItem toggleTodo(@AuthenticationPrincipal AuthUser me, @PathVariable Long id) {
+        return planService.toggleTodo(me, id);
     }
 
     // Maddeyi sil
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteTodo(@PathVariable Long id) {
-        if (!todoRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        todoRepository.deleteById(id);
-        return ResponseEntity.ok(Map.of("message", "Madde silindi."));
+    public Map<String, String> deleteTodo(@AuthenticationPrincipal AuthUser me, @PathVariable Long id) {
+        planService.deleteTodo(me, id);
+        return Map.of("message", "Madde silindi.");
     }
 }

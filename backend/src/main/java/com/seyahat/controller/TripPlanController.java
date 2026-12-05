@@ -1,10 +1,9 @@
 package com.seyahat.controller;
 
 import com.seyahat.model.TripPlan;
-import com.seyahat.model.User;
-import com.seyahat.repository.TripPlanRepository;
-import com.seyahat.repository.UserRepository;
-import org.springframework.http.ResponseEntity;
+import com.seyahat.security.AuthUser;
+import com.seyahat.service.TripPlanService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,38 +13,35 @@ import java.util.Map;
 @RequestMapping("/api/plans")
 public class TripPlanController {
 
-    private final TripPlanRepository tripPlanRepository;
-    private final UserRepository userRepository;
+    private final TripPlanService planService;
 
-    public TripPlanController(TripPlanRepository tripPlanRepository, UserRepository userRepository) {
-        this.tripPlanRepository = tripPlanRepository;
-        this.userRepository = userRepository;
+    public TripPlanController(TripPlanService planService) {
+        this.planService = planService;
     }
 
-    // Kullanıcının seyahat planlarını listele
-    @GetMapping("/user/{userId}")
-    public List<TripPlan> getUserPlans(@PathVariable Long userId) {
-        return tripPlanRepository.findByUserId(userId);
+    // Kullanıcının kendi planları — READ
+    @GetMapping("/me")
+    public List<TripPlan> getMyPlans(@AuthenticationPrincipal AuthUser me) {
+        return planService.myPlans(me);
     }
 
-    // Yeni seyahat planı oluştur
+    // Yeni plan — CREATE
     @PostMapping
-    public ResponseEntity<?> createPlan(@RequestParam Long userId, @RequestBody TripPlan plan) {
-        User user = userRepository.findById(userId).orElse(null);
-        if (user == null) {
-            return ResponseEntity.status(404).body(Map.of("error", "Kullanıcı bulunamadı."));
-        }
-        plan.setUser(user);
-        return ResponseEntity.ok(tripPlanRepository.save(plan));
+    public TripPlan createPlan(@AuthenticationPrincipal AuthUser me, @RequestBody TripPlan plan) {
+        return planService.create(me, plan);
     }
 
-    // Seyahat planını sil
+    // Planı güncelle — UPDATE
+    @PutMapping("/{id}")
+    public TripPlan updatePlan(@AuthenticationPrincipal AuthUser me, @PathVariable Long id,
+                               @RequestBody TripPlan plan) {
+        return planService.update(me, id, plan);
+    }
+
+    // Planı ve maddelerini sil — DELETE
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deletePlan(@PathVariable Long id) {
-        if (!tripPlanRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        tripPlanRepository.deleteById(id);
-        return ResponseEntity.ok(Map.of("message", "Seyahat planı silindi."));
+    public Map<String, String> deletePlan(@AuthenticationPrincipal AuthUser me, @PathVariable Long id) {
+        planService.delete(me, id);
+        return Map.of("message", "Seyahat planı silindi.");
     }
 }

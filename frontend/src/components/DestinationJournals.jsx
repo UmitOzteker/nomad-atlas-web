@@ -73,7 +73,7 @@ export default function DestinationJournals({ destination, user, onNavigate }) {
       try {
         const requests = [api.get('/journals/public')];
         if (user?.id) {
-          requests.push(api.get(`/journals/user/${user.id}`));
+          requests.push(api.get('/journals/me'));
         }
 
         const results = await Promise.allSettled(requests);
@@ -139,7 +139,7 @@ export default function DestinationJournals({ destination, user, onNavigate }) {
     setSubmittingId(journalId);
     setError('');
     try {
-      await api.post(`/comments?userId=${user.id}&journalId=${journalId}`, {
+      await api.post(`/comments?journalId=${journalId}`, {
         content: text,
       });
       setCommentInputs((prev) => ({ ...prev, [journalId]: '' }));

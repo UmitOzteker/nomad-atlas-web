@@ -52,7 +52,7 @@ export default function Journals({ user, prefillLocation, onClearPrefill }) {
     setError('');
     try {
       const endpoint =
-        viewMode === 'mine' && user?.id ? `/journals/user/${user.id}` : '/journals/public';
+        viewMode === 'mine' && user?.id ? '/journals/me' : '/journals/public';
       const res = await api.get(endpoint);
       const list = Array.isArray(res.data) ? res.data : [];
       list.sort((a, b) => (b.id || 0) - (a.id || 0));
@@ -133,7 +133,7 @@ export default function Journals({ user, prefillLocation, onClearPrefill }) {
       if (editingId) {
         await api.put(`/journals/${editingId}`, payload);
       } else {
-        await api.post(`/journals?userId=${user.id}`, payload);
+        await api.post('/journals', payload);
       }
 
       setForm(EMPTY_FORM);
@@ -206,7 +206,7 @@ export default function Journals({ user, prefillLocation, onClearPrefill }) {
     setCommentSavingId(journalId);
     setError('');
     try {
-      await api.post(`/comments?userId=${user.id}&journalId=${journalId}`, { content: text });
+      await api.post(`/comments?journalId=${journalId}`, { content: text });
       setCommentInputs((prev) => ({ ...prev, [journalId]: '' }));
       await loadComments(journalId);
     } catch {
@@ -549,7 +549,9 @@ export default function Journals({ user, prefillLocation, onClearPrefill }) {
                         ) : (
                           <div className="dest-comments-list">
                             {comments.map((c) => {
-                              const canDelete = user?.id && c.user?.id === user.id;
+                              // Yorumu yazan, günlüğün sahibi ya da yönetici silebilir (backend de aynı kuralı uygular)
+                              const canDelete =
+                                user?.id && (c.user?.id === user.id || isOwner || user.role === 'ADMIN');
                               return (
                                 <div key={c.id} className="dest-comment-item">
                                   <div style={{ flex: 1 }}>

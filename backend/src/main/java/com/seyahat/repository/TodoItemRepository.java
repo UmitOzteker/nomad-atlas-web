@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface TodoItemRepository extends JpaRepository<TodoItem, Long> {
     List<TodoItem> findByTripPlanId(Long tripPlanId);
+
+    void deleteByTripPlanId(Long tripPlanId);
 }

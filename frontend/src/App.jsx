@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import Hero, { EpicEditorialSections } from './components/Hero';
 import CountryGuide from './components/CountryGuide';
+import { loadSession, saveSession, clearSession } from './api';
 // Ana sayfada gerekmeyen sayfalar ancak açıldıklarında indirilir
 const Journals = lazy(() => import('./components/Journals'));
 const Plans = lazy(() => import('./components/Plans'));
@@ -19,14 +20,8 @@ const TONES = [
 ];
 
 export default function App() {
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('user');
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  // Oturum yalnızca geçerli bir JWT varsa açılır (bkz. api.js)
+  const [user, setUser] = useState(loadSession);
 
   const [tone, setTone] = useState(() => localStorage.getItem('na_tone') || 'paper');
   const [activeTab, setActiveTab] = useState('countries');
@@ -104,17 +99,28 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const handleLogin = (loggedInUser) => {
-    setUser(loggedInUser);
-    localStorage.setItem('user', JSON.stringify(loggedInUser));
+  // Backend { token, user } döner; token sonraki her isteğe api.js tarafından eklenir
+  const handleLogin = (session) => {
+    saveSession(session);
+    setUser(session.user);
     navigateTo('countries', null);
   };
 
   const handleLogout = () => {
+    clearSession();
     setUser(null);
-    localStorage.removeItem('user');
     navigateTo('countries', null);
   };
+
+  // Token süresi dolarsa (backend 401 döner) oturumu kapatıp giriş sayfasını aç
+  useEffect(() => {
+    const onExpired = () => {
+      setUser(null);
+      navigateTo('auth', null);
+    };
+    window.addEventListener('auth:expired', onExpired);
+    return () => window.removeEventListener('auth:expired', onExpired);
+  }, [navigateTo]);
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>

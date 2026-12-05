@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import api from '../api';
 
-export default function Auth({ onLoginSuccess }) {
+export default function Auth({ onLogin }) {
   const [isRegister, setIsRegister] = useState(false);
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -15,7 +15,7 @@ export default function Auth({ onLoginSuccess }) {
       const endpoint = isRegister ? '/auth/register' : '/auth/login';
       const payload = isRegister ? { username, email, password } : { username, password };
       const res = await api.post(endpoint, payload);
-      onLoginSuccess(res.data);
+      onLogin(res.data);
     } catch (err) {
       setError(err.response?.data?.error || 'İşlem başarısız oldu.');
     }
