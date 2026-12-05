@@ -41,8 +41,14 @@ export default function Plans({ user, prefillLocation, onClearPrefill }) {
   const [plannedDate, setPlannedDate] = useState('');
   const [creating, setCreating] = useState(false);
 
-  // Ülke modalı
+  // Düzenleme modu: aynı anda tek plan kartı düzenlenir
+  const [editingId, setEditingId] = useState(null);
+  const [editDraft, setEditDraft] = useState({ title: '', targetCountry: '', plannedDate: '' });
+  const [saving, setSaving] = useState(false);
+
+  // Ülke modalı (yeni plan formu ya da düzenlenen kart için)
   const [isCountryOpen, setIsCountryOpen] = useState(false);
+  const [countryTarget, setCountryTarget] = useState('new');
   const [countryItems, setCountryItems] = useState([]);
 
   const fetchTodosForPlan = useCallback(async (planId) => {
@@ -98,7 +104,8 @@ export default function Plans({ user, prefillLocation, onClearPrefill }) {
     onClearPrefill?.();
   }, [prefillLocation, onClearPrefill]);
 
-  const openCountryModal = async () => {
+  const openCountryModal = async (target = 'new') => {
+    setCountryTarget(target);
     setIsCountryOpen(true);
     if (countryItems.length > 0) return;
     const { Country } = await loadLocationLib();
@@ -143,6 +150,38 @@ export default function Plans({ user, prefillLocation, onClearPrefill }) {
       setPlans((prev) => prev.filter((p) => p.id !== planId));
     } catch {
       setError('Plan silinemedi.');
+    }
+  };
+
+  const startEdit = (plan) => {
+    setEditingId(plan.id);
+    setEditDraft({
+      title: plan.title || '',
+      targetCountry: plan.targetCountry || '',
+      plannedDate: plan.plannedDate ? String(plan.plannedDate).slice(0, 10) : '',
+    });
+    setError('');
+  };
+
+  const cancelEdit = () => setEditingId(null);
+
+  const handleUpdatePlan = async (e, planId) => {
+    e.preventDefault();
+    if (!editDraft.title.trim() || !editDraft.targetCountry.trim()) return;
+    setSaving(true);
+    setError('');
+    try {
+      const res = await api.put(`/plans/${planId}`, {
+        title: editDraft.title.trim(),
+        targetCountry: editDraft.targetCountry.trim(),
+        plannedDate: editDraft.plannedDate || null,
+      });
+      setPlans((prev) => prev.map((p) => (p.id === planId ? { ...p, ...res.data } : p)));
+      setEditingId(null);
+    } catch (err) {
+      setError(err.response?.data?.error || 'Plan güncellenemedi.');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -250,7 +289,7 @@ export default function Plans({ user, prefillLocation, onClearPrefill }) {
         <button
           type="button"
           className="berry-capsule-segment"
-          onClick={openCountryModal}
+          onClick={() => openCountryModal('new')}
           style={{ flex: 0.9 }}
         >
           <span className="berry-capsule-label">02 · Hedef Ülke</span>
@@ -310,31 +349,85 @@ export default function Plans({ user, prefillLocation, onClearPrefill }) {
 
             return (
               <article key={plan.id} className="berry-plan-card">
-                <div className="berry-plan-top">
-                  <div>
-                    <div className="berry-plan-badges">
-                      <span className="dest-journal-author">📍 {plan.targetCountry}</span>
-                      {plan.plannedDate && (
-                        <span className="dest-journal-private">
-                          {String(plan.plannedDate).slice(0, 10)}
-                        </span>
-                      )}
-                      {countdown && <span className="berry-countdown-pill">{countdown}</span>}
+                {editingId === plan.id ? (
+                  <form className="berry-plan-edit" onSubmit={(e) => handleUpdatePlan(e, plan.id)}>
+                    <span className="berry-capsule-label">Planı Düzenle</span>
+                    <input
+                      type="text"
+                      value={editDraft.title}
+                      onChange={(e) => setEditDraft((d) => ({ ...d, title: e.target.value }))}
+                      placeholder="Plan adı"
+                      aria-label="Plan adı"
+                      required
+                      autoFocus
+                    />
+                    <div className="berry-plan-edit-row">
+                      <button
+                        type="button"
+                        className="berry-plan-edit-country"
+                        onClick={() => openCountryModal(plan.id)}
+                      >
+                        📍 {editDraft.targetCountry || 'Ülke seçin'}
+                      </button>
+                      <input
+                        type="date"
+                        value={editDraft.plannedDate}
+                        onChange={(e) =>
+                          setEditDraft((d) => ({ ...d, plannedDate: e.target.value }))
+                        }
+                        aria-label="Hedef tarih"
+                      />
                     </div>
-                    <h3 style={{ fontSize: '1.42rem', color: 'var(--text-primary)' }}>
-                      {plan.title}
-                    </h3>
-                  </div>
+                    <div className="berry-plan-edit-actions">
+                      <button
+                        type="submit"
+                        className="btn"
+                        disabled={saving || !editDraft.title.trim() || !editDraft.targetCountry.trim()}
+                      >
+                        {saving ? 'Kaydediliyor...' : 'Kaydet'}
+                      </button>
+                      <button type="button" className="btn btn-outline" onClick={cancelEdit}>
+                        Vazgeç
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="berry-plan-top">
+                    <div>
+                      <div className="berry-plan-badges">
+                        <span className="dest-journal-author">📍 {plan.targetCountry}</span>
+                        {plan.plannedDate && (
+                          <span className="dest-journal-private">
+                            {String(plan.plannedDate).slice(0, 10)}
+                          </span>
+                        )}
+                        {countdown && <span className="berry-countdown-pill">{countdown}</span>}
+                      </div>
+                      <h3 style={{ fontSize: '1.42rem', color: 'var(--text-primary)' }}>
+                        {plan.title}
+                      </h3>
+                    </div>
 
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    style={{ padding: '0.38rem 0.85rem', fontSize: '0.78rem' }}
-                    onClick={() => handleDeletePlan(plan.id)}
-                  >
-                    Sil
-                  </button>
-                </div>
+                    <div className="berry-plan-actions">
+                      <button
+                        type="button"
+                        className="btn btn-outline"
+                        style={{ padding: '0.38rem 0.85rem', fontSize: '0.78rem' }}
+                        onClick={() => startEdit(plan)}
+                      >
+                        Düzenle
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        style={{ padding: '0.38rem 0.85rem', fontSize: '0.78rem' }}
+                        onClick={() => handleDeletePlan(plan.id)}
+                      >
+                        Sil
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* HAZIRLIK İLERLEME ÇUBUĞU */}
                 <div className="berry-progress-wrap">
@@ -427,7 +520,8 @@ export default function Plans({ user, prefillLocation, onClearPrefill }) {
         title="Hedef Ülke Seç"
         items={countryItems}
         onSelect={(item) => {
-          setTargetCountry(item.label);
+          if (countryTarget === 'new') setTargetCountry(item.label);
+          else setEditDraft((d) => ({ ...d, targetCountry: item.label }));
           setIsCountryOpen(false);
         }}
         onClose={() => setIsCountryOpen(false)}

@@ -2735,6 +2735,57 @@ select:focus {
   color: var(--text-primary);
 }
 
+/* Plan kartında satır içi düzenleme */
+.berry-plan-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.berry-plan-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1.1rem;
+}
+
+.berry-plan-edit input {
+  margin-bottom: 0;
+}
+
+.berry-plan-edit-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.berry-plan-edit-row input {
+  flex: 1;
+  min-width: 140px;
+}
+
+.berry-plan-edit-country {
+  flex: 1;
+  min-width: 160px;
+  text-align: left;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.berry-plan-edit-country:hover {
+  border-color: var(--text-secondary);
+}
+
+.berry-plan-edit-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .berry-todo-add-form {
   display: flex;
   gap: 0.5rem;

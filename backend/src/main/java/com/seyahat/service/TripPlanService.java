@@ -39,15 +39,19 @@ public class TripPlanService {
     public TripPlan create(AuthUser me, TripPlan plan) {
         User owner = userRepository.findById(me.id())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Kullanıcı bulunamadı."));
+        validate(plan);
         plan.setId(null);
+        plan.setTitle(plan.getTitle().trim());
+        plan.setTargetCountry(plan.getTargetCountry().trim());
         plan.setUser(owner);
         return planRepository.save(plan);
     }
 
     public TripPlan update(AuthUser me, Long id, TripPlan updated) {
+        validate(updated);
         TripPlan plan = findOwned(me, id);
-        plan.setTitle(updated.getTitle());
-        plan.setTargetCountry(updated.getTargetCountry());
+        plan.setTitle(updated.getTitle().trim());
+        plan.setTargetCountry(updated.getTargetCountry().trim());
         plan.setPlannedDate(updated.getPlannedDate());
         return planRepository.save(plan);
     }
@@ -57,6 +61,16 @@ public class TripPlanService {
         TripPlan plan = findOwned(me, id);
         todoRepository.deleteByTripPlanId(plan.getId()); // önce bağlı maddeler (yabancı anahtar)
         planRepository.delete(plan);
+    }
+
+    // Plan adı ve hedef ülke zorunlu; boş gelirse veritabanı hatası yerine anlaşılır 400 dön
+    private static void validate(TripPlan plan) {
+        if (plan.getTitle() == null || plan.getTitle().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Plan adı boş olamaz.");
+        }
+        if (plan.getTargetCountry() == null || plan.getTargetCountry().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hedef ülke seçmelisin.");
+        }
     }
 
     // ---- Yapılacaklar ----
