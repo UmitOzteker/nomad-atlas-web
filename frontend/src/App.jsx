@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import Hero, { EpicEditorialSections } from './components/Hero';
 import CountryGuide from './components/CountryGuide';
 import api, { loadSession, saveSession, clearSession, updateSessionUser, BACKEND_ORIGIN } from './api';
+import { buildUrl, parseLocation, pageTitle, pushRoute } from './routes';
 // Ana sayfada gerekmeyen sayfalar ancak açıldıklarında indirilir
 const Journals = lazy(() => import('./components/Journals'));
 const Plans = lazy(() => import('./components/Plans'));
@@ -26,8 +27,10 @@ export default function App() {
   const [user, setUser] = useState(loadSession);
 
   const [tone, setTone] = useState(() => localStorage.getItem('na_tone') || 'paper');
-  const [activeTab, setActiveTab] = useState('countries');
-  const [selectedDestination, setSelectedDestination] = useState(null);
+  // Açılışta sayfa adres çubuğundan okunur (ör. /gunlukler, /kesfet?ulke=TR&sehir=İzmir)
+  const [initialRoute] = useState(parseLocation);
+  const [activeTab, setActiveTab] = useState(initialRoute.tab);
+  const [selectedDestination, setSelectedDestination] = useState(initialRoute.destination);
   const [prefillLocation, setPrefillLocation] = useState(null);
   const [navScrolled, setNavScrolled] = useState(false);
 
@@ -60,17 +63,11 @@ export default function App() {
     };
     document.addEventListener('click', handleAnchorClick);
 
-    const handlePopState = (e) => {
-      const st = e.state;
-      // Yalnızca hash değişen girişler (eski #bölüm kayıtları) sayfayı değiştirmesin
-      if (!st && window.location.hash) return;
-      if (st?.tab) {
-        setActiveTab(st.tab);
-        setSelectedDestination(st.destination || null);
-      } else {
-        setActiveTab('countries');
-        setSelectedDestination(null);
-      }
+    // Geri/ileri tuşları: sayfa her zaman adresten okunur
+    const handlePopState = () => {
+      const route = parseLocation();
+      setActiveTab(route.tab);
+      setSelectedDestination(route.destination);
     };
     window.addEventListener('popstate', handlePopState);
     return () => {
@@ -79,17 +76,29 @@ export default function App() {
     };
   }, []);
 
+  // Tanınmayan adresleri (ör. /xyz) ana sayfa adresine çevir; geçmişe yeni kayıt eklemez
+  useEffect(() => {
+    if (!initialRoute.known) {
+      window.history.replaceState(null, '', buildUrl(initialRoute.tab, initialRoute.destination));
+    }
+  }, [initialRoute]);
+
+  // Sekme başlığı açık sayfaya göre değişir
+  useEffect(() => {
+    document.title = pageTitle(activeTab, selectedDestination);
+  }, [activeTab, selectedDestination]);
+
   const navigateTo = useCallback((tab, destination = null) => {
     setActiveTab(tab);
     setSelectedDestination(destination);
-    window.history.pushState({ tab, destination }, '', '');
+    pushRoute(tab, destination);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const handleSelectDestination = useCallback((dest) => {
     setActiveTab('countries');
     setSelectedDestination(dest);
-    window.history.pushState({ tab: 'countries', destination: dest }, '', '');
+    pushRoute('countries', dest);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -97,7 +106,7 @@ export default function App() {
     setPrefillLocation(locationData || null);
     setSelectedDestination(null);
     setActiveTab(targetTab);
-    window.history.pushState({ tab: targetTab, destination: null }, '', '');
+    pushRoute(targetTab, null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
