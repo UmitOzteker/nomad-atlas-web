@@ -31,7 +31,8 @@ export const clearSession = () => {
 };
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8081/api';
-// Backend'in kök adresi (Thymeleaf sayfaları için): ".../api" kısmı atılır
+// Backend'in kök adresi (Thymeleaf sayfaları için): ".../api" kısmı atılır.
+// Canlıda VITE_API_URL="/api" olduğundan boş metin olur ve bağlantılar aynı siteye gider.
 export const BACKEND_ORIGIN = API_URL.replace(/\/api\/?$/, '');
 
 const api = axios.create({

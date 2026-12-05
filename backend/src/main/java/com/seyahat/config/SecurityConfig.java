@@ -50,7 +50,7 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 // Herkese açık: Thymeleaf vitrini, giriş/kayıt ve salt okunur keşif verileri
-                .requestMatchers("/", "/gunluk/**", "/error", "/css/**", "/js/**", "/images/**").permitAll()
+                .requestMatchers("/", "/vitrin", "/gunluk/**", "/error", "/css/**", "/js/**", "/images/**").permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/auth/me").authenticated()
                 .requestMatchers("/api/auth/**").permitAll()

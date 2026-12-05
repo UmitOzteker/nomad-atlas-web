@@ -24,3 +24,6 @@ backend/src/main/resources/application-secrets.properties
 Thumbs.db
 # Ülke ülke bölünmüş şehir verisi (npm run dev/build sırasında üretilir)
 frontend/public/geo/
+
+# Canlı sunucu ayarları (şifreler) — asla commit'lenmez
+deploy/.env.production

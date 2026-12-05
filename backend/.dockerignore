@@ -1,0 +1,5 @@
+target/
+.idea/
+*.iml
+# Yerel gizli ayarlar imaja girmez; canlıda ortam değişkenleri kullanılır
+src/main/resources/application-secrets.properties

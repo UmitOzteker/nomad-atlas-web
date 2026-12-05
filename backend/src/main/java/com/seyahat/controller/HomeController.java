@@ -34,7 +34,8 @@ public class HomeController {
         return frontendUrl;
     }
 
-    @GetMapping("/")
+    // Canlıda "/" React uygulamasıdır; vitrin "/vitrin" adresinden açılır (yerelde ikisi de çalışır)
+    @GetMapping({"/", "/vitrin"})
     public String home(Model model) {
         var publicJournals = journalService.publicJournals(null);
         publicJournals.sort((a, b) -> Long.compare(b.getId(), a.getId())); // en yeni önce

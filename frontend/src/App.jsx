@@ -191,7 +191,7 @@ export default function App() {
               </button>
             )}
             <a
-              href={BACKEND_ORIGIN}
+              href={`${BACKEND_ORIGIN}/vitrin`}
               target="_blank"
               rel="noreferrer"
               className="berry-nav-link"

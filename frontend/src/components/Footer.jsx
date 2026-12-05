@@ -1,3 +1,5 @@
+import { BACKEND_ORIGIN } from '../api';
+
 export default function Footer({ onNavigate }) {
   return (
     <footer className="berry-footer">
@@ -65,12 +67,12 @@ export default function Footer({ onNavigate }) {
           <h4>Sistem</h4>
           <ul>
             <li>
-              <a href="http://localhost:8081" target="_blank" rel="noreferrer">
+              <a href={`${BACKEND_ORIGIN}/vitrin`} target="_blank" rel="noreferrer">
                 Thymeleaf SSR Vitrini ↗
               </a>
             </li>
             <li>
-              <a href="http://localhost:8081/api/journals/public" target="_blank" rel="noreferrer">
+              <a href={`${BACKEND_ORIGIN}/api/journals/public`} target="_blank" rel="noreferrer">
                 Public JSON API ↗
               </a>
             </li>

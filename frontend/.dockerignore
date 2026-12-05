@@ -1,0 +1,6 @@
+node_modules/
+dist/
+public/geo/
+# Yerel ayarlar (e-posta vb.) imaja girmez; derleme argümanı olarak verilir
+.env
+.env.local

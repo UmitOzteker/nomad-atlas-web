@@ -4,7 +4,7 @@ Gezginlerin ülke ve şehirleri keşfettiği, gezi günlüğü tutup toplulukla 
 
 > **Ders:** BLM22441 — Web Programlama · **Konu:** #14 Seyahat Günlüğü ve Ülke Rehberi · **Öğrenci No:** 2221221020
 >
-> **Canlı adres:** _(deploy sonrası eklenecek)_
+> **Canlı adres:** http://13.61.176.176 · Thymeleaf vitrini: http://13.61.176.176/vitrin
 
 ---
 
@@ -18,6 +18,7 @@ Gezginlerin ülke ve şehirleri keşfettiği, gezi günlüğü tutup toplulukla 
 - [API Uç Noktaları](#api-uç-noktaları)
 - [Kullanılan Dış API'ler](#kullanılan-dış-apiler)
 - [Kurulum](#kurulum)
+- [Canlıya Alma (AWS)](#canlıya-alma-aws)
 - [Ortam Değişkenleri](#ortam-değişkenleri)
 - [Proje Yapısı](#proje-yapısı)
 - [Ödev Kriterleri](#ödev-kriterleri)
@@ -50,7 +51,7 @@ Gezginlerin ülke ve şehirleri keşfettiği, gezi günlüğü tutup toplulukla 
 - Tüm günlükleri (gizliler dahil) ve son yorumları görüp uygunsuz içeriği kaldırma
 
 **Thymeleaf vitrini**
-- `/` adresinde herkese açık günlüklerin sunucu tarafında render edilen vitrini ve günlük detay sayfaları
+- `/vitrin` adresinde herkese açık günlüklerin sunucu tarafında render edilen vitrini ve `/gunluk/{id}` günlük detay sayfaları
 
 ---
 
@@ -91,7 +92,7 @@ flowchart TB
     EXT[[Dış API'ler<br/>Wikipedia, Open-Meteo,<br/>Travelpayouts, MyMemory ...]]
 
     U --> UI --> AX -->|JSON / REST| F --> SC --> C --> S --> R --> DB
-    U -->|"/ , /gunluk/{id}"| C --> T
+    U -->|"/vitrin, /gunluk/{id}"| C --> T
     UI --> EXT
     S --> EXT
 ```
@@ -215,7 +216,7 @@ Temel adres: `http://localhost:8081/api` · 🔓 giriş gerekmez · 🔒 giriş 
 | PUT | `/admin/users/{id}/role` | Rol değiştir (`USER` / `ADMIN`) | 👑 |
 | DELETE | `/admin/users/{id}`, `/admin/journals/{id}`, `/admin/comments/{id}` | Kullanıcı (tüm içeriğiyle) / günlük / yorum sil | 👑 |
 
-**Thymeleaf sayfaları:** `GET /` (vitrin) · `GET /gunluk/{id}` (günlük detayı; gizliyse 404 sayfası)
+**Thymeleaf sayfaları:** `GET /vitrin` (vitrin; yerelde `/` da çalışır) · `GET /gunluk/{id}` (günlük detayı; gizliyse 404 sayfası)
 
 Hatalar her zaman `{ "error": "Türkçe açıklama" }` biçiminde döner.
 
@@ -277,7 +278,7 @@ cd backend
 mvn spring-boot:run
 ```
 
-Backend `http://localhost:8081` adresinde açılır. Tarayıcıda bu adres Thymeleaf vitrinini gösterir.
+Backend `http://localhost:8081` adresinde açılır. Thymeleaf vitrini: `http://localhost:8081/vitrin`.
 
 ### 4. Frontend
 
@@ -290,6 +291,45 @@ npm run dev
 React uygulaması `http://localhost:5173` adresinde açılır.
 
 İsteğe bağlı olarak `frontend/.env.example` dosyasını `frontend/.env.local` olarak kopyalayıp `VITE_MYMEMORY_EMAIL` değerini doldurun. Bu, çeviri servisinin günlük ücretsiz kotasını artırır.
+
+---
+
+## Canlıya Alma (AWS)
+
+Tüm sistem tek bir **AWS EC2** sunucusunda **Docker Compose** ile çalışır:
+
+```mermaid
+flowchart LR
+    B([Tarayıcı]) -->|HTTP :80| N
+    subgraph EC2["AWS EC2 (Ubuntu + Docker)"]
+        N["web: Nginx<br/>React derlemesi"] -->|"/api, /vitrin, /gunluk"| S["backend: Spring Boot<br/>Java 21"]
+        S --> D[("db: MySQL 8.4<br/>kalıcı volume")]
+    end
+```
+
+- **web** — React uygulaması derlenip Nginx ile sunulur; `/api`, `/vitrin`, `/gunluk` istekleri backend'e iletilir. React ve API aynı adreste olduğu için CORS gerekmez.
+- **backend** — `backend/Dockerfile` ile Maven içinde derlenir, sadece JRE içeren küçük bir imajla çalışır.
+- **db** — MySQL verisi `db-data` volume'ünde durur; konteynerler yeniden kurulsa da veriler kalır.
+- Tüm şifreler sunucudaki `.env` dosyasından gelir (örnek: [`deploy/.env.example`](deploy/.env.example)); git'e girmez.
+
+**Adımlar**
+
+1. AWS'de Ubuntu 24.04 EC2 sunucusu açın (`t3.micro`, 20 GB disk). Güvenlik grubunda **22 (SSH, sadece kendi IP'niz)** ve **80 (HTTP, herkes)** açık olsun; `.pem` anahtarını indirin.
+2. Sunucuyu bir kez hazırlayın (swap + Docker):
+   ```bash
+   scp -i anahtar.pem deploy/server-setup.sh ubuntu@SUNUCU_IP:
+   ssh -i anahtar.pem ubuntu@SUNUCU_IP 'bash server-setup.sh'
+   ```
+3. Rastgele güçlü şifrelerle canlı ayar dosyasını üretin (`deploy/.env.production`, git'e girmez):
+   ```bash
+   bash deploy/make-env.sh http://SUNUCU_IP
+   ```
+4. Gönderin ve başlatın (her güncellemede yalnızca bu adım tekrarlanır):
+   ```bash
+   bash deploy/deploy.sh ubuntu@SUNUCU_IP anahtar.pem
+   ```
+
+Kayıtları izlemek için sunucuda: `cd ~/nomadatlas/app && docker compose -p nomadatlas logs -f backend`
 
 ---
 
@@ -313,6 +353,10 @@ Bulutta (deploy) dosya yerine ortam değişkenleri kullanılır:
 ## Proje Yapısı
 
 ```
+docker-compose.yml     db + backend + web konteynerleri
+deploy/                server-setup.sh, make-env.sh, deploy.sh, .env.example
+
+backend/Dockerfile     Maven ile derleme → JRE ile çalıştırma
 backend/src/main/
 ├── java/com/seyahat/
 │   ├── config/        SecurityConfig, ApiExceptionHandler, AdminInitializer
@@ -327,6 +371,8 @@ backend/src/main/
     └── application.properties
 
 frontend/
+├── Dockerfile         Node ile derleme → Nginx ile sunma
+├── nginx.conf         Statik dosyalar + /api yönlendirmesi
 ├── scripts/           split-cities.mjs (şehir verisini ülke başına dosyalara böler)
 └── src/
     ├── api.js         Axios örneği, JWT ekleme, oturum yönetimi
@@ -346,5 +392,5 @@ frontend/
 | **React + Thymeleaf** | React SPA (Keşfet, Günlükler, Planlar, Profil, Yönetim) + Thymeleaf vitrin ve günlük detay sayfaları |
 | **API entegrasyonu** | Open-Meteo, Wikipedia/Wikidata, Travelpayouts, MyMemory, OpenStreetMap |
 | **Güvenlik / yetkilendirme** | JWT, BCrypt, rol tabanlı erişim (USER/ADMIN), servis katmanında sahiplik kontrolü |
-| **Bulut** | _(AWS deploy — eklenecek)_ |
+| **Bulut** | http://13.61.176.176 — AWS EC2 (eu-north-1) üzerinde Docker Compose (MySQL + Spring Boot + Nginx/React) — bkz. [Canlıya Alma](#canlıya-alma-aws) |
 | **Git** | Anlamlı, İngilizce commit mesajlarıyla ilerleyen geçmiş |

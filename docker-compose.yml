@@ -1,0 +1,63 @@
+# NomadAtlas — tek sunucuda tüm sistem: MySQL + Spring Boot + Nginx (React)
+# Çalıştırma:  docker compose --env-file .env up -d --build
+# Değerler .env dosyasından gelir (örnek: deploy/.env.example). .env git'e eklenmez.
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: seyahat_db
+      MYSQL_USER: ${DB_USER:-seyahat_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD gerekli}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD gerekli}
+      TZ: Europe/Istanbul
+    # Küçük sunucu için bellek ayarları
+    command:
+      - --performance-schema=OFF
+      - --innodb-buffer-pool-size=64M
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/seyahat_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Europe/Istanbul&characterEncoding=UTF-8
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-seyahat_user}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_JPA_SHOW_SQL: "false"
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET gerekli}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD gerekli}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      TRAVELPAYOUTS_TOKEN: ${TRAVELPAYOUTS_TOKEN:-}
+      # React ve API aynı adreste olduğu için bağlantılar göreli olabilir
+      FRONTEND_URL: /
+      CORS_ORIGINS: ${PUBLIC_URL:-http://localhost}
+      TZ: Europe/Istanbul
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: /api
+        VITE_MYMEMORY_EMAIL: ${MYMEMORY_EMAIL:-}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${HTTP_PORT:-80}:80"
+
+volumes:
+  db-data:
