@@ -15,6 +15,11 @@ export default function Auth({ onLogin }) {
       const endpoint = isRegister ? '/auth/register' : '/auth/login';
       const payload = isRegister ? { username, email, password } : { username, password };
       const res = await api.post(endpoint, payload);
+      // Yeni backend { token, user } döner; token yoksa sunucu eski sürümdür
+      if (!res.data?.token || !res.data?.user) {
+        setError('Sunucudan oturum anahtarı gelmedi. Backend güncel değil, yeniden başlatın.');
+        return;
+      }
       onLogin(res.data);
     } catch (err) {
       setError(err.response?.data?.error || 'İşlem başarısız oldu.');
