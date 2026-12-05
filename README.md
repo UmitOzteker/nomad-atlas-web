@@ -333,16 +333,3 @@ frontend/
     └── utils/         destinationService.js (dış API'ler ve önbellek)
 ```
 
----
-
-## Ödev Kriterleri
-
-| Kriter | Karşılığı |
-|---|---|
-| **Veritabanı** (≥ 5 tablo, ilişkiler, CRUD) | 6 tablo; bire-çok ve çoka-çok (`journal_likes`) ilişkiler; günlük, plan, madde ve yorum için tam CRUD |
-| **Spring Boot** (JDK 19+, Controller/Service) | Spring Boot 3.3, Java 21; Controller → Service → Repository katmanları |
-| **React + Thymeleaf** | React SPA (Keşfet, Günlükler, Planlar, Profil, Yönetim) + Thymeleaf vitrin ve günlük detay sayfaları |
-| **API entegrasyonu** | Open-Meteo, Wikipedia/Wikidata, Travelpayouts, MyMemory, OpenStreetMap |
-| **Güvenlik / yetkilendirme** | JWT, BCrypt, rol tabanlı erişim (USER/ADMIN), servis katmanında sahiplik kontrolü |
-| **Bulut** | _(AWS deploy — eklenecek)_ |
-| **Git** | Anlamlı, İngilizce commit mesajlarıyla ilerleyen geçmiş |
